@@ -272,7 +272,7 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertEqual(render_dashboard.validate_review_data(xss_payload), [])
         rendered = render_dashboard.render_dashboard_html(
             xss_payload,
-            SKILL_DIR / "assets" / "dashboard-template.html",
+            SKILL_DIR / "templates" / "dashboard-template.html",
         )
         # Ensure injected payload did not create any extra </script> or external http(s) script/link
         self.assertEqual(len(re.findall(r"</script>", rendered, re.IGNORECASE)), 1)
@@ -287,7 +287,17 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertIsNotNone(m, "SKILL.md must start with YAML frontmatter")
         fm = m.group(1)
         self.assertIn("name: law-exam-review", fm)
-        self.assertIn("description:", fm)
+        for required_key in (
+            "display_name:",
+            "display_name_en:",
+            "description:",
+            "description_zh:",
+            "description_en:",
+            "version:",
+            "author:",
+            "user-invocable:",
+        ):
+            self.assertIn(required_key, fm, f"Missing WorkBuddy/TRAE frontmatter key: {required_key}")
 
         # Verify every relative ./ link in SKILL.md resolves to an existing file
         links = re.findall(r"\]\((\./[^)#]+)\)", content)
@@ -295,6 +305,42 @@ class LawExamReviewTests(unittest.TestCase):
         for rel in links:
             target = (SKILL_DIR / rel).resolve()
             self.assertTrue(target.is_file(), f"Broken relative link in SKILL.md: {rel}")
+
+    def test_workbuddy_zip_package(self) -> None:
+        pkg_script = REPO_ROOT / "scripts" / "package_skill.py"
+        self.assertTrue(pkg_script.is_file())
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_zip = Path(tmp) / "law-exam-review.zip"
+            proc = subprocess.run(
+                [sys.executable, str(pkg_script), "--out", str(tmp_zip)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            self.assertTrue(tmp_zip.is_file())
+            with zipfile.ZipFile(tmp_zip, "r") as zf:
+                names = zf.namelist()
+
+        expected_entries = {
+            "law-exam-review/SKILL.md",
+            "law-exam-review/templates/dashboard-template.html",
+            "law-exam-review/scripts/extract_materials.py",
+            "law-exam-review/scripts/render_dashboard.py",
+            "law-exam-review/references/chinese-law-frameworks.md",
+            "law-exam-review/references/exam-prediction-rubric.md",
+            "law-exam-review/references/output-templates.md",
+        }
+        self.assertTrue(expected_entries.issubset(set(names)))
+        for entry in names:
+            self.assertNotIn("__pycache__", entry)
+            self.assertFalse(entry.endswith(".pyc"))
+
+        repo_zip = REPO_ROOT / "packages" / "law-exam-review.zip"
+        self.assertTrue(repo_zip.is_file())
+        with zipfile.ZipFile(repo_zip, "r") as zf:
+            repo_names = set(zf.namelist())
+        self.assertEqual(repo_names, set(names))
 
     def test_civil_law_demo_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

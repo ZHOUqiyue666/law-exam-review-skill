@@ -1,20 +1,33 @@
 ---
 name: law-exam-review
+display_name: 法学期末复习与押题助手
+display_name_en: Law School Final Exam Review
 description: >-
   中国高校法学期末复习与押题预测助手（Law School Final Exam Review & Prediction）。
   当用户提供法学教材、讲义、老师 PPT、课堂笔记、往年真题或扫描件，要求整理期末复习知识点总结、
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
+description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
+description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
+version: 1.0.0
+author: ZHOUqiyue666
+user-invocable: true
+examples_zh:
+  - "帮我把这门《民法总则》的老师PPT、教材和近3年真题汇总成期末复习手册、押题卷和交互闪卡看板"
+  - "分析我上传的《刑法分论》课件和往年试卷，标出老师立场与教材的区别并预测今年大题"
+  - "把这些拍下来的板书照片和课堂笔记整理成《行政法》期末思维导图和名词解释/简答背诵卡片"
+examples_en:
+  - "Summarize my Civil Law slides, textbook excerpt, and past exam papers into a review handbook, predictions, and interactive dashboard"
 ---
 
 # 法学期末复习与押题预测助手 (`law-exam-review`)
 
-本技能专为中国高校法学本科及法硕期末考试设计。通过自动解析多源课件与真题资料、对齐任课老师学术立场、应用法教义学体系与三维押题模型，一次性生成可直接背诵、刷题和可视化导图的完整期末复习包。
+本技能专为中国高校法学本科及法硕期末考试设计。兼容 **腾讯 WorkBuddy / CodeBuddy / 字节跳动 TRAE / 阿里 Qoder / Antigravity / Claude Code / Cursor** 等海内外主流 AI Agent 平台。通过自动解析多源课件与真题资料、对齐任课老师学术立场、应用法教义学体系与三维押题模型，一次性生成可直接背诵、刷题和可视化导图的完整期末复习包。
 
 ## 核心资源导航
 
 - 资料提取脚本：[extract_materials.py](./scripts/extract_materials.py)
 - 看板渲染脚本：[render_dashboard.py](./scripts/render_dashboard.py)
-- 交互看板模板：[dashboard-template.html](./assets/dashboard-template.html)
+- 交互看板模板：[dashboard-template.html](./templates/dashboard-template.html)
 - 部门法教义学框架与防幻觉规范：[chinese-law-frameworks.md](./references/chinese-law-frameworks.md)
 - 三维押题模型与踩分点标准：[exam-prediction-rubric.md](./references/exam-prediction-rubric.md)
 - 输出文件模板与 JSON Schema：[output-templates.md](./references/output-templates.md)
@@ -28,6 +41,16 @@ description: >-
    - 上传资料（PPT、教材、笔记、真题）中明确出现的法条号，引用时标注 `[资料明确]`。
    - 若基于法学常识补充关联法条但当前上传资料原文未出现该条文号，**禁止编造具体数字条文号**；必须标注 `[待核对条文号]` 或仅引用制度名称（如“《民法典》关于情势变更的规定”）。
 3. **跨载体无损读取**：扫描版 PDF 与真题/板书图片不得跳过，必须经视觉模型转录后再并入考点统计与预测。
+
+---
+
+## 多平台与无 Python 环境降级模式（适配 WorkBuddy / TRAE / 网页端）
+
+- **标准脚本模式**（推荐，适用于 Antigravity、WorkBuddy 本地工作台、CodeBuddy、TRAE、Claude Code、Cursor 等具备终端与 Python 3.9+ 环境的客户端）：按下方流水线运行 `./scripts/extract_materials.py` 与 `./scripts/render_dashboard.py`。
+- **无 Python / 纯对话降级模式**（适用于无终端权限或未安装 Python 的网页端/轻量客户端）：
+  1. 直接使用宿主 Agent 内置的文档读取与多模态视觉能力逐份解析上传的 PPT、PDF、DOCX、笔记及照片；
+  2. 严格按照 `./references/*.md` 规范写出 `01_review_handbook.md` 与 `02_exam_prediction.md`；
+  3. 直接读取 `./templates/dashboard-template.html`，将其中的 `__PAGE_TITLE__` 替换为 `《课程名》期末复习交互看板`，并将 `/*__REVIEW_DATA_JSON__*/null` 替换为符合 `./references/output-templates.md` Schema 的完整 JSON（注意转义 `</script>`），直接输出为 `03_review_dashboard.html`。
 
 ---
 
@@ -48,7 +71,7 @@ description: >-
    - PPTX 演讲者备注、加粗/标红重点及高亮提示词；
    - DOCX 还原的对比表格与脚注法条；
    - 自动抽取的法条频次榜、真题年份与题型分布。
-3. **处理视觉队列 (`vision_queue`)**：若 `extracted_corpus.json` 的 `vision_queue` 中存在 `needs_vision: true` 的文件（如扫描版 PDF、手写笔记照片、真题图片），使用原生多模态读图工具（如 `view_file`）逐页转录题干、板书、红笔批注与重点标识，并将转录内容纳入后续第 3–6 步分析。
+3. **处理视觉队列 (`vision_queue`)**：若 `extracted_corpus.json` 的 `vision_queue` 中存在 `needs_vision: true` 的文件（如扫描版 PDF、手写笔记照片、真题图片），使用原生多模态读图工具（如 `view_file` 或客户端内置读图能力）逐页转录题干、板书、红笔批注与重点标识，并将转录内容纳入后续第 3–6 步分析。
 
 ### 第 3 步：部门法框架映射与立场对齐
 1. 读取 [chinese-law-frameworks.md](./references/chinese-law-frameworks.md)，匹配本课程所属部门法的骨架逻辑（如民法请求权基础检索、刑法犯罪论/分则对比、行政法合法性六维度、诉讼法程序救济链）。

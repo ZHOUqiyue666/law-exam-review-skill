@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 VALID_PRIORITIES = {"high", "medium", "low"}
-DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "dashboard-template.html"
+DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
 
 
 def _is_non_empty_str(val: Any) -> bool:
@@ -252,7 +252,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--template",
         default=str(DEFAULT_TEMPLATE),
-        help="自定义 HTML 模板路径（默认使用内置 assets/dashboard-template.html）",
+        help="自定义 HTML 模板路径（默认使用内置 templates/dashboard-template.html）",
     )
     parser.add_argument(
         "--validate-only",

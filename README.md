@@ -1,10 +1,34 @@
 # 法学期末复习与押题预测 Skill (`law-exam-review`)
 
-专为**中国高校法学本科及法硕期末考试**设计的开源 AI Agent Skill。把杂乱的**老师 PPT 课件、PDF/Word 教材讲义、课堂笔记、往年真题（含扫描件与照片）**交给 Agent，自动完成法条与真题信号统计、对齐任课老师学术立场，端到端产出三件高含金量期末复习装备：
+专为**中国高校法学本科及法硕期末考试**设计的开源 AI Agent Skill。把杂乱的**老师 PPT 课件、PDF/Word 教材讲义、课堂笔记、往年真题（含扫描件与照片）**交给 AI，自动完成法条与真题信号统计、对齐任课老师学术立场，端到端产出三件高含金量期末复习装备：
 
 1. **结构化复习手册 (`01_review_handbook.md`)**：含 `★★★/★★/★` 分级考点、核心法条白名单、**任课老师立场 vs 教材通说冲突预警表**、易混概念对比表、背诵口诀，以及开箱可渲染的 **Mermaid 全局思维导图**。
 2. **考试题型预测与押题库 (`02_exam_prediction.md`)**：基于「PPT 密度 40% + 真题高频与隔年轮动 40% + 教材法条核心度 20%」三维加权模型预测题型分布与押题热力榜，生成覆盖名词解释、简答、论述、案例分析的全真预测题与**逐条踩分点参考答案**，并附 3 天冲刺路线。
 3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的响应式 Web 工作台，内置**可折叠交互思维导图**、**记忆闪卡（支持翻面、快捷键与 `localStorage` 掌握度记忆）**、**踩分点折叠自测**与**浅色纸白/深色护眼双主题切换**。
+
+---
+
+## 效果预览（《民法总则与合同编》实测看板）
+
+### 1. 交互式思维导图 & 老师立场提醒（浅色护眼纸白模式）
+支持按星级过滤、关键词高亮与点击节点查看法条来源核验（`资料明确` / `待核对条文号`）、老师立场提醒与背诵口诀：
+
+![交互式思维导图与节点详情](docs/screenshots/01-mindmap-light.png)
+
+### 2. 记忆闪卡 & 主动回忆自评
+支持按章节/题型/星级筛选与「仅复习薄弱项」，键盘 `Space` 翻面、`1/2/3` 标记掌握度（本地 `localStorage` 自动保存进度）：
+
+![记忆闪卡翻面踩分点与掌握度自评](docs/screenshots/02-flashcards.png)
+
+### 3. 三维押题自测 & 踩分点参考答案
+按题型过滤预测题，默认折叠答案方便闭卷自测，展开即可对照「阅卷踩分点拆解」与三段论答题示范：
+
+![押题自测与三段论踩分点参考答案](docs/screenshots/03-predictions.png)
+
+### 4. 立场冲突预警 & 3天冲刺清单（夜间深色模式）
+一键切换护眼深色模式，直观对比「任课老师 PPT 首选立场 vs 教材通说」，并勾稽考前 3 天冲刺清单：
+
+![立场冲突预警与冲刺清单夜间模式](docs/screenshots/04-conflicts-dark.png)
 
 ---
 
@@ -13,6 +37,7 @@
 - **任课老师立场优先（Instructor-First）**：针对中国高校法学自主命题特点（如刑法四要件 vs 三阶层、表见代理是否要求本人可归责性、无权处分区分原则），自动比对老师 PPT 与教材分歧，显著标红预警并将老师口径设为考场首选答案。
 - **法条零幻觉防线（Anti-Hallucination）**：所有从上传资料原文核验的法条均标注 `[资料明确]`；模型补充的关联制度若原文件未见条文号，强制标注 `[待核对条文号]` 或仅引用制度名称，杜绝考场误背错误条号。
 - **零第三方依赖、跨平台通用**：脚本 `extract_materials.py` 与 `render_dashboard.py` 仅使用 Python 3.9+ 标准库；原生解析 `.pptx`（含页序修正、演讲者备注、加粗标红重点）、`.docx`（含标题层级、Markdown 表格还原、脚注）与 GB18030/UTF-8 文本，并将扫描版 PDF 与真题/板书图片列入视觉队列交由 Agent 原生多模态读图转录。
+- **全平台兼容（国内 + 海外）**：严格遵循 WorkBuddy 开放平台、CodeBuddy、TRAE 及 Agent Skills 开放标准，同时内置「无 Python / 纯对话降级模式」，即使在无终端权限的客户端网页版也能照常生成完整三件套。
 
 ---
 
@@ -20,12 +45,18 @@
 
 ```text
 law-exam-review-skill/
-├── README.md                                  # 项目文档
+├── README.md                                  # 项目主文档与多平台安装指南
 ├── LICENSE                                    # MIT License
 ├── .gitignore
+├── docs/
+│   └── screenshots/                           # 交互看板实机效果截图
+├── packages/
+│   └── law-exam-review.zip                    # 开箱即用的干净 ZIP 技能包（WorkBuddy/TRAE 直接导入）
+├── scripts/
+│   └── package_skill.py                       # 一键打包干净 Skill ZIP 的工具脚本
 ├── skills/
-│   └── law-exam-review/                       # 独立可安装的标准化 Skill 包
-│       ├── SKILL.md                           # 主工作流与法学铁律规范
+│   └── law-exam-review/                       # 独立标准化 Skill 包
+│       ├── SKILL.md                           # 主工作流、多平台元数据与法学铁律
 │       ├── scripts/
 │       │   ├── extract_materials.py           # 多格式资料提取与法条/真题信号统计
 │       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染
@@ -33,7 +64,7 @@ law-exam-review-skill/
 │       │   ├── chinese-law-frameworks.md      # 民/刑/行政/诉讼/法理等部门法教义学框架
 │       │   ├── exam-prediction-rubric.md      # 三维押题加权模型与主观题踩分点模板
 │       │   └── output-templates.md            # Markdown 输出模板与 JSON Schema
-│       └── assets/
+│       └── templates/
 │           └── dashboard-template.html        # 无外链 CDN 的单文件交互 HTML 模板
 ├── examples/
 │   └── civil-law-demo/                        # 《民法总则与合同编》端到端完整样例
@@ -45,25 +76,18 @@ law-exam-review-skill/
 
 ---
 
-## 安装方式
+## 多平台安装指南（国内 + 国际主流 AI Agent 全兼容）
 
-### 方式一：Antigravity（项目级或全局）
-将仓库中的 `skills/law-exam-review/` 复制到当前工作区的 `.agents/skills/` 目录即可自动发现：
+| 平台 / 客户端 | 推荐安装方式 |
+| :--- | :--- |
+| **腾讯 WorkBuddy 客户端** | ① 下载 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)，在客户端左侧「**技能 → 添加技能 → 上传技能**」拖拽导入；<br>② 或将 `skills/law-exam-review/` 复制到 `~/.workbuddy/skills/law-exam-review/`（Windows：`%USERPROFILE%\.workbuddy\skills\law-exam-review\`）。 |
+| **WorkBuddy 开放平台** | 目录结构（`SKILL.md` + `references/` + `scripts/` + `templates/`）与 YAML 字段（`display_name` / `description_zh` / `version` / `author` / `examples_zh`）已按官方规范配置就绪，可直接上传 `packages/law-exam-review.zip`。 |
+| **腾讯云 CodeBuddy IDE / CLI** | 将 `skills/law-exam-review/` 复制到全局目录 `~/.codebuddy/skills/law-exam-review/` 或当前项目 `.codebuddy/skills/law-exam-review/`。 |
+| **字节跳动 TRAE / TraeWork** | ① 在「**设置 → 技能与命令**」上传 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)；<br>② 或复制到项目 `.trae/skills/law-exam-review/` / 全局 `~/.trae-cn/skills/law-exam-review/`，亦可启用 `.agents/skills/` 自动发现。 |
+| **阿里 Qoder / 通用 Agent Skills** | 将 `skills/law-exam-review/` 复制到项目 `.agents/skills/law-exam-review/` 目录即可自动加载。 |
+| **Antigravity / Claude Code / Cursor / Codex** | ```bash<br>npx skills add ZHOUqiyue666/law-exam-review-skill<br># 或复制到本地：<br>mkdir -p .agents/skills && cp -r skills/law-exam-review .agents/skills/law-exam-review<br># Claude Code 全局：<br>mkdir -p ~/.claude/skills && cp -r skills/law-exam-review ~/.claude/skills/law-exam-review<br>``` |
 
-```bash
-mkdir -p .agents/skills
-cp -r /path/to/law-exam-review-skill/skills/law-exam-review .agents/skills/law-exam-review
-```
-
-### 方式二：Claude Code / Cursor / Codex / 通用 `npx skills`
-```bash
-# 使用 skills CLI 直接从 GitHub 安装（发布后替换为你的仓库地址）
-npx skills add <your-username>/law-exam-review-skill
-
-# 或手动复制到 Claude Code / Cursor 全局或项目 skills 目录
-mkdir -p ~/.claude/skills
-cp -r /path/to/law-exam-review-skill/skills/law-exam-review ~/.claude/skills/law-exam-review
-```
+> **无 Python / 纯网页端兼容说明**：若你使用的客户端未开启本地 Python/终端执行权限，`SKILL.md` 已内置降级指引，AI 会直接用内置文档/视觉能力读取资料，并直接基于 `templates/dashboard-template.html` 注入 JSON 输出可用的 `03_review_dashboard.html`。
 
 ---
 
@@ -81,7 +105,7 @@ my-criminal-law/
 ```
 
 ### 2. 对话触发示例
-在支持 Agent Skills 的 AI 助手中直接发送：
+在支持 Agent Skills 的 AI 助手（WorkBuddy、TRAE、CodeBuddy、Antigravity、Claude Code 等）中直接发送：
 
 > 请使用 `law-exam-review` 帮我整理 `my-criminal-law/` 目录下的《刑法总论》期末复习资料。我下周二闭卷考试，题型大概是名解、简答、论述和案例分析，请帮我生成复习手册、题型预测押题和交互式复习看板。
 
@@ -89,7 +113,7 @@ my-criminal-law/
 
 ## CLI 工具独立运行说明
 
-如果你希望先在本地单独提取资料文本或重新渲染 HTML 看板，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
+如果你希望先在本地单独提取资料文本、重新渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
 
 ```bash
 # 1. 批量提取多源资料与信号统计
@@ -109,6 +133,9 @@ python3 skills/law-exam-review/scripts/render_dashboard.py \
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/civil-law-demo/output/review_data.json \
   --out ./03_review_dashboard.html
+
+# 4. 重新打包干净的 ZIP 技能分发包
+python3 scripts/package_skill.py
 ```
 
 ---
