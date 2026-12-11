@@ -279,11 +279,16 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertNotRegex(rendered, r"<(?:script|link)\b[^>]+https?://")
         self.assertIn("\\u003c/script\\u003e", rendered)
 
-        # Verify all 5 themes, graphical mind map SVG container, and 3D flashcard flipper exist in rendered template
+        # Verify all 5 themes, 6 textures, Appearance Studio drawer, mind map SVG, and 3D flipper exist in rendered template
         for theme in ("classic", "minimal", "forest", "rose", "dark"):
             self.assertIn(f'data-theme="{theme}"', rendered)
+        for tex in ("smooth", "paper", "kraft", "grid", "linen", "glass"):
+            self.assertIn(f'data-texture="{tex}"', rendered)
         self.assertIn('id="gmapSvg"', rendered)
         self.assertIn("fc-flipper", rendered)
+        self.assertIn('id="appearanceDrawer"', rendered)
+        self.assertIn('data-color-key="bg"', rendered)
+        self.assertIn('id="texIntensityRange"', rendered)
 
         # Verify invalid meta.default_theme fails validation
         bad_theme_payload = json.loads(json.dumps(xss_payload))
@@ -291,7 +296,15 @@ class LawExamReviewTests(unittest.TestCase):
         bad_errs = render_dashboard.validate_review_data(bad_theme_payload)
         self.assertTrue(any("meta.default_theme" in e for e in bad_errs))
 
-        # Verify --theme CLI option sets default_theme cleanly across all 5 themes
+        # Verify invalid meta.default_texture and invalid meta.custom_colors hex fail validation
+        bad_tex_payload = json.loads(json.dumps(xss_payload))
+        bad_tex_payload["meta"]["default_texture"] = "marble"
+        bad_tex_payload["meta"]["custom_colors"] = {"bg": "not-a-hex", "badkey": "#123456"}
+        tex_errs = render_dashboard.validate_review_data(bad_tex_payload)
+        self.assertTrue(any("meta.default_texture" in e for e in tex_errs))
+        self.assertTrue(any("meta.custom_colors" in e for e in tex_errs))
+
+        # Verify --theme, --texture, and --palette CLI options work across all supported values
         with tempfile.TemporaryDirectory() as tmp:
             json_path = Path(tmp) / "data.json"
             json_path.write_text(json.dumps(xss_payload, ensure_ascii=False), encoding="utf-8")
@@ -314,6 +327,51 @@ class LawExamReviewTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, msg=proc.stderr)
                 html_txt = out_html.read_text(encoding="utf-8")
                 self.assertIn(f'"default_theme": "{theme}"', html_txt)
+
+            for tex in ("smooth", "paper", "kraft", "grid", "linen", "glass"):
+                out_html = Path(tmp) / f"out_tex_{tex}.html"
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPTS_DIR / "render_dashboard.py"),
+                        str(json_path),
+                        "--texture",
+                        tex,
+                        "--palette",
+                        "bg=#f4ead5,primary=#6b2d1f",
+                        "--out",
+                        str(out_html),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+                html_txt = out_html.read_text(encoding="utf-8")
+                self.assertIn(f'"default_texture": "{tex}"', html_txt)
+                self.assertIn('"custom_colors"', html_txt)
+                self.assertIn('"#f4ead5"', html_txt)
+                self.assertIn('"#6b2d1f"', html_txt)
+
+            json_palette_html = Path(tmp) / "out_palette_json.html"
+            proc_json = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(json_path),
+                    "--palette",
+                    '{"surface":"#fcf6e8","accent":"#b45309"}',
+                    "--out",
+                    str(json_palette_html),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_json.returncode, 0, msg=proc_json.stderr)
+            json_pal_txt = json_palette_html.read_text(encoding="utf-8")
+            self.assertIn('"#fcf6e8"', json_pal_txt)
+            self.assertIn('"#b45309"', json_pal_txt)
 
     def test_skill_structure_and_links(self) -> None:
         skill_md = SKILL_DIR / "SKILL.md"

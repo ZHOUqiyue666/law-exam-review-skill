@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="classic">
+<html lang="zh-CN" data-theme="classic" data-texture="paper" data-mode="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《民法总则与合同编》期末复习交互看板</title>
   <style>
+    :root {
+      --body-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --tex-opacity: 0.72;
+      --tex-grid-alpha: 0.08;
+      --tex-grid-major-alpha: 0.16;
+      --tex-card-tint: rgba(255, 255, 255, 0.55);
+      --paper-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+      --kraft-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52 0.74' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23k)' opacity='0.38'/%3E%3C/svg%3E");
+      --linen-weave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='none'/%3E%3Cpath d='M0 3h12M0 9h12' stroke='%23888888' stroke-width='1' stroke-opacity='0.18'/%3E%3Cpath d='M3 0v12M9 0v12' stroke='%23666666' stroke-width='1' stroke-opacity='0.15'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23888888' fill-opacity='0.10'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%23888888' fill-opacity='0.10'/%3E%3C/svg%3E");
+    }
+
     :root,
     html[data-theme="classic"] {
       --bg: #f9f6f0;
@@ -256,7 +267,7 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-family: var(--body-font);
       font-size: 14px;
       line-height: 1.65;
       background-color: var(--bg);
@@ -266,6 +277,19 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.22s ease, color 0.22s ease;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--tex-opacity);
+      transition: opacity 0.2s ease;
+    }
+
+    html[data-mode="light"] body::before { mix-blend-mode: multiply; }
+    html[data-mode="dark"] body::before { mix-blend-mode: screen; }
 
     /* Sticky Frosted Top Navigation Shell */
     .top-nav {
@@ -463,6 +487,8 @@
       max-width: 1280px;
       margin: 0 auto;
       padding: 14px 18px 34px;
+      position: relative;
+      z-index: 1;
     }
 
     /* Compact Bento Overview Strip */
@@ -1220,8 +1246,398 @@
     .sprint-task.done span { text-decoration: line-through; color: var(--muted); }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 13px; }
 
+    /* ================= SURFACE TEXTURES (ZERO EXTERNAL ASSETS) ================= */
+    html[data-texture="smooth"] body::before { background: none; opacity: 0; }
+
+    html[data-texture="paper"] body::before {
+      background-image:
+        var(--paper-grain-svg),
+        repeating-linear-gradient(0deg, transparent 0 27px, rgba(120, 100, 70, 0.04) 27px 28px);
+      background-size: 220px 220px, 100% 28px;
+    }
+    html[data-texture="paper"] .overview-ribbon,
+    html[data-texture="paper"] .toolbar,
+    html[data-texture="paper"] .panel-card,
+    html[data-texture="paper"] .fc-face,
+    html[data-texture="paper"] .fc-progress-wrap,
+    html[data-texture="paper"] .pred-card,
+    html[data-texture="paper"] .conflict-card,
+    html[data-texture="paper"] .sprint-card {
+      background-image: var(--paper-grain-svg);
+      background-size: 220px 220px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(0, 0, 0, 0.03), var(--shadow);
+    }
+    html[data-mode="dark"][data-texture="paper"] .overview-ribbon,
+    html[data-mode="dark"][data-texture="paper"] .toolbar,
+    html[data-mode="dark"][data-texture="paper"] .panel-card,
+    html[data-mode="dark"][data-texture="paper"] .fc-face,
+    html[data-mode="dark"][data-texture="paper"] .fc-progress-wrap,
+    html[data-mode="dark"][data-texture="paper"] .pred-card,
+    html[data-mode="dark"][data-texture="paper"] .conflict-card,
+    html[data-mode="dark"][data-texture="paper"] .sprint-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow);
+    }
+    html[data-texture="paper"] .gmap-viewport {
+      background-image: radial-gradient(var(--dot-grid) 1.1px, transparent 1.1px), var(--paper-grain-svg);
+      background-size: 20px 20px, 220px 220px;
+    }
+
+    html[data-texture="kraft"] body::before {
+      background-image:
+        var(--kraft-grain-svg),
+        radial-gradient(ellipse at center, transparent 58%, rgba(92, 62, 30, 0.16) 100%);
+      background-size: 260px 260px, 100% 100%;
+    }
+    html[data-texture="kraft"] .overview-ribbon,
+    html[data-texture="kraft"] .panel-card,
+    html[data-texture="kraft"] .fc-face,
+    html[data-texture="kraft"] .fc-progress-wrap,
+    html[data-texture="kraft"] .pred-card,
+    html[data-texture="kraft"] .conflict-card,
+    html[data-texture="kraft"] .sprint-card {
+      background-image: var(--kraft-grain-svg);
+      background-size: 260px 260px;
+      box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--border), var(--shadow);
+    }
+    html[data-texture="kraft"] .toolbar {
+      background-image: var(--kraft-grain-svg);
+      background-size: 260px 260px;
+    }
+    html[data-texture="kraft"] .gmap-viewport {
+      background-image: radial-gradient(var(--dot-grid) 1.1px, transparent 1.1px), var(--kraft-grain-svg);
+      background-size: 20px 20px, 260px 260px;
+      box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--border), var(--shadow);
+    }
+
+    html[data-texture="grid"] body::before {
+      background-image:
+        linear-gradient(to right, rgba(100, 116, 139, var(--tex-grid-major-alpha)) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, var(--tex-grid-major-alpha)) 1px, transparent 1px),
+        linear-gradient(to right, rgba(100, 116, 139, var(--tex-grid-alpha)) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, var(--tex-grid-alpha)) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    }
+    html[data-texture="grid"] .overview-ribbon,
+    html[data-texture="grid"] .toolbar,
+    html[data-texture="grid"] .panel-card,
+    html[data-texture="grid"] .fc-face,
+    html[data-texture="grid"] .fc-progress-wrap,
+    html[data-texture="grid"] .pred-card,
+    html[data-texture="grid"] .conflict-card,
+    html[data-texture="grid"] .sprint-card {
+      box-shadow: 0 3px 0 0 var(--border-soft), var(--shadow-sm);
+    }
+    html[data-texture="grid"] .gmap-viewport {
+      background-image:
+        linear-gradient(to right, rgba(100, 116, 139, var(--tex-grid-alpha)) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, var(--tex-grid-alpha)) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    html[data-texture="linen"] body::before {
+      background-image:
+        var(--linen-weave-svg),
+        repeating-linear-gradient(45deg, transparent 0 4px, rgba(128, 128, 128, 0.03) 4px 5px);
+      background-size: 12px 12px, 100% 100%;
+    }
+    html[data-texture="linen"] .overview-ribbon,
+    html[data-texture="linen"] .panel-card,
+    html[data-texture="linen"] .fc-face,
+    html[data-texture="linen"] .fc-progress-wrap,
+    html[data-texture="linen"] .pred-card,
+    html[data-texture="linen"] .conflict-card,
+    html[data-texture="linen"] .sprint-card,
+    html[data-texture="linen"] .gmap-viewport {
+      background-image: var(--linen-weave-svg);
+      background-size: 12px 12px;
+      outline: 1px dashed var(--border-soft);
+      outline-offset: -5px;
+    }
+    html[data-texture="linen"] .gmap-viewport {
+      background-image: radial-gradient(var(--dot-grid) 1.1px, transparent 1.1px), var(--linen-weave-svg);
+      background-size: 20px 20px, 12px 12px;
+    }
+
+    html[data-texture="glass"] body {
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--primary-soft), transparent 44%),
+        radial-gradient(circle at 86% 18%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 52% 88%, var(--primary-soft), transparent 48%),
+        var(--bg-glow);
+    }
+    html[data-texture="glass"] body::before {
+      background-image: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%, rgba(255, 255, 255, 0.14) 70%, transparent 100%);
+    }
+    html[data-mode="dark"][data-texture="glass"] body::before {
+      background-image: linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, transparent 42%, rgba(255, 255, 255, 0.04) 70%, transparent 100%);
+    }
+    html[data-texture="glass"] .overview-ribbon,
+    html[data-texture="glass"] .toolbar,
+    html[data-texture="glass"] .panel-card,
+    html[data-texture="glass"] .fc-progress-wrap,
+    html[data-texture="glass"] .pred-card,
+    html[data-texture="glass"] .conflict-card,
+    html[data-texture="glass"] .sprint-card,
+    html[data-texture="glass"] .gmap-viewport {
+      background: color-mix(in srgb, var(--surface) 74%, transparent);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), var(--shadow);
+    }
+    html[data-mode="dark"][data-texture="glass"] .overview-ribbon,
+    html[data-mode="dark"][data-texture="glass"] .toolbar,
+    html[data-mode="dark"][data-texture="glass"] .panel-card,
+    html[data-mode="dark"][data-texture="glass"] .fc-progress-wrap,
+    html[data-mode="dark"][data-texture="glass"] .pred-card,
+    html[data-mode="dark"][data-texture="glass"] .conflict-card,
+    html[data-mode="dark"][data-texture="glass"] .sprint-card,
+    html[data-mode="dark"][data-texture="glass"] .gmap-viewport {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow);
+    }
+    /* Never apply backdrop-filter on 3D .fc-face so preserve-3d works cleanly in Chromium */
+    html[data-texture="glass"] .fc-face {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, #ffffff), color-mix(in srgb, var(--surface) 84%, var(--primary-soft)));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), var(--shadow);
+    }
+
+    /* ================= APPEARANCE STUDIO DRAWER ================= */
+    .btn-studio {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-studio.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+
+    .studio-drawer {
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      bottom: 16px;
+      width: 356px;
+      max-width: calc(100vw - 32px);
+      z-index: 90;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 56px -14px rgba(15, 23, 42, 0.28), var(--shadow);
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .studio-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .studio-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .studio-title {
+      margin: 0;
+      font-family: var(--heading-font);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .studio-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .studio-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .studio-close:hover { color: var(--text); border-color: var(--primary); }
+
+    .studio-sec { display: flex; flex-direction: column; gap: 8px; }
+    .studio-sec-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px 4px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .preset-chip:hover { border-color: var(--primary); }
+    .preset-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .preset-dots { display: inline-flex; gap: 2px; }
+    .preset-dots i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0, 0, 0, 0.1); }
+
+    .texture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .texture-card {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .texture-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .texture-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .tex-preview {
+      width: 100%;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+    .tex-preview-smooth { background: linear-gradient(135deg, var(--surface), var(--surface-alt)); }
+    .tex-preview-paper { background-image: var(--paper-grain-svg), repeating-linear-gradient(0deg, transparent 0 8px, rgba(120,100,70,0.08) 8px 9px); }
+    .tex-preview-kraft { background-color: #f3e5cc; background-image: var(--kraft-grain-svg); box-shadow: inset 0 0 0 2px #f3e5cc, inset 0 0 0 3px #c8b28d; }
+    .tex-preview-grid { background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 7px 7px; }
+    .tex-preview-linen { background-image: var(--linen-weave-svg); }
+    .tex-preview-glass { background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.65); }
+    .tex-name { font-size: 11.5px; font-weight: 700; line-height: 1.25; }
+    .tex-hint { font-size: 10px; color: var(--muted); line-height: 1.2; }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .color-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      min-width: 0;
+    }
+    .color-item input[type="color"] {
+      width: 24px;
+      height: 24px;
+      padding: 1px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-item input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+    .color-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .color-label { font-size: 11px; font-weight: 700; color: var(--text); }
+    .color-hex { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); text-transform: uppercase; }
+
+    .branch-colors-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .branch-swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .branch-swatch-item input[type="color"] {
+      width: 100%;
+      height: 20px;
+      padding: 1px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .branch-swatch-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .branch-swatch-item input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+    .branch-swatch-item span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+    .studio-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      margin-top: auto;
+    }
+    .studio-footer .btn { flex: 1; justify-content: center; }
+
     @media print {
-      .top-nav, .toolbar, .fc-controls, .gmap-zoom-hud { display: none !important; }
+      .top-nav, .toolbar, .fc-controls, .gmap-zoom-hud, .studio-drawer, #studioToggleBtn { display: none !important; }
+      body::before { display: none !important; }
       .tab-panel { display: block !important; margin-bottom: 24px; }
       .answer-panel { display: block !important; }
       body { background: #ffffff; color: #000000; }
@@ -1264,6 +1680,13 @@
           <button type="button" class="swatch-btn" data-theme-choice="dark" title="暗夜星辰" aria-label="暗夜星辰" style="background:linear-gradient(135deg,#090e1a 50%,#60a5fa 50%);"></button>
           <span id="activeThemeLabel" class="theme-name-label">法典鎏金</span>
         </div>
+        <button id="studioToggleBtn" type="button" class="btn btn-studio" aria-expanded="false" aria-controls="appearanceDrawer" title="自由定制配色方案与纸张质感">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+          </svg>
+          外观工坊
+        </button>
         <button id="printBtn" type="button" class="btn" title="打印或导出 PDF">打印</button>
       </div>
     </div>
@@ -1407,6 +1830,130 @@
     </section>
   </div>
 
+  <!-- Appearance Studio Drawer: Full Custom Palette & Tactile Surface Textures -->
+  <aside id="appearanceDrawer" class="studio-drawer" aria-label="外观工坊：自选配色与质感">
+    <div class="studio-head">
+      <div>
+        <h2 class="studio-title">外观工坊</h2>
+        <div class="studio-sub">自由定制配色方案与纸张质感（实时保存）</div>
+      </div>
+      <button id="studioCloseBtn" type="button" class="studio-close" title="收起面板" aria-label="收起外观工坊">×</button>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-sec-label"><span>主题基底预设</span><span id="studioBaseTag" style="color:var(--primary);">法典鎏金</span></div>
+      <div class="preset-pills">
+        <button type="button" class="preset-chip active" data-studio-theme="classic"><span class="preset-dots"><i style="background:#f9f6f0"></i><i style="background:#162c4d"></i><i style="background:#c49a45"></i></span>法典鎏金</button>
+        <button type="button" class="preset-chip" data-studio-theme="minimal"><span class="preset-dots"><i style="background:#f5f7fb"></i><i style="background:#3b5bfd"></i><i style="background:#e11d48"></i></span>清岚极简</button>
+        <button type="button" class="preset-chip" data-studio-theme="forest"><span class="preset-dots"><i style="background:#f1f6f3"></i><i style="background:#155e49"></i><i style="background:#b8762c"></i></span>书院墨韵</button>
+        <button type="button" class="preset-chip" data-studio-theme="rose"><span class="preset-dots"><i style="background:#fdf7f8"></i><i style="background:#b84a62"></i><i style="background:#c97b42"></i></span>蔷薇手账</button>
+        <button type="button" class="preset-chip" data-studio-theme="dark"><span class="preset-dots"><i style="background:#090e1a"></i><i style="background:#60a5fa"></i><i style="background:#f5c26b"></i></span>暗夜星辰</button>
+      </div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-sec-label"><span>表面质感与材质</span><span id="studioTexLabel" style="color:var(--primary);">宣纸书页</span></div>
+      <div id="textureGrid" class="texture-grid">
+        <button type="button" class="texture-card" data-texture-choice="smooth">
+          <span class="tex-preview tex-preview-smooth"></span>
+          <span class="tex-name">丝滑釉面</span>
+          <span class="tex-hint">净澈雾面</span>
+        </button>
+        <button type="button" class="texture-card active" data-texture-choice="paper">
+          <span class="tex-preview tex-preview-paper"></span>
+          <span class="tex-name">宣纸书页</span>
+          <span class="tex-hint">细纹书卷</span>
+        </button>
+        <button type="button" class="texture-card" data-texture-choice="kraft">
+          <span class="tex-preview tex-preview-kraft"></span>
+          <span class="tex-name">羊皮卷宗</span>
+          <span class="tex-hint">复古案卷</span>
+        </button>
+        <button type="button" class="texture-card" data-texture-choice="grid">
+          <span class="tex-preview tex-preview-grid"></span>
+          <span class="tex-name">方格手账</span>
+          <span class="tex-hint">手账格线</span>
+        </button>
+        <button type="button" class="texture-card" data-texture-choice="linen">
+          <span class="tex-preview tex-preview-linen"></span>
+          <span class="tex-name">亚麻布纹</span>
+          <span class="tex-hint">装帧布艺</span>
+        </button>
+        <button type="button" class="texture-card" data-texture-choice="glass">
+          <span class="tex-preview tex-preview-glass"></span>
+          <span class="tex-name">琉璃磨砂</span>
+          <span class="tex-hint">通透霓光</span>
+        </button>
+      </div>
+      <div class="range-row">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">质感浓淡</span>
+        <input id="texIntensityRange" type="range" min="0" max="100" value="72" aria-label="质感浓淡" />
+        <span id="texIntensityVal" style="font-size:11.5px;font-weight:700;color:var(--primary);min-width:34px;text-align:right;">72%</span>
+      </div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-sec-label"><span>全自由调色板</span><span>点击色块取色</span></div>
+      <div class="color-list">
+        <label class="color-item">
+          <input type="color" data-color-key="bg" value="#f9f6f0" aria-label="页面底色" />
+          <span class="color-meta"><span class="color-label">页面底色</span><span class="color-hex" data-color-hex="bg">#F9F6F0</span></span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-color-key="surface" value="#fffefb" aria-label="卡片纸色" />
+          <span class="color-meta"><span class="color-label">卡片纸色</span><span class="color-hex" data-color-hex="surface">#FFFEFB</span></span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-color-key="primary" value="#162c4d" aria-label="主题主色" />
+          <span class="color-meta"><span class="color-label">主题主色</span><span class="color-hex" data-color-hex="primary">#162C4D</span></span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-color-key="accent" value="#b8323e" aria-label="强调预警" />
+          <span class="color-meta"><span class="color-label">强调预警</span><span class="color-hex" data-color-hex="accent">#B8323E</span></span>
+        </label>
+        <label class="color-item" style="grid-column:span 2;">
+          <input type="color" data-color-key="text" value="#182230" aria-label="正文墨色" />
+          <span class="color-meta"><span class="color-label">正文墨色</span><span class="color-hex" data-color-hex="text">#182230</span></span>
+        </label>
+      </div>
+      <div class="studio-sec-label" style="margin-top:2px;"><span>脑图分支四色</span></div>
+      <div class="branch-colors-grid">
+        <label class="branch-swatch-item"><input type="color" data-color-key="b0" value="#162c4d" aria-label="支路一" /><span>支路一</span></label>
+        <label class="branch-swatch-item"><input type="color" data-color-key="b1" value="#b8323e" aria-label="支路二" /><span>支路二</span></label>
+        <label class="branch-swatch-item"><input type="color" data-color-key="b2" value="#1c6b5a" aria-label="支路三" /><span>支路三</span></label>
+        <label class="branch-swatch-item"><input type="color" data-color-key="b3" value="#a67322" aria-label="支路四" /><span>支路四</span></label>
+      </div>
+      <div class="studio-sec-label" style="margin-top:2px;"><span>灵感自选色板</span></div>
+      <div class="preset-pills">
+        <button type="button" class="preset-chip" data-quick-palette="parchment"><span class="preset-dots"><i style="background:#f4ead5"></i><i style="background:#6b2d1f"></i><i style="background:#b45309"></i></span>古籍羊皮</button>
+        <button type="button" class="preset-chip" data-quick-palette="celadon"><span class="preset-dots"><i style="background:#edf5f3"></i><i style="background:#2f6f68"></i><i style="background:#b4694f"></i></span>天青汝窑</button>
+        <button type="button" class="preset-chip" data-quick-palette="indigo"><span class="preset-dots"><i style="background:#f4f5fa"></i><i style="background:#283593"></i><i style="background:#c62828"></i></span>靛蓝宣纸</button>
+        <button type="button" class="preset-chip" data-quick-palette="espresso"><span class="preset-dots"><i style="background:#1c1613"></i><i style="background:#d9a066"></i><i style="background:#e06d53"></i></span>焦糖咖啡</button>
+      </div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-sec-label"><span>字体与形制</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="segmented" style="width:100%;justify-content:space-between;" role="group" aria-label="字体风格">
+          <button type="button" class="seg-btn active" style="flex:1;" data-font-choice="serif">书卷衬线</button>
+          <button type="button" class="seg-btn" style="flex:1;" data-font-choice="sans">现代黑体</button>
+          <button type="button" class="seg-btn" style="flex:1;" data-font-choice="rounded">柔和圆体</button>
+        </div>
+        <div class="segmented" style="width:100%;justify-content:space-between;" role="group" aria-label="卡片圆角">
+          <button type="button" class="seg-btn" style="flex:1;" data-radius-choice="sharp">利落直边</button>
+          <button type="button" class="seg-btn active" style="flex:1;" data-radius-choice="balanced">经典圆角</button>
+          <button type="button" class="seg-btn" style="flex:1;" data-radius-choice="soft">柔雾大圆</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-footer">
+      <button id="copyAppearanceBtn" type="button" class="btn">复制外观参数</button>
+      <button id="resetAppearanceBtn" type="button" class="btn">恢复默认</button>
+    </div>
+  </aside>
+
   <script>
     const REVIEW_DATA = {
   "meta": {
@@ -1418,7 +1965,9 @@
       "统编教材节选（DOCX含对比表与脚注）",
       "2023—2025近3年期末真题"
     ],
-    "disclaimer": "本看板已优先锁定任课老师PPT讲授口径；标有[资料明确]的法条已从原资料原文核验，标有[待核对条文号]的拓展考点请考前以《民法典》原文核实。"
+    "disclaimer": "本看板已优先锁定任课老师PPT讲授口径；标有[资料明确]的法条已从原资料原文核验，标有[待核对条文号]的拓展考点请考前以《民法典》原文核实。",
+    "default_theme": "classic",
+    "default_texture": "paper"
   },
   "stats": {
     "question_types": [
@@ -2168,6 +2717,11 @@
       }
 
       const VALID_THEMES = ["classic", "minimal", "forest", "rose", "dark"];
+      const VALID_TEXTURES = ["smooth", "paper", "kraft", "grid", "linen", "glass"];
+      const VALID_FONTS = ["serif", "sans", "rounded"];
+      const VALID_RADII = ["sharp", "balanced", "soft"];
+      const COLOR_KEYS = ["bg", "surface", "primary", "accent", "text", "b0", "b1", "b2", "b3"];
+
       const THEME_NAMES = {
         classic: "法典鎏金",
         minimal: "清岚极简",
@@ -2175,12 +2729,62 @@
         rose: "蔷薇手账",
         dark: "暗夜星辰"
       };
+      const TEXTURE_NAMES = {
+        smooth: "丝滑釉面",
+        paper: "宣纸书页",
+        kraft: "羊皮卷宗",
+        grid: "方格手账",
+        linen: "亚麻布纹",
+        glass: "琉璃磨砂"
+      };
+      const THEME_DEFAULTS = {
+        classic: { bg: "#f9f6f0", surface: "#fffefb", primary: "#162c4d", accent: "#b8323e", text: "#182230", b0: "#162c4d", b1: "#b8323e", b2: "#1c6b5a", b3: "#a67322", font: "serif" },
+        minimal: { bg: "#f5f7fb", surface: "#ffffff", primary: "#3b5bfd", accent: "#e11d48", text: "#0f172a", b0: "#3b5bfd", b1: "#7c3aed", b2: "#0d9488", b3: "#ea580c", font: "sans" },
+        forest: { bg: "#f1f6f3", surface: "#fbfdfb", primary: "#155e49", accent: "#b8762c", text: "#14241c", b0: "#155e49", b1: "#0f766e", b2: "#b8762c", b3: "#9f324a", font: "serif" },
+        rose: { bg: "#fdf7f8", surface: "#ffffff", primary: "#b84a62", accent: "#c97b42", text: "#2a1c22", b0: "#b84a62", b1: "#8b5cf6", b2: "#c97b42", b3: "#2a8376", font: "serif" },
+        dark: { bg: "#090e1a", surface: "#121b2e", primary: "#60a5fa", accent: "#fb7185", text: "#f1f5f9", b0: "#60a5fa", b1: "#fb7185", b2: "#34d399", b3: "#f5c26b", font: "sans" }
+      };
+      const QUICK_PALETTES = {
+        parchment: { bg: "#f4ead5", surface: "#fcf6e8", primary: "#6b2d1f", accent: "#b45309", text: "#2c1d16", b0: "#6b2d1f", b1: "#b45309", b2: "#2f6b55", b3: "#7c4a2d" },
+        celadon: { bg: "#edf5f3", surface: "#fafdfb", primary: "#2f6f68", accent: "#b4694f", text: "#182b29", b0: "#2f6f68", b1: "#b4694f", b2: "#4b6d9b", b3: "#9e7b36" },
+        indigo: { bg: "#f4f5fa", surface: "#ffffff", primary: "#283593", accent: "#c62828", text: "#1a2038", b0: "#283593", b1: "#c62828", b2: "#00796b", b3: "#ad6708" },
+        espresso: { bg: "#1c1613", surface: "#261e1a", primary: "#d9a066", accent: "#e06d53", text: "#f5ede6", b0: "#d9a066", b1: "#e06d53", b2: "#6fb392", b3: "#c992d6" }
+      };
+      const FONT_STACKS = {
+        serif: {
+          heading: '"Songti SC", "Noto Serif SC", "STSong", "PingFang SC", Georgia, serif',
+          body: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif'
+        },
+        sans: {
+          heading: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+          body: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
+        },
+        rounded: {
+          heading: '"YouYuan", "PingFang SC", "Hiragino Maru Gothic ProN", "Microsoft YaHei", sans-serif',
+          body: '"PingFang SC", "Hiragino Maru Gothic ProN", "Microsoft YaHei", "Segoe UI", sans-serif'
+        }
+      };
+      const RADIUS_TOKENS = {
+        sharp: { lg: "6px", md: "4px" },
+        balanced: { lg: "18px", md: "12px" },
+        soft: { lg: "26px", md: "16px" }
+      };
+      const CUSTOM_CSS_VARS = [
+        "--bg", "--bg-glow", "--nav-bg", "--surface", "--surface-alt", "--surface-soft",
+        "--border", "--border-soft", "--text", "--muted", "--primary", "--primary-2",
+        "--primary-fg", "--primary-soft", "--accent", "--accent-gold", "--accent-soft",
+        "--high-bg", "--high-fg", "--med-bg", "--med-fg", "--low-bg", "--low-fg",
+        "--ok-bg", "--ok-fg", "--warn-bg", "--warn-fg", "--shadow", "--shadow-sm",
+        "--tree-line", "--dot-grid", "--mark-bg", "--mark-fg",
+        "--b-0", "--b-1", "--b-2", "--b-3", "--chart-1", "--chart-2", "--chart-3", "--chart-4"
+      ];
+
       const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
       const BRANCH_COLORS = ["var(--b-0)", "var(--b-1)", "var(--b-2)", "var(--b-3)"];
       const PRIO_LABELS = { high: "★★★ 必背", medium: "★★ 重点", low: "★ 了解" };
 
       const STORAGE_PREFIX = "law_review_" + encodeURIComponent((REVIEW_DATA.meta && REVIEW_DATA.meta.course_name) || "default") + "_";
-      const THEME_KEY = "law_review_visual_theme_v2";
+      const APPEARANCE_KEY = "law_review_appearance_v3";
 
       function safeGetStorage(key, fallback) {
         try {
@@ -2194,6 +2798,12 @@
       function safeSetStorage(key, val) {
         try {
           window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
         } catch (e) {}
       }
 
@@ -2226,30 +2836,351 @@
         return safe.replace(new RegExp("(" + safeQ + ")", "gi"), '<mark class="hl">$1</mark>');
       }
 
-      // Theme switching
-      const defaultTheme = (REVIEW_DATA.meta && VALID_THEMES.includes(REVIEW_DATA.meta.default_theme))
-        ? REVIEW_DATA.meta.default_theme
-        : "classic";
-      const savedTheme = safeGetStorage(THEME_KEY, null);
-      let activeTheme = VALID_THEMES.includes(savedTheme) ? savedTheme : defaultTheme;
+      function isValidHex(val) {
+        return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
+      }
 
-      function applyTheme(theme) {
-        const next = VALID_THEMES.includes(theme) ? theme : "classic";
-        activeTheme = next;
-        document.documentElement.setAttribute("data-theme", next);
-        document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-theme-choice") === next);
+      function hexToRgb(hex) {
+        const h = hex.trim().slice(1);
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const clamp = function (v) { return Math.max(0, Math.min(255, Math.round(v))); };
+        return "#" + [clamp(r), clamp(g), clamp(b)].map(function (n) {
+          return n.toString(16).padStart(2, "0");
+        }).join("");
+      }
+
+      function mixHex(h1, h2, ratio) {
+        const a = hexToRgb(h1);
+        const b = hexToRgb(h2);
+        const t = Math.max(0, Math.min(1, ratio));
+        return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+      }
+
+      function rgbaStr(hex, alpha) {
+        const c = hexToRgb(hex);
+        return "rgba(" + c.r + ", " + c.g + ", " + c.b + ", " + alpha + ")";
+      }
+
+      function relativeLuminance(hex) {
+        const c = hexToRgb(hex);
+        const norm = [c.r, c.g, c.b].map(function (v) {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
         });
-        document.getElementById("activeThemeLabel").textContent = THEME_NAMES[next] || next;
-        window.requestAnimationFrame(drawGmapLinks);
+        return 0.2126 * norm[0] + 0.7152 * norm[1] + 0.0722 * norm[2];
+      }
+
+      function bestContrastText(hex) {
+        return relativeLuminance(hex) > 0.36 ? "#0f172a" : "#ffffff";
+      }
+
+      function sanitizeColorMap(obj) {
+        const clean = {};
+        if (!obj || typeof obj !== "object") return clean;
+        COLOR_KEYS.forEach(function (k) {
+          if (isValidHex(obj[k])) clean[k] = obj[k].trim().toLowerCase();
+        });
+        return clean;
+      }
+
+      const rawMeta = REVIEW_DATA.meta || {};
+      const defaultTheme = VALID_THEMES.includes(rawMeta.default_theme) ? rawMeta.default_theme : "classic";
+      const defaultTexture = VALID_TEXTURES.includes(rawMeta.default_texture) ? rawMeta.default_texture : "paper";
+      const defaultCustomColors = sanitizeColorMap(rawMeta.custom_colors);
+
+      function buildBaselineAppearance() {
+        return {
+          theme: defaultTheme,
+          texture: defaultTexture,
+          intensity: 72,
+          font: (THEME_DEFAULTS[defaultTheme] && THEME_DEFAULTS[defaultTheme].font) || "serif",
+          radius: "balanced",
+          colors: Object.assign({}, defaultCustomColors)
+        };
+      }
+
+      const savedAppearance = safeGetStorage(APPEARANCE_KEY, null);
+      const appearance = buildBaselineAppearance();
+      if (savedAppearance && typeof savedAppearance === "object") {
+        if (VALID_THEMES.includes(savedAppearance.theme)) appearance.theme = savedAppearance.theme;
+        if (VALID_TEXTURES.includes(savedAppearance.texture)) appearance.texture = savedAppearance.texture;
+        if (typeof savedAppearance.intensity === "number" && savedAppearance.intensity >= 0 && savedAppearance.intensity <= 100) {
+          appearance.intensity = Math.round(savedAppearance.intensity);
+        }
+        if (VALID_FONTS.includes(savedAppearance.font)) appearance.font = savedAppearance.font;
+        if (VALID_RADII.includes(savedAppearance.radius)) appearance.radius = savedAppearance.radius;
+        if (savedAppearance.colors && typeof savedAppearance.colors === "object") {
+          appearance.colors = sanitizeColorMap(savedAppearance.colors);
+        }
+      }
+
+      function saveAppearance() {
+        safeSetStorage(APPEARANCE_KEY, appearance);
+      }
+
+      function syncStudioControls(eff, hasCustom) {
+        document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
+          btn.classList.toggle("active", !hasCustom && btn.getAttribute("data-theme-choice") === appearance.theme);
+        });
+        document.querySelectorAll("[data-studio-theme]").forEach(function (btn) {
+          btn.classList.toggle("active", !hasCustom && btn.getAttribute("data-studio-theme") === appearance.theme);
+        });
+        document.querySelectorAll("[data-texture-choice]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-texture-choice") === appearance.texture);
+        });
+        document.querySelectorAll("[data-font-choice]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-font-choice") === appearance.font);
+        });
+        document.querySelectorAll("[data-radius-choice]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-radius-choice") === appearance.radius);
+        });
+        const rangeEl = document.getElementById("texIntensityRange");
+        const rangeValEl = document.getElementById("texIntensityVal");
+        if (rangeEl) rangeEl.value = String(appearance.intensity);
+        if (rangeValEl) rangeValEl.textContent = appearance.intensity + "%";
+
+        COLOR_KEYS.forEach(function (k) {
+          const inp = document.querySelector('[data-color-key="' + k + '"]');
+          const hexEl = document.querySelector('[data-color-hex="' + k + '"]');
+          const hexVal = (eff[k] || "#000000").toLowerCase();
+          if (inp) inp.value = hexVal;
+          if (hexEl) hexEl.textContent = hexVal.toUpperCase();
+        });
+
+        const baseName = THEME_NAMES[appearance.theme] || appearance.theme;
+        const texName = TEXTURE_NAMES[appearance.texture] || appearance.texture;
+        document.getElementById("activeThemeLabel").textContent = (hasCustom ? "自定义" : baseName) + " · " + texName;
+        const baseTag = document.getElementById("studioBaseTag");
+        if (baseTag) baseTag.textContent = hasCustom ? "自定义配色" : baseName;
+        const texTag = document.getElementById("studioTexLabel");
+        if (texTag) texTag.textContent = texName;
+      }
+
+      function applyAppearance() {
+        const root = document.documentElement;
+        const rootStyle = root.style;
+        const base = THEME_DEFAULTS[appearance.theme] || THEME_DEFAULTS.classic;
+        const hasCustom = Object.keys(appearance.colors).length > 0;
+        const eff = Object.assign({}, base, appearance.colors);
+        const isDark = relativeLuminance(eff.bg) < 0.28;
+
+        root.setAttribute("data-theme", appearance.theme);
+        root.setAttribute("data-texture", appearance.texture);
+        root.setAttribute("data-mode", isDark ? "dark" : "light");
+
+        const normInt = Math.max(0, Math.min(100, Number(appearance.intensity) || 0)) / 100;
+        rootStyle.setProperty("--tex-opacity", normInt.toFixed(2));
+        rootStyle.setProperty("--tex-grid-alpha", (0.02 + normInt * 0.10).toFixed(3));
+        rootStyle.setProperty("--tex-grid-major-alpha", (0.05 + normInt * 0.18).toFixed(3));
+
+        const fStack = FONT_STACKS[appearance.font] || FONT_STACKS.serif;
+        rootStyle.setProperty("--heading-font", fStack.heading);
+        rootStyle.setProperty("--body-font", fStack.body);
+
+        const rTok = RADIUS_TOKENS[appearance.radius] || RADIUS_TOKENS.balanced;
+        rootStyle.setProperty("--radius-lg", rTok.lg);
+        rootStyle.setProperty("--radius-md", rTok.md);
+
+        if (!hasCustom) {
+          CUSTOM_CSS_VARS.forEach(function (prop) {
+            rootStyle.removeProperty(prop);
+          });
+        } else {
+          const surfaceAlt = isDark ? mixHex(eff.surface, "#ffffff", 0.08) : mixHex(eff.surface, "#000000", 0.045);
+          const surfaceSoft = isDark ? mixHex(eff.surface, eff.bg, 0.45) : mixHex(eff.surface, eff.bg, 0.35);
+          const borderHex = mixHex(eff.text, eff.surface, isDark ? 0.78 : 0.85);
+          const mutedHex = mixHex(eff.text, eff.bg, isDark ? 0.42 : 0.48);
+          const primary2 = isDark ? mixHex(eff.primary, "#000000", 0.20) : mixHex(eff.primary, "#ffffff", 0.18);
+
+          rootStyle.setProperty("--bg", eff.bg);
+          rootStyle.setProperty("--bg-glow", "radial-gradient(circle at 12% 0%, " + rgbaStr(eff.primary, isDark ? 0.14 : 0.09) + ", transparent 45%), radial-gradient(circle at 88% 8%, " + rgbaStr(eff.accent, isDark ? 0.11 : 0.07) + ", transparent 45%)");
+          rootStyle.setProperty("--nav-bg", rgbaStr(eff.surface, 0.86));
+          rootStyle.setProperty("--surface", eff.surface);
+          rootStyle.setProperty("--surface-alt", surfaceAlt);
+          rootStyle.setProperty("--surface-soft", surfaceSoft);
+          rootStyle.setProperty("--border", isDark ? rgbaStr("#94a3b8", 0.22) : borderHex);
+          rootStyle.setProperty("--border-soft", rgbaStr(eff.text, isDark ? 0.11 : 0.08));
+          rootStyle.setProperty("--text", eff.text);
+          rootStyle.setProperty("--muted", mutedHex);
+          rootStyle.setProperty("--primary", eff.primary);
+          rootStyle.setProperty("--primary-2", primary2);
+          rootStyle.setProperty("--primary-fg", bestContrastText(eff.primary));
+          rootStyle.setProperty("--primary-soft", rgbaStr(eff.primary, isDark ? 0.16 : 0.09));
+          rootStyle.setProperty("--accent", eff.accent);
+          rootStyle.setProperty("--accent-gold", eff.b3);
+          rootStyle.setProperty("--accent-soft", rgbaStr(eff.accent, isDark ? 0.16 : 0.09));
+          rootStyle.setProperty("--high-bg", rgbaStr(eff.accent, isDark ? 0.18 : 0.11));
+          rootStyle.setProperty("--high-fg", isDark ? mixHex(eff.accent, "#ffffff", 0.30) : eff.accent);
+          rootStyle.setProperty("--med-bg", rgbaStr(eff.b3, isDark ? 0.18 : 0.14));
+          rootStyle.setProperty("--med-fg", isDark ? mixHex(eff.b3, "#ffffff", 0.28) : mixHex(eff.b3, "#000000", 0.22));
+          rootStyle.setProperty("--low-bg", rgbaStr(eff.primary, isDark ? 0.18 : 0.10));
+          rootStyle.setProperty("--low-fg", isDark ? mixHex(eff.primary, "#ffffff", 0.28) : eff.primary);
+          rootStyle.setProperty("--ok-bg", isDark ? "rgba(52, 211, 153, 0.16)" : "rgba(20, 128, 92, 0.11)");
+          rootStyle.setProperty("--ok-fg", isDark ? "#6ee7b7" : "#0e6b4c");
+          rootStyle.setProperty("--warn-bg", isDark ? "rgba(245, 194, 107, 0.16)" : "rgba(196, 138, 28, 0.13)");
+          rootStyle.setProperty("--warn-fg", isDark ? "#fcd34d" : "#8a5a0c");
+          rootStyle.setProperty("--shadow", isDark ? "0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.28)" : "0 10px 30px -12px " + rgbaStr(eff.primary, 0.12) + ", 0 2px 8px -2px " + rgbaStr(eff.primary, 0.06));
+          rootStyle.setProperty("--shadow-sm", isDark ? "0 2px 8px rgba(0, 0, 0, 0.30)" : "0 2px 8px -2px " + rgbaStr(eff.primary, 0.07));
+          rootStyle.setProperty("--tree-line", mixHex(eff.text, eff.bg, isDark ? 0.72 : 0.78));
+          rootStyle.setProperty("--dot-grid", rgbaStr(eff.primary, isDark ? 0.14 : 0.09));
+          rootStyle.setProperty("--mark-bg", isDark ? "#854d0e" : "#fde68a");
+          rootStyle.setProperty("--mark-fg", isDark ? "#fef3c7" : eff.text);
+          rootStyle.setProperty("--b-0", eff.b0);
+          rootStyle.setProperty("--b-1", eff.b1);
+          rootStyle.setProperty("--b-2", eff.b2);
+          rootStyle.setProperty("--b-3", eff.b3);
+          rootStyle.setProperty("--chart-1", eff.b0);
+          rootStyle.setProperty("--chart-2", eff.b1);
+          rootStyle.setProperty("--chart-3", eff.b2);
+          rootStyle.setProperty("--chart-4", eff.b3);
+        }
+
+        syncStudioControls(eff, hasCustom);
+        window.requestAnimationFrame(function () {
+          if (typeof drawGmapLinks === "function") drawGmapLinks();
+        });
+      }
+
+      function selectPresetTheme(theme) {
+        const next = VALID_THEMES.includes(theme) ? theme : "classic";
+        appearance.theme = next;
+        appearance.colors = {};
+        appearance.font = (THEME_DEFAULTS[next] && THEME_DEFAULTS[next].font) || "serif";
+        applyAppearance();
+        saveAppearance();
       }
 
       document.getElementById("themeSwitcher").addEventListener("click", function (e) {
         const btn = e.target.closest("[data-theme-choice]");
         if (!btn) return;
-        const next = btn.getAttribute("data-theme-choice");
-        applyTheme(next);
-        safeSetStorage(THEME_KEY, next);
+        selectPresetTheme(btn.getAttribute("data-theme-choice"));
+      });
+
+      const studioDrawerEl = document.getElementById("appearanceDrawer");
+      const studioToggleEl = document.getElementById("studioToggleBtn");
+      function setStudioOpen(open) {
+        studioDrawerEl.classList.toggle("open", open);
+        studioToggleEl.classList.toggle("active", open);
+        studioToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      studioToggleEl.addEventListener("click", function () {
+        setStudioOpen(!studioDrawerEl.classList.contains("open"));
+      });
+      document.getElementById("studioCloseBtn").addEventListener("click", function () {
+        setStudioOpen(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && studioDrawerEl.classList.contains("open")) {
+          setStudioOpen(false);
+        }
+      });
+
+      studioDrawerEl.querySelectorAll("[data-studio-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectPresetTheme(btn.getAttribute("data-studio-theme"));
+        });
+      });
+
+      document.getElementById("textureGrid").addEventListener("click", function (e) {
+        const card = e.target.closest("[data-texture-choice]");
+        if (!card) return;
+        const nextTex = card.getAttribute("data-texture-choice");
+        if (!VALID_TEXTURES.includes(nextTex)) return;
+        appearance.texture = nextTex;
+        applyAppearance();
+        saveAppearance();
+      });
+
+      document.getElementById("texIntensityRange").addEventListener("input", function (e) {
+        appearance.intensity = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        applyAppearance();
+        saveAppearance();
+      });
+
+      studioDrawerEl.querySelectorAll("[data-color-key]").forEach(function (inp) {
+        inp.addEventListener("input", function (e) {
+          const k = e.target.getAttribute("data-color-key");
+          const val = String(e.target.value || "").trim().toLowerCase();
+          if (!COLOR_KEYS.includes(k) || !isValidHex(val)) return;
+          appearance.colors[k] = val;
+          applyAppearance();
+          saveAppearance();
+        });
+      });
+
+      studioDrawerEl.querySelectorAll("[data-quick-palette]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const pKey = btn.getAttribute("data-quick-palette");
+          if (!QUICK_PALETTES[pKey]) return;
+          appearance.colors = Object.assign({}, QUICK_PALETTES[pKey]);
+          applyAppearance();
+          saveAppearance();
+        });
+      });
+
+      studioDrawerEl.querySelectorAll("[data-font-choice]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const nextFont = btn.getAttribute("data-font-choice");
+          if (!VALID_FONTS.includes(nextFont)) return;
+          appearance.font = nextFont;
+          applyAppearance();
+          saveAppearance();
+        });
+      });
+
+      studioDrawerEl.querySelectorAll("[data-radius-choice]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const nextRad = btn.getAttribute("data-radius-choice");
+          if (!VALID_RADII.includes(nextRad)) return;
+          appearance.radius = nextRad;
+          applyAppearance();
+          saveAppearance();
+        });
+      });
+
+      document.getElementById("copyAppearanceBtn").addEventListener("click", function (e) {
+        const btn = e.currentTarget;
+        const parts = ["--theme " + appearance.theme, "--texture " + appearance.texture];
+        if (Object.keys(appearance.colors).length > 0) {
+          parts.push("--palette '" + JSON.stringify(appearance.colors) + "'");
+        }
+        const summaryText = parts.join(" ") + "\n" + JSON.stringify({
+          theme: appearance.theme,
+          texture: appearance.texture,
+          intensity: appearance.intensity,
+          font: appearance.font,
+          radius: appearance.radius,
+          custom_colors: appearance.colors
+        });
+        function flashDone() {
+          const prev = btn.textContent;
+          btn.textContent = "已复制 ✓";
+          window.setTimeout(function () { btn.textContent = prev; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryText).then(flashDone, flashDone);
+        } else {
+          flashDone();
+        }
+      });
+
+      document.getElementById("resetAppearanceBtn").addEventListener("click", function () {
+        const fresh = buildBaselineAppearance();
+        appearance.theme = fresh.theme;
+        appearance.texture = fresh.texture;
+        appearance.intensity = fresh.intensity;
+        appearance.font = fresh.font;
+        appearance.radius = fresh.radius;
+        appearance.colors = fresh.colors;
+        safeRemoveStorage(APPEARANCE_KEY);
+        applyAppearance();
       });
 
       document.getElementById("printBtn").addEventListener("click", function () {
@@ -2996,7 +3927,7 @@
       });
 
       // Initialize all views
-      applyTheme(activeTheme);
+      applyAppearance();
       renderMindmap();
       renderFlashcards();
       renderPredictions();

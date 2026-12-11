@@ -9,12 +9,16 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 VALID_PRIORITIES = {"high", "medium", "low"}
 VALID_THEMES = ("classic", "minimal", "forest", "rose", "dark")
+VALID_TEXTURES = ("smooth", "paper", "kraft", "grid", "linen", "glass")
+VALID_CUSTOM_COLOR_KEYS = ("bg", "surface", "primary", "accent", "text", "b0", "b1", "b2", "b3")
+HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
 
 
@@ -105,6 +109,25 @@ def validate_review_data(data: Any) -> List[str]:
                 errors.append(
                     f"meta.default_theme 必须是 {list(VALID_THEMES)} 之一，当前为 {meta['default_theme']!r}"
                 )
+        if "default_texture" in meta and meta["default_texture"] is not None:
+            if meta["default_texture"] not in VALID_TEXTURES:
+                errors.append(
+                    f"meta.default_texture 必须是 {list(VALID_TEXTURES)} 之一，当前为 {meta['default_texture']!r}"
+                )
+        if "custom_colors" in meta and meta["custom_colors"] is not None:
+            cc = meta["custom_colors"]
+            if not isinstance(cc, dict):
+                errors.append("meta.custom_colors 必须是键值对象")
+            else:
+                for k, v in cc.items():
+                    if k not in VALID_CUSTOM_COLOR_KEYS:
+                        errors.append(
+                            f"meta.custom_colors 不支持的色板键 {k!r}，允许值为 {list(VALID_CUSTOM_COLOR_KEYS)}"
+                        )
+                    elif not isinstance(v, str) or not HEX_COLOR_RE.match(v.strip()):
+                        errors.append(
+                            f"meta.custom_colors[{k!r}] 必须是 #RRGGBB 六位十六进制颜色，当前为 {v!r}"
+                        )
 
     # 2. stats
     stats = data.get("stats")
@@ -249,6 +272,44 @@ def render_dashboard_html(data: Dict[str, Any], template_path: Path) -> str:
     return rendered
 
 
+def _parse_palette_arg(raw: str) -> Dict[str, str]:
+    """Parse --palette JSON object or comma-separated key=#RRGGBB pairs."""
+    text = raw.strip()
+    if not text:
+        raise ValueError("--palette 不能为空")
+    parsed: Dict[str, str] = {}
+    if text.startswith("{"):
+        try:
+            obj = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"--palette JSON 解析失败: {exc}") from exc
+        if not isinstance(obj, dict) or not obj:
+            raise ValueError("--palette JSON 必须是非空对象")
+        items = list(obj.items())
+    else:
+        items = []
+        for seg in text.split(","):
+            seg = seg.strip()
+            if not seg:
+                continue
+            if "=" not in seg:
+                raise ValueError(f"--palette 格式错误: {seg!r}，应为 key=#RRGGBB")
+            k, v = seg.split("=", 1)
+            items.append((k.strip(), v.strip()))
+        if not items:
+            raise ValueError("--palette 未包含有效配色项")
+
+    for k, v in items:
+        if k not in VALID_CUSTOM_COLOR_KEYS:
+            raise ValueError(
+                f"--palette 不支持的键 {k!r}，允许值为 {list(VALID_CUSTOM_COLOR_KEYS)}"
+            )
+        if not isinstance(v, str) or not HEX_COLOR_RE.match(v.strip()):
+            raise ValueError(f"--palette[{k!r}] 必须是 #RRGGBB 十六进制颜色，当前为 {v!r}")
+        parsed[k] = v.strip().lower()
+    return parsed
+
+
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="校验 review_data.json 并渲染自包含、零外部依赖的法学期末复习交互看板 HTML。"
@@ -265,6 +326,17 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         choices=VALID_THEMES,
         default=None,
         help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰）",
+    )
+    parser.add_argument(
+        "--texture",
+        choices=VALID_TEXTURES,
+        default=None,
+        help="默认页面与卡片质感（smooth 丝滑釉面 / paper 宣纸书页 / kraft 羊皮卷宗 / grid 方格手账 / linen 亚麻布纹 / glass 琉璃磨砂）",
+    )
+    parser.add_argument(
+        "--palette",
+        default=None,
+        help="自定义配色覆盖（JSON 对象或逗号分隔 key=#RRGGBB，如 'bg=#f4ead5,primary=#6b2d1f'）",
     )
     parser.add_argument(
         "--validate-only",
@@ -287,10 +359,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"错误：JSON 解析失败: {exc}", file=sys.stderr)
         return 1
 
-    if args.theme and isinstance(data, dict):
+    if isinstance(data, dict):
         meta = data.get("meta")
         if isinstance(meta, dict):
-            meta["default_theme"] = args.theme
+            if args.theme:
+                meta["default_theme"] = args.theme
+            if args.texture:
+                meta["default_texture"] = args.texture
+            if args.palette is not None:
+                try:
+                    palette_map = _parse_palette_arg(args.palette)
+                except ValueError as exc:
+                    print(f"错误：{exc}", file=sys.stderr)
+                    return 1
+                existing = meta.get("custom_colors")
+                merged = dict(existing) if isinstance(existing, dict) else {}
+                merged.update(palette_map)
+                meta["custom_colors"] = merged
 
     errors = validate_review_data(data)
     if errors:

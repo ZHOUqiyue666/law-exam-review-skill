@@ -81,6 +81,9 @@
   - `exam_format` (string, optional, e.g. `"闭卷笔试 · 120分钟"`)
   - `sources_summary` (array of strings, optional)
   - `disclaimer` (string, optional)
+  - `default_theme` (string, optional, `"classic"` | `"minimal"` | `"forest"` | `"rose"` | `"dark"`)
+  - `default_texture` (string, optional, `"smooth"` | `"paper"` | `"kraft"` | `"grid"` | `"linen"` | `"glass"`)
+  - `custom_colors` (object, optional, 允许键 `bg`/`surface`/`primary`/`accent`/`text`/`b0`/`b1`/`b2`/`b3`，值为 `#RRGGBB` 十六进制色值)
 - `stats` (object, **required**):
   - `question_types` (array of objects, **required**, non-empty):
     - `type` (string, **required**, e.g. `"案例分析"`)

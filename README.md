@@ -4,43 +4,45 @@
 
 1. **结构化复习手册 (`01_review_handbook.md`)**：含 `★★★/★★/★` 分级考点、核心法条白名单、**任课老师立场 vs 教材通说冲突预警表**、易混概念对比表、背诵口诀，以及开箱可渲染的 **Mermaid 全局思维导图**。
 2. **考试题型预测与押题库 (`02_exam_prediction.md`)**：基于「PPT 密度 40% + 真题高频与隔年轮动 40% + 教材法条核心度 20%」三维加权模型预测题型分布与押题热力榜，生成覆盖名词解释、简答、论述、案例分析的全真预测题与**逐条踩分点参考答案**，并附 3 天冲刺路线。
-3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的编辑级响应式 Web 工作台，内置 **5 套精选美学主题（法典鎏金 / 清岚极简 / 书院墨韵 / 蔷薇手账 / 暗夜星辰）**、**「图形脑图（MindNode 风格 SVG 贝塞尔曲线）+ 大纲精读」双模式思维导图**、**3D 翻转记忆闪卡**与**卷宗级踩分点自测**。
+3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的编辑级响应式 Web 工作台；内置 **「外观工坊」全自由定制引擎（5 套预设皮肤 + 全颜色拾色器 + 6 种纸张/布纹/磨砂质感 + 浓淡滑块 + 字体/圆角微调）**、**「图形脑图 + 大纲精读」双模式思维导图**、**3D 翻转记忆闪卡**与**卷宗级踩分点自测**。
 
 ---
 
-## 效果预览（5 套视觉主题 ×《民法总则与合同编》实测看板）
+## 效果预览（外观工坊 × 全自由配色与质感实机截图）
 
-### 1. 【法典鎏金 (`classic`)】横向图形思维导图 & 老师立场标红
-暖羊皮纸与赭金法典色调，横向 **MindNode 风格 SVG 贝塞尔连线脑图**配合右下角缩放 HUD，叶节点单行防断词排版与 `师` 冲突标记一目了然：
+### 1. 【外观工坊 & 宣纸书页 (`classic + paper`)】全自由取色 + 质感滑块
+点击右上角「**外观工坊**」展开悬浮控制面板，可自由调节页面底色、卡片纸色、主题主色、强调预警、正文墨色及**脑图 4 支路颜色**，并实时调节质感浓淡（`0–100%`）与预览 **6 种纯离线质感**：
 
-![法典鎏金主题与图形思维导图](docs/screenshots/01-mindmap-classic.png)
+![外观工坊与宣纸书页质感](docs/screenshots/01-studio-paper.png)
 
-### 2. 【清岚极简 (`minimal`)】真 3D 翻转记忆闪卡 & 四态掌握度进度条
-清透冷蓝高定风格，支持按章节/题型/星级筛选与「仅复习薄弱项」；正反面采用 **3D 翻转卡片**（含 `ANS` 编号水印、法条核验标签与背诵口诀），键盘 `Space` 翻面、`1/2/3` 标记 `已掌握 / 模糊 / 待强化` 并持久化到 `localStorage`：
+### 2. 【古籍羊皮自定义配色 & 羊皮卷宗 (`custom + kraft`)】真 3D 翻转记忆闪卡
+自选**古籍羊皮**温暖配色与「**羊皮卷宗**」双线卷轴框质感，正反面 **3D 翻转记忆卡片**配 `ANS` 水印编号与四态进度条（绿=已掌握 / 琥珀=模糊 / 红=待强化 / 灰=未刷），状态实时存入 `localStorage`：
 
-![清岚极简主题与 3D 记忆闪卡](docs/screenshots/02-flashcards-minimal.png)
+![羊皮卷宗质感与自定义配色闪卡](docs/screenshots/02-custom-kraft-flashcards.png)
 
-### 3. 【书院墨韵 (`forest`)】卷宗级押题热度条 & 三段论踩分点答案
-温润竹墨书院质感，支持按题型过滤预测题，默认折叠答案方便闭卷自测；展开可见题型分值胶囊、`押题热度` 进度条、`【结论】/【论证】` 分区高亮与逐条踩分点清单：
+### 3. 【书院墨韵 & 方格手账 (`forest + grid + sharp`)】工程方格押题自测
+温润青墨色调配合 **Hobonichi 风格方格手账格线** 与「利落直边」卡片形制，展开可见分值胶囊、`押题热度` 进度条、`【结论】/【论证】` 分区示范与逐条踩分点：
 
-![书院墨韵主题与押题自测](docs/screenshots/03-predictions-forest.png)
+![方格手账质感与押题自测](docs/screenshots/03-grid-forest-predictions.png)
 
-### 4. 【蔷薇手账 (`rose`)】双栏大纲精读 & 右侧吸顶详情卡
-柔雾粉樱手账审美，支持「全部展开 / 全部收起」与即时关键词高亮，左侧分色枝点树与右侧吸顶深度详情面板联动展示老师备注与口诀：
+### 4. 【蔷薇手账 & 亚麻布纹 (`rose + linen + soft`)】装帧织纹双栏大纲精读
+柔雾粉樱配色配合 **亚麻布纹双线虚线装帧边框**与「柔雾大圆」圆角，支持「全部展开/收起」与右侧吸顶深度详情面板联动：
 
-![蔷薇手账主题与大纲精读](docs/screenshots/04-outline-rose.png)
+![亚麻布纹质感与双栏大纲精读](docs/screenshots/04-linen-rose-outline.png)
 
-### 5. 【暗夜星辰 (`dark`)】居中性微章 `VS` 立场对比 & 三日冲刺清单
-深夜护眼琉璃星空模式，双栏卡片中置 `VS` 徽章直观对照「`师` 任课老师 PPT 首选立场 vs `书` 教材通说」，下方 `DAY 01`–`DAY 03` 冲刺任务清单实时统计完成率：
+### 5. 【自选薰衣草紫 & 琉璃磨砂 (`custom + glass`)】深空半透明立场与冲刺
+暗夜模式下叠加 **琉璃磨砂毛玻璃材质（`backdrop-filter`）**与自选主色 `#A78BFA`，居中 `VS` 徽章直观对比「`师` 老师立场 vs `书` 教材通说」，下方 `DAY 01`–`DAY 03` 冲刺清单实时统计进度：
 
-![暗夜星辰主题与立场冲突冲刺](docs/screenshots/05-conflicts-dark.png)
+![琉璃磨砂质感与暗夜立场冲刺](docs/screenshots/05-glass-dark-conflicts.png)
 
 ---
 
 ## 核心特色
 
-- **5 套高定美学皮肤 + 吸顶毛玻璃导航**：内置「法典鎏金 (`classic`)」「清岚极简 (`minimal`)」「书院墨韵 (`forest`)」「蔷薇手账 (`rose`)」「暗夜星辰 (`dark`)」5 种风格，支持导出时通过 `--theme` 指定默认皮肤，也可在页面顶部随时一键切换；搭配紧致 Bento 考情条，主工作区首屏直观可见。
-- **双模式交互思维导图**：既可在「图形脑图」中以 SVG 平滑贝塞尔曲线树全局纵览、滚轮/HUD 缩放、点击节点弹出右侧精读卡，也可无缝切回「大纲精读」双栏树逐条排查。
+- **「外观工坊」全自由配色 + 6 大离线材质质感**：
+  - **全自由拾色器**：支持自定义 **页面底色 (`bg`)、卡片纸色 (`surface`)、主题主色 (`primary`)、强调预警 (`accent`)、正文墨色 (`text`)** 与 **脑图四分支色 (`b0–b3`)**，并自动依据 WCAG 亮度对比度推导衍生色与深浅模式；另内置 5 套精选预设与 4 组灵感调色板。
+  - **6 种纯 CSS/内联 SVG 材质（零外链 CDN）**：`smooth`（丝滑釉面）、`paper`（宣纸书页）、`kraft`（羊皮卷宗）、`grid`（方格手账）、`linen`（亚麻布纹）、`glass`（琉璃磨砂），支持质感浓淡滑块、`书卷衬线 / 现代黑体 / 柔和圆体` 字体与 3 档卡片圆角，全部配置离线持久化且可一键导出 CLI 参数。
+- **双模式交互思维导图**：既可在「图形脑图」中以 MindNode 风格 SVG 平滑贝塞尔曲线树全局纵览、缩放 HUD、点击节点弹出右侧精读卡，也可无缝切回「大纲精读」双栏树逐条排查。
 - **任课老师立场优先（Instructor-First）**：针对中国高校法学自主命题特点（如刑法四要件 vs 三阶层、表见代理是否要求本人可归责性、无权处分区分原则），自动比对老师 PPT 与教材分歧，显著标红预警并将老师口径设为考场首选答案。
 - **法条零幻觉防线（Anti-Hallucination）**：所有从上传资料原文核验的法条均标注 `[资料明确]`；模型补充的关联制度若原文件未见条文号，强制标注 `[待核对条文号]` 或仅引用制度名称，杜绝考场误背错误条号。
 - **零第三方依赖、跨平台通用**：脚本 `extract_materials.py` 与 `render_dashboard.py` 仅使用 Python 3.9+ 标准库；原生解析 `.pptx`（含页序修正、演讲者备注、加粗标红重点）、`.docx`（含标题层级、Markdown 表格还原、脚注）与 GB18030/UTF-8 文本，并将扫描版 PDF 与真题/板书图片列入视觉队列交由 Agent 原生多模态读图转录。
@@ -56,7 +58,7 @@ law-exam-review-skill/
 ├── LICENSE                                    # MIT License
 ├── .gitignore
 ├── docs/
-│   └── screenshots/                           # 5 套视觉主题实机效果截图
+│   └── screenshots/                           # 5 张外观工坊 × 质感实机效果截图
 ├── packages/
 │   └── law-exam-review.zip                    # 开箱即用的干净 ZIP 技能包（WorkBuddy/TRAE 直接导入）
 ├── scripts/
@@ -66,13 +68,13 @@ law-exam-review-skill/
 │       ├── SKILL.md                           # 主工作流、多平台元数据与法学铁律
 │       ├── scripts/
 │       │   ├── extract_materials.py           # 多格式资料提取与法条/真题信号统计
-│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染（支持 --theme）
+│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染（--theme/--texture/--palette）
 │       ├── references/
 │       │   ├── chinese-law-frameworks.md      # 民/刑/行政/诉讼/法理等部门法教义学框架
 │       │   ├── exam-prediction-rubric.md      # 三维押题加权模型与主观题踩分点模板
 │       │   └── output-templates.md            # Markdown 输出模板与 JSON Schema
 │       └── templates/
-│           └── dashboard-template.html        # 无外链 CDN 的 5 主题编辑级交互 HTML 模板
+│           └── dashboard-template.html        # 无外链 CDN 的全自由配色与质感交互模板
 ├── examples/
 │   └── civil-law-demo/                        # 《民法总则与合同编》端到端完整样例
 │       ├── input/                             # 真实 PPTX / DOCX / 近3年真题样例
@@ -120,7 +122,7 @@ my-criminal-law/
 
 ## CLI 工具独立运行说明
 
-如果你希望先在本地单独提取资料文本、指定视觉皮肤渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
+如果你希望先在本地单独提取资料文本、指定视觉皮肤/质感/自定义色板渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
 
 ```bash
 # 1. 批量提取多源资料与信号统计
@@ -132,10 +134,12 @@ python3 skills/law-exam-review/scripts/extract_materials.py \
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/civil-law-demo/output/review_data.json --validate-only
 
-# 3. 生成零外链离线交互看板 HTML（可选默认皮肤：classic / minimal / forest / rose / dark）
+# 3. 生成零外链离线交互看板 HTML（支持预设主题、6 种质感与自定义 Hex 色板）
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/civil-law-demo/output/review_data.json \
   --theme forest \
+  --texture kraft \
+  --palette "bg=#f4ead5,primary=#6b2d1f,accent=#b45309" \
   --out ./03_review_dashboard.html
 
 # 4. 重新打包干净的 ZIP 技能分发包
@@ -151,7 +155,7 @@ python3 scripts/package_skill.py
 - **生成产物 (`examples/civil-law-demo/output/`)**：
   - [`01_review_handbook.md`](./examples/civil-law-demo/output/01_review_handbook.md) — 含「表见代理本人可归责性」「第597条无权处分合同有效」立场预警与 Mermaid 全局思维导图。
   - [`02_exam_prediction.md`](./examples/civil-law-demo/output/02_exam_prediction.md) — 含近3年命题规律、三维押题榜、7道全真模拟踩分点答案与3天冲刺路线。
-  - [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html) — 支持 5 套高定美学皮肤、MindNode 风格图形脑图与 3D 记忆闪卡的离线交互看板。
+  - [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html) — 内置「外观工坊」全自由配色与 6 种材质质感的离线交互看板。
 
 ---
 

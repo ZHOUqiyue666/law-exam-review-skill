@@ -107,10 +107,10 @@ examples_en:
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板：
+2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture` 与 `--palette` 预设默认皮肤、纸张质感与自定义色板；用户也可随时在看板右上角点击 **「外观工坊」** 自由调节全套配色、6 种材质质感及字体圆角）：
    ```bash
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only
-   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --out <out_dir>/03_review_dashboard.html
+   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --theme classic --texture paper --out <out_dir>/03_review_dashboard.html
    ```
 
 ---
