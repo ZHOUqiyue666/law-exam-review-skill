@@ -279,10 +279,11 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertNotRegex(rendered, r"<(?:script|link)\b[^>]+https?://")
         self.assertIn("\\u003c/script\\u003e", rendered)
 
-        # Verify all 4 themes and graphical mind map SVG container exist in rendered template
-        for theme in ("classic", "minimal", "forest", "dark"):
+        # Verify all 5 themes, graphical mind map SVG container, and 3D flashcard flipper exist in rendered template
+        for theme in ("classic", "minimal", "forest", "rose", "dark"):
             self.assertIn(f'data-theme="{theme}"', rendered)
         self.assertIn('id="gmapSvg"', rendered)
+        self.assertIn("fc-flipper", rendered)
 
         # Verify invalid meta.default_theme fails validation
         bad_theme_payload = json.loads(json.dumps(xss_payload))
@@ -290,11 +291,11 @@ class LawExamReviewTests(unittest.TestCase):
         bad_errs = render_dashboard.validate_review_data(bad_theme_payload)
         self.assertTrue(any("meta.default_theme" in e for e in bad_errs))
 
-        # Verify --theme CLI option sets default_theme cleanly across all 4 themes
+        # Verify --theme CLI option sets default_theme cleanly across all 5 themes
         with tempfile.TemporaryDirectory() as tmp:
             json_path = Path(tmp) / "data.json"
             json_path.write_text(json.dumps(xss_payload, ensure_ascii=False), encoding="utf-8")
-            for theme in ("classic", "minimal", "forest", "dark"):
+            for theme in ("classic", "minimal", "forest", "rose", "dark"):
                 out_html = Path(tmp) / f"out_{theme}.html"
                 proc = subprocess.run(
                     [

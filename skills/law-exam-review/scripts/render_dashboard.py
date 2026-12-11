@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 VALID_PRIORITIES = {"high", "medium", "low"}
-VALID_THEMES = ("classic", "minimal", "forest", "dark")
+VALID_THEMES = ("classic", "minimal", "forest", "rose", "dark")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
 
 
@@ -264,7 +264,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--theme",
         choices=VALID_THEMES,
         default=None,
-        help="默认视觉主题（classic 卷宗典雅 / minimal 极简现代 / forest 护眼墨绿 / dark 深夜自习）",
+        help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰）",
     )
     parser.add_argument(
         "--validate-only",
