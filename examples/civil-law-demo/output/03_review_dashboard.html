@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《民法总则与合同编》期末复习交互看板</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f4f0e8;
+      --border: #e2ddd5;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --primary: #1e3a5f;
+      --primary-soft: rgba(30, 58, 95, 0.1);
+      --accent: #a62639;
+      --accent-soft: rgba(166, 38, 57, 0.1);
+      --high-bg: rgba(166, 38, 57, 0.12);
+      --high-fg: #991b1b;
+      --med-bg: rgba(180, 83, 9, 0.12);
+      --med-fg: #92400e;
+      --low-bg: rgba(30, 58, 95, 0.1);
+      --low-fg: #1e3a5f;
+      --ok-bg: rgba(5, 150, 105, 0.12);
+      --ok-fg: #065f46;
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --warn-fg: #92400e;
+      --shadow: 0 2px 10px rgba(30, 58, 95, 0.06);
+      --tree-line: #cbd5e1;
+      --mark-bg: #fde68a;
+      --mark-fg: #1f2937;
+      --chart-1: #1e3a5f;
+      --chart-2: #a62639;
+      --chart-3: #2b6cb0;
+      --chart-4: #b7791f;
+      --chart-5: #2f855a;
+      --chart-6: #6b46c1;
+    }
+
+    html.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.14);
+      --high-bg: rgba(251, 113, 133, 0.16);
+      --high-fg: #fda4af;
+      --med-bg: rgba(251, 191, 36, 0.16);
+      --med-fg: #fcd34d;
+      --low-bg: rgba(96, 165, 250, 0.16);
+      --low-fg: #93c5fd;
+      --ok-bg: rgba(52, 211, 153, 0.16);
+      --ok-fg: #6ee7b7;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-fg: #fcd34d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --tree-line: #475569;
+      --mark-bg: #854d0e;
+      --mark-fg: #fef3c7;
+      --chart-1: #60a5fa;
+      --chart-2: #fb7185;
+      --chart-3: #38bdf8;
+      --chart-4: #fbbf24;
+      --chart-5: #34d399;
+      --chart-6: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-area h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    html.dark .emblem {
+      color: #0f172a;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    html.dark .btn-primary {
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    html.dark .btn-primary:hover {
+      color: #0f172a;
+    }
+
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .disclaimer-bar {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 12px;
+      border-left: 3px solid var(--warn-fg);
+    }
+
+    /* Overview Stats */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-summary {
+      grid-column: span 5;
+    }
+
+    .stat-qtypes {
+      grid-column: span 7;
+    }
+
+    @media (max-width: 860px) {
+      .stat-summary,
+      .stat-qtypes {
+        grid-column: span 12;
+      }
+    }
+
+    .stat-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 10px 0;
+    }
+
+    .prio-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prio-chip {
+      flex: 1 1 90px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .prio-chip strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prio-chip span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .prio-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prio-high {
+      background: var(--high-bg);
+      color: var(--high-fg);
+    }
+
+    .prio-medium {
+      background: var(--med-bg);
+      color: var(--med-fg);
+    }
+
+    .prio-low {
+      background: var(--low-bg);
+      color: var(--low-fg);
+    }
+
+    .qtype-bar {
+      display: flex;
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .qtype-segment {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .qtype-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      margin-bottom: -1px;
+    }
+
+    .tab-count {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-ctrl,
+    .select-ctrl {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus {
+      border-color: var(--primary);
+    }
+
+    /* Mindmap layout */
+    .mindmap-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .mindmap-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-sticky {
+      position: sticky;
+      top: 16px;
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 4px 0 4px 16px;
+      padding-left: 14px;
+      border-left: 2px solid var(--tree-line);
+    }
+
+    .tree-item {
+      margin: 5px 0;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tree-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .tree-row.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .toggle-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .toggle-spacer {
+      width: 22px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .node-title {
+      font-weight: 600;
+      font-size: 14px;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .node-tags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-flag {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    mark.hl {
+      background: var(--mark-bg);
+      color: var(--mark-fg);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .detail-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .instructor-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .mnemonic-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tag-verified {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .tag-check {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Flashcards */
+    .fc-progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .fc-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ok-fg);
+      transition: width 0.25s ease;
+    }
+
+    .flashcard-stage {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .flashcard-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      min-height: 280px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .flashcard-box:hover {
+      border-color: var(--primary);
+    }
+
+    .fc-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .fc-front-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 16px 0;
+    }
+
+    .fc-back-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .fc-back-list li {
+      margin-bottom: 8px;
+    }
+
+    .fc-pitfall {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rate-btn-ok.active {
+      background: var(--ok-bg);
+      border-color: var(--ok-fg);
+      color: var(--ok-fg);
+    }
+
+    .rate-btn-fuzzy.active {
+      background: var(--warn-bg);
+      border-color: var(--warn-fg);
+      color: var(--warn-fg);
+    }
+
+    .rate-btn-hard.active {
+      background: var(--high-bg);
+      border-color: var(--high-fg);
+      color: var(--high-fg);
+    }
+
+    /* Predictions */
+    .pred-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pred-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .pred-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pred-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 8px 0;
+    }
+
+    .pred-rationale {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pred-question {
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .answer-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    .scoring-list {
+      margin: 6px 0 12px 0;
+      padding-left: 18px;
+    }
+
+    .scoring-list li {
+      margin-bottom: 6px;
+    }
+
+    .model-answer-box {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    /* Conflicts & Sprint */
+    .conflict-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .conflict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .conflict-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 720px) {
+      .conflict-cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stance-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+    }
+
+    .stance-box.preferred {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .sprint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .sprint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .sprint-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .sprint-task input {
+      margin-top: 3px;
+      accent-color: var(--primary);
+    }
+
+    .sprint-task.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media print {
+      .header-actions,
+      .tabs-bar,
+      .toolbar,
+      .fc-controls {
+        display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+      .answer-panel {
+        display: block !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <div class="title-area">
+          <h1>
+            <span class="emblem">法学复习看板</span>
+            <span id="courseTitle">加载中...</span>
+          </h1>
+          <div id="metaBadges" class="meta-badges"></div>
+        </div>
+        <div class="header-actions">
+          <button id="themeToggleBtn" type="button" class="btn">切换夜间模式</button>
+          <button id="printBtn" type="button" class="btn">打印 / 导出 PDF</button>
+        </div>
+      </div>
+      <div id="disclaimerBar" class="disclaimer-bar" style="display:none;"></div>
+    </header>
+
+    <section class="overview-grid">
+      <div class="stat-card stat-summary">
+        <h2 class="stat-heading">考点分级统计</h2>
+        <div id="prioSummary" class="prio-chips"></div>
+      </div>
+      <div class="stat-card stat-qtypes">
+        <h2 class="stat-heading">预测题型与分值占比</h2>
+        <div id="qtypeBar" class="qtype-bar"></div>
+        <div id="qtypeLegend" class="qtype-legend"></div>
+      </div>
+    </section>
+
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="mindmap">
+        思维导图 <span id="cntMindmap" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="flashcards">
+        记忆闪卡 <span id="cntFlashcards" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="predictions">
+        押题自测 <span id="cntPredictions" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="conflicts">
+        立场冲突与冲刺 <span id="cntConflicts" class="tab-count">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Mindmap -->
+    <section id="panel-mindmap" class="tab-panel active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="mmSearch" type="search" class="input-ctrl" placeholder="搜索考点、法条或口诀..." />
+          <button type="button" class="btn mm-prio-btn active" data-prio="all">全部星级</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="high">★★★ 必背</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="medium">★★ 重点</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="low">★ 了解</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="expandAllBtn" type="button" class="btn">全部展开</button>
+          <button id="collapseAllBtn" type="button" class="btn">全部收起</button>
+        </div>
+      </div>
+
+      <div class="mindmap-layout">
+        <div class="panel-card">
+          <div id="mindmapTree"></div>
+        </div>
+        <div class="panel-card detail-sticky">
+          <div id="nodeDetail">
+            <div class="empty-state">点击左侧任意知识节点，查看定义、法条出处、老师立场与背诵口诀。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Flashcards -->
+    <section id="panel-flashcards" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="fcChapterFilter" class="select-ctrl">
+            <option value="all">全部章节</option>
+          </select>
+          <select id="fcQtypeFilter" class="select-ctrl">
+            <option value="all">全部题型</option>
+          </select>
+          <select id="fcPrioFilter" class="select-ctrl">
+            <option value="all">全部星级</option>
+            <option value="high">★★★ 必背</option>
+            <option value="medium">★★ 重点</option>
+            <option value="low">★ 了解</option>
+          </select>
+          <label class="btn" style="font-weight:500;">
+            <input id="fcWeakOnly" type="checkbox" style="margin:0;" /> 仅复习薄弱项
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button id="fcResetBtn" type="button" class="btn">重置学习进度</button>
+        </div>
+      </div>
+
+      <div class="fc-progress-wrap">
+        <div class="fc-progress-top">
+          <span id="fcProgressText">已掌握 0 / 0</span>
+          <span style="color:var(--muted);font-size:12px;">快捷键：Space 翻面 · ←/→ 切题 · 1/2/3 自评</span>
+        </div>
+        <div class="progress-track">
+          <div id="fcProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <div id="flashcardStage" class="flashcard-stage"></div>
+    </section>
+
+    <!-- Tab 3: Predictions -->
+    <section id="panel-predictions" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="predQtypeFilter" class="select-ctrl">
+            <option value="all">全部押题题型</option>
+          </select>
+          <select id="predPrioFilter" class="select-ctrl">
+            <option value="all">全部预测等级</option>
+            <option value="high">★★★ 必背</option>
+            <option value="medium">★★ 重点</option>
+            <option value="low">★ 了解</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button id="toggleAllAnswersBtn" type="button" class="btn">展开全部踩分点</button>
+        </div>
+      </div>
+      <div id="predictionsList" class="pred-list"></div>
+    </section>
+
+    <!-- Tab 4: Conflicts & Sprint -->
+    <section id="panel-conflicts" class="tab-panel">
+      <h3 style="margin:0 0 10px 0;">任课老师立场 vs 教材通说分歧预警</h3>
+      <div id="conflictsList" class="conflict-grid"></div>
+      <h3 style="margin:18px 0 10px 0;">考前冲刺执行清单</h3>
+      <div id="sprintGrid" class="sprint-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const REVIEW_DATA = {
+  "meta": {
+    "course_name": "民法总则与合同编",
+    "semester": "2026年秋季学期期末",
+    "exam_format": "闭卷笔试 · 120分钟（A卷预测结构）",
+    "sources_summary": [
+      "老师课件PPT（8讲 + 讲师备注）",
+      "统编教材节选（DOCX含对比表与脚注）",
+      "2023—2025近3年期末真题"
+    ],
+    "disclaimer": "本看板已优先锁定任课老师PPT讲授口径；标有[资料明确]的法条已从原资料原文核验，标有[待核对条文号]的拓展考点请考前以《民法典》原文核实。"
+  },
+  "stats": {
+    "question_types": [
+      {
+        "type": "名词解释",
+        "count": 5,
+        "points_each": 4,
+        "weight_pct": 20
+      },
+      {
+        "type": "简答题",
+        "count": 4,
+        "points_each": 8,
+        "weight_pct": 32
+      },
+      {
+        "type": "论述题",
+        "count": 1,
+        "points_each": 18,
+        "weight_pct": 18
+      },
+      {
+        "type": "案例分析",
+        "count": 2,
+        "points_each": 15,
+        "weight_pct": 30
+      }
+    ],
+    "priority_counts": {
+      "high": 15,
+      "medium": 4,
+      "low": 1
+    }
+  },
+  "mindmap": {
+    "id": "root",
+    "title": "民法总则与合同编期末核心体系",
+    "priority": "high",
+    "summary": "以民事法律行为效力阶梯为总纲，串联代理权限归属、无权处分区分原则、善意取得利益衡平及合同履行障碍与违约救济。",
+    "statutes": [
+      "《民法典》第143条 [资料明确]",
+      "《民法典》第597条 [资料明确]"
+    ],
+    "question_types": [
+      "论述题",
+      "案例分析"
+    ],
+    "children": [
+      {
+        "id": "ch1",
+        "title": "第一章：民事法律行为效力阶梯",
+        "priority": "high",
+        "summary": "严格区分成立判断（人/意/标）与生效判断（第143条三要件），掌握无效、可撤销与效力待定三大瑕疵类型。",
+        "statutes": [
+          "《民法典》第143条 [资料明确]"
+        ],
+        "children": [
+          {
+            "id": "ch1_1",
+            "title": "成立要件与第143条生效要件",
+            "priority": "high",
+            "summary": "成立是事实判断（当事人、意思表示、标的）；有效是价值判断：行为能力相应、意思表示真实、不违法悖俗。",
+            "statutes": [
+              "《民法典》第143条 [资料明确]"
+            ],
+            "instructor_note": "老师PPT第1讲提示：案例分析判断效力时务必先查成立、再查生效，切勿混淆“未成立”与“无效”。",
+            "exam_history": "2025名词解释 / 2025简答题",
+            "mnemonic": "成看人意标，效看能真法俗",
+            "question_types": [
+              "名词解释",
+              "简答题"
+            ]
+          },
+          {
+            "id": "ch1_2",
+            "title": "无效民事法律行为的法定情形",
+            "priority": "medium",
+            "summary": "包括无民事行为能力人独立实施、通谋虚假表示、违反强制性规定与违背公序良俗、恶意串通损害他人合法权益，自始当然绝对无效。",
+            "statutes": [
+              "《民法典》第144条 [资料明确]",
+              "《民法典》第146条 [资料明确]",
+              "《民法典》第153条 [资料明确]",
+              "《民法典》第154条 [资料明确]"
+            ],
+            "exam_history": "2024名词解释（恶意串通）/ 2024简答题",
+            "mnemonic": "无能虚假违法俗，恶意串通自始无",
+            "question_types": [
+              "名词解释",
+              "简答题"
+            ]
+          },
+          {
+            "id": "ch1_3",
+            "title": "意思表示瑕疵（误解/欺诈/胁迫/显失公平）",
+            "priority": "high",
+            "summary": "可撤销法律行为在撤销前有效，一经撤销权人依法撤销则自始没有法律约束力。",
+            "statutes": [
+              "《民法典》第147条 [资料明确]",
+              "《民法典》第148条 [资料明确]",
+              "《民法典》第149条 [资料明确]",
+              "《民法典》第150条 [资料明确]",
+              "《民法典》第151条 [资料明确]"
+            ],
+            "exam_history": "2024论述 / 2025名词解释（欺诈）",
+            "mnemonic": "误解欺诈与胁迫，显失公平可撤销",
+            "question_types": [
+              "名词解释",
+              "论述题"
+            ]
+          },
+          {
+            "id": "ch1_4",
+            "title": "撤销权除斥期间（90日/1年/5年）",
+            "priority": "high",
+            "summary": "重大误解知悉起90日；欺诈与显失公平知悉起1年；胁迫自胁迫终止起1年；一律自行为发生起5年封顶。",
+            "statutes": [
+              "《民法典》第152条 [资料明确]"
+            ],
+            "instructor_note": "老师PPT第2讲标红且备注专门强调：90日与1年起算点差异极易命制简答或案例小问！",
+            "exam_history": "2025简答题",
+            "mnemonic": "误解九十天，诈公知起一年，胁迫止起一年，一律五年封顶",
+            "question_types": [
+              "名词解释",
+              "简答题",
+              "案例分析"
+            ]
+          },
+          {
+            "id": "ch1_5",
+            "title": "效力待定与无效返还后果",
+            "priority": "medium",
+            "summary": "限制民事行为能力人超限行为经追认生效；行为无效、被撤销或确定不发生效力后产生返还财产与折价补偿责任。",
+            "statutes": [
+              "《民法典》第145条 [资料明确]",
+              "《民法典》第157条 [资料明确]"
+            ],
+            "exam_history": "2024案例分析",
+            "mnemonic": "限能超限待追认，无效撤销互返还",
+            "question_types": [
+              "案例分析",
+              "简答题"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ch2",
+        "title": "第二章：代理制度（重点立场冲突区）",
+        "priority": "high",
+        "summary": "围绕无权代理的效力分流：狭义无权代理效力待定，表见代理因保护善意相对人而直接发生有权代理效果。",
+        "statutes": [
+          "《民法典》第171条 [资料明确]",
+          "《民法典》第172条 [资料明确]"
+        ],
+        "children": [
+          {
+            "id": "ch2_1",
+            "title": "狭义无权代理与三项形成权",
+            "priority": "medium",
+            "summary": "未经本人追认不生效；本人享追认权，相对人享30日催告权（沉默视拒绝），善意相对人追认前享撤销权。",
+            "statutes": [
+              "《民法典》第171条 [资料明确]"
+            ],
+            "exam_history": "2025名词解释",
+            "mnemonic": "本人追认始生效，三十催告默视拒，善意追前可撤销",
+            "question_types": [
+              "名词解释",
+              "简答题"
+            ]
+          },
+          {
+            "id": "ch2_2",
+            "title": "表见代理四要件（含本人可归责性）",
+            "priority": "high",
+            "summary": "无权代理、权利外观、相对人善意无过失、被代理人具有可归责性；满足后直接归属本人承担有权代理效果。",
+            "statutes": [
+              "《民法典》第172条 [资料明确]"
+            ],
+            "instructor_note": "【重大立场提醒】教材/法考部分观点只采三要件，但本课老师在PPT第3讲及备注明确采四要件（诱因说），必须写清“本人可归责性”！",
+            "exam_history": "2023名词解释+简答 / 2025案例分析",
+            "mnemonic": "无权有外观，相对善无过，本人可归责，效果同有权",
+            "question_types": [
+              "简答题",
+              "案例分析",
+              "名词解释"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ch3",
+        "title": "第三章：物权变动与无权处分",
+        "priority": "high",
+        "summary": "贯通负担行为与处分行为的区分原则，掌握善意取得三要件及遗失物/盗赃物脱手财产的例外规则。",
+        "statutes": [
+          "《民法典》第311条 [资料明确]",
+          "《民法典》第312条 [资料明确]",
+          "《民法典》第597条 [资料明确]"
+        ],
+        "children": [
+          {
+            "id": "ch3_1",
+            "title": "无权处分合同效力与区分原则",
+            "priority": "high",
+            "summary": "现行第597条彻底废弃原《合同法》第51条效力待定说：买卖合同有效，物权变动效力待定，无法转移所有权时买受人可解约索赔。",
+            "statutes": [
+              "《民法典》第597条 [资料明确]",
+              "原《合同法》第51条 [资料明确]"
+            ],
+            "instructor_note": "老师PPT第5讲及备注严格要求：绝不可答“无权处分合同效力待定”，必须按负担行为有效、处分行为待定回答！",
+            "exam_history": "2023名解 / 2025论述 / 2025案例第一问",
+            "mnemonic": "合同有效看债法，物权变动看处分，无权能买不能转，买受解除索违约",
+            "question_types": [
+              "案例分析",
+              "名词解释",
+              "论述题"
+            ]
+          },
+          {
+            "id": "ch3_2",
+            "title": "善意取得制度三要件",
+            "priority": "high",
+            "summary": "受让人受让时善意、以合理价格转让（排除无偿赠与）、动产已交付或不动产已登记，旨在平衡静态所有权与交易安全。",
+            "statutes": [
+              "《民法典》第311条 [资料明确]"
+            ],
+            "exam_history": "2023论述 / 2024名解 / 2025案例",
+            "mnemonic": "善意+合理价+已交付/登记=原始取得",
+            "question_types": [
+              "案例分析",
+              "论述题",
+              "名词解释"
+            ]
+          },
+          {
+            "id": "ch3_3",
+            "title": "遗失物（盗赃物）返还与有偿回复例外",
+            "priority": "high",
+            "summary": "脱手物原则不适用善意取得，权利人知悉受让人起2年内有权追回；若向拍卖或合法经营者购得，追回时须支付受让人所付费用。",
+            "statutes": [
+              "《民法典》第312条 [资料明确]"
+            ],
+            "instructor_note": "老师第4讲备注提醒：2024年未出大题，今年案例分析重点防备“借用（委托物）vs 遗失被盗（脱手物）”区分。",
+            "exam_history": "2023案例 / 2025案例",
+            "mnemonic": "遗失原则不善取，两年追回；拍卖经营者买得需付对价",
+            "question_types": [
+              "案例分析"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ch4",
+        "title": "第四章：合同履行障碍与违约救济",
+        "priority": "high",
+        "summary": "聚焦情势变更与不可抗力的程序和后果区分，掌握严格责任原则及违约金酌减、定金上限20%与择一竞合计算。",
+        "statutes": [
+          "《民法典》第533条 [资料明确]",
+          "《民法典》第577条 [资料明确]",
+          "《民法典》第585条 [资料明确]",
+          "《民法典》第586条 [资料明确]",
+          "《民法典》第588条 [资料明确]",
+          "《民法典》第590条 [资料明确]"
+        ],
+        "children": [
+          {
+            "id": "ch4_1",
+            "title": "情势变更（第533条）与再协商前置",
+            "priority": "high",
+            "summary": "订约基础发生不可预见、非商业风险重大变化致继续履行明显不公平；必先经合理期限重新协商，不成方能请求法院/仲裁变更或解除。",
+            "statutes": [
+              "《民法典》第533条 [资料明确]"
+            ],
+            "exam_history": "2023名解+案例 / 2024简答 / 2025名解",
+            "mnemonic": "非商业剧变显不公，先协商后变更解除",
+            "question_types": [
+              "简答题",
+              "名词解释",
+              "案例分析"
+            ]
+          },
+          {
+            "id": "ch4_2",
+            "title": "不可抗力与情势变更核心界分",
+            "priority": "high",
+            "summary": "不可抗力导致履行不能并法定免责（迟延后发生不免责）；情势变更仍可履行但显失公平且需前置协商。",
+            "statutes": [
+              "《民法典》第533条 [资料明确]",
+              "《民法典》第590条 [资料明确]"
+            ],
+            "instructor_note": "老师第6讲提示：去年未考二者对比，今年具强隔年轮动简答信号。",
+            "exam_history": "2023简答题",
+            "mnemonic": "不可抗力不能履直接免，情势变更还能履显不公",
+            "question_types": [
+              "简答题"
+            ]
+          },
+          {
+            "id": "ch4_3",
+            "title": "违约责任归责与违约金酌减",
+            "priority": "medium",
+            "summary": "第577条确立严格责任原则；第585条违约金以补偿性为主、惩罚性为辅，过分高于损失（实务常参考超30%）可依当事人请求酌减。",
+            "statutes": [
+              "《民法典》第577条 [资料明确]",
+              "《民法典》第585条 [资料明确]"
+            ],
+            "instructor_note": "老师第7讲备注：酌减一般需由违约方主动请求，注意补偿为主惩罚为辅定性。",
+            "exam_history": "2023名解 / 2024简答",
+            "mnemonic": "违约原则无过错，补偿为主惩为辅，超三成可请酌减",
+            "question_types": [
+              "简答题",
+              "名词解释"
+            ]
+          },
+          {
+            "id": "ch4_4",
+            "title": "定金20%上限与违约金择一竞合",
+            "priority": "high",
+            "summary": "定金不得超主合同标的额20%（第586条）；定金与违约金只能择一适用，选择定金不足弥补损失可赔差额（第588条）。",
+            "statutes": [
+              "《民法典》第586条 [资料明确]",
+              "《民法典》第587条 [资料明确]",
+              "《民法典》第588条 [资料明确]"
+            ],
+            "instructor_note": "老师第8讲备注明确预警：第586条20%上限与第588条择一适用常结合命制案例计算题！",
+            "exam_history": "2024案例 / 2025简答",
+            "mnemonic": "定金最多两成整，违约定金二选一，定金不足补差额",
+            "question_types": [
+              "案例分析",
+              "简答题"
+            ]
+          },
+          {
+            "id": "ch4_5",
+            "title": "真题拓展：缔约过失 / 同时履行抗辩 / 无因管理 / 代位权",
+            "priority": "low",
+            "summary": "近三年真题出现过的配套制度（名词解释与简答配角），复习核心定义与成立要件即可。",
+            "statutes": [
+              "《民法典》相关债法与合同制度 [待核对条文号]"
+            ],
+            "exam_history": "2024名解+简答 / 2025名解+简答",
+            "question_types": [
+              "名词解释",
+              "简答题"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "flashcards": [
+    {
+      "id": "fc_01",
+      "chapter": "第一章：民事法律行为效力阶梯",
+      "question_type": "简答题",
+      "priority": "high",
+      "front": "《民法典》第143条规定的民事法律行为有效要件是什么？与成立要件有何区别？",
+      "back_points": [
+        "1. 成立要件属事实判断（一般为当事人、意思表示、标的）。",
+        "2. 有效要件属价值判断（第143条）：（1）行为人具有相应的民事行为能力；（2）意思表示真实；（3）不违反法律、行政法规的强制性规定，不违背公序良俗。"
+      ],
+      "statutes": [
+        "《民法典》第143条 [资料明确]"
+      ],
+      "pitfall": "案例题切忌跳过“是否成立”直接写“无效”，先查成立再查生效。"
+    },
+    {
+      "id": "fc_02",
+      "chapter": "第一章：民事法律行为效力阶梯",
+      "question_type": "简答题",
+      "priority": "high",
+      "front": "《民法典》第152条对四种可撤销事由的撤销权除斥期间分别如何规定？",
+      "back_points": [
+        "1. 重大误解：自知道或者应当知道撤销事由之日起 90 日。",
+        "2. 欺诈、显失公平：自知道或者应当知道撤销事由之日起 1 年。",
+        "3. 胁迫：自「胁迫行为终止」之日起 1 年。",
+        "4. 最长客观保护期：自民事法律行为发生之日起 5 年内不行使消灭。"
+      ],
+      "statutes": [
+        "《民法典》第152条 [资料明确]"
+      ],
+      "pitfall": "最高频扣分点：重大误解误记为1年，或把胁迫起算点错写成“知道之日”而非“胁迫终止之日”。"
+    },
+    {
+      "id": "fc_03",
+      "chapter": "第一章：民事法律行为效力阶梯",
+      "question_type": "简答题",
+      "priority": "medium",
+      "front": "无效民事法律行为的法定情形有哪些？（第144/146/153/154条）",
+      "back_points": [
+        "1. 无民事行为能力人实施的民事法律行为（第144条）。",
+        "2. 行为人与相对人以虚假的意思表示实施的行为（第146条）。",
+        "3. 违反法律、行政法规的效力性强制性规定，或违背公序良俗（第153条）。",
+        "4. 行为人与相对人恶意串通，损害他人合法权益（第154条）。"
+      ],
+      "statutes": [
+        "《民法典》第144条 [资料明确]",
+        "《民法典》第146条 [资料明确]",
+        "《民法典》第153条 [资料明确]",
+        "《民法典》第154条 [资料明确]"
+      ]
+    },
+    {
+      "id": "fc_04",
+      "chapter": "第二章：代理制度",
+      "question_type": "简答题",
+      "priority": "high",
+      "front": "按任课老师讲授立场，表见代理的构成要件是什么？",
+      "back_points": [
+        "1. 行为人客观上没有代理权（无权、越权或代理权终止后）。",
+        "2. 客观上存在足以使相对人相信其有代理权的权利外观。",
+        "3. 相对人主观上善意且无过失（已尽合理审查义务）。",
+        "4. 【老师核心立场】被代理人（本人）对权利外观的形成具有可归责性（诱因说）。"
+      ],
+      "statutes": [
+        "《民法典》第172条 [资料明确]"
+      ],
+      "pitfall": "不可漏写第4要件「本人可归责性」！虽然部分教材采单一要件说，但本课明确要求四要件。"
+    },
+    {
+      "id": "fc_05",
+      "chapter": "第二章：代理制度",
+      "question_type": "名词解释",
+      "priority": "medium",
+      "front": "狭义无权代理下，本人和相对人分别享有哪些形成权？",
+      "back_points": [
+        "1. 本人享有追认权：追认则自始有效，拒绝则自始无效。",
+        "2. 相对人享有催告权：催告本人在 30 日内追认，未作表示视为拒绝。",
+        "3. 善意相对人享有撤销权：须在本人追认之前以通知方式作出。"
+      ],
+      "statutes": [
+        "《民法典》第171条 [资料明确]"
+      ],
+      "pitfall": "注意“催告30日沉默视为拒绝追认”，以及只有“善意”相对人才享有追认前撤销权。"
+    },
+    {
+      "id": "fc_06",
+      "chapter": "第三章：物权变动与无权处分",
+      "question_type": "论述题",
+      "priority": "high",
+      "front": "《民法典》第597条如何规定无权处分合同的效力？与原《合同法》第51条有何根本区别？",
+      "back_points": [
+        "1. 原《合同法》第51条曾采“无权处分合同效力待定说”。",
+        "2. 现行《民法典》第597条正式确立“负担行为有效说”：出卖人无处分权不影响买卖合同有效。",
+        "3. 贯彻区分原则：债权合同有效，物权处分效力待定；无法移转所有权时，买受人可解约并向出卖人主张违约责任。"
+      ],
+      "statutes": [
+        "《民法典》第597条 [资料明确]",
+        "原《合同法》第51条 [资料明确]"
+      ],
+      "pitfall": "切忌因“无权处分”就下结论说买卖合同无效或效力待定！"
+    },
+    {
+      "id": "fc_07",
+      "chapter": "第三章：物权变动与无权处分",
+      "question_type": "案例分析",
+      "priority": "high",
+      "front": "《民法典》第311条善意取得制度的三大构成要件是什么？",
+      "back_points": [
+        "1. 受让人受让该不动产或者动产时是善意的（不知且无重大过失）。",
+        "2. 以合理的价格转让（排除赠与等无偿行为）。",
+        "3. 应当登记的已经登记，不需要登记的已经交付给受让人。"
+      ],
+      "statutes": [
+        "《民法典》第311条 [资料明确]"
+      ],
+      "pitfall": "前提还包括“出让人系无权处分人”且“标的物不属于遗失物等脱手物”。"
+    },
+    {
+      "id": "fc_08",
+      "chapter": "第三章：物权变动与无权处分",
+      "question_type": "案例分析",
+      "priority": "high",
+      "front": "《民法典》第312条关于遗失物返还请求权的期限及有偿回复例外如何规定？",
+      "back_points": [
+        "1. 遗失物（含盗赃物）原则上不适用善意取得。",
+        "2. 权利人自知道或者应当知道受让人之日起 2 年内有权请求返还原物。",
+        "3. 有偿回复例外：受让人通过拍卖或向具有经营资格的经营者购得遗失物的，权利人请求返还时应当支付受让人所付费用，再向无处分权人追偿。"
+      ],
+      "statutes": [
+        "《民法典》第312条 [资料明确]"
+      ],
+      "pitfall": "2年期间起算点是“知道或者应当知道受让人之日”，且是除斥期间；向个人私下购买遗失物无权要求原权利人付对价。"
+    },
+    {
+      "id": "fc_09",
+      "chapter": "第四章：合同履行障碍与违约救济",
+      "question_type": "简答题",
+      "priority": "high",
+      "front": "情势变更（第533条）与不可抗力（第590条）有哪些核心区别？",
+      "back_points": [
+        "1. 对履行的影响：情势变更下仍能履行但明显不公平；不可抗力致客观不能履行。",
+        "2. 前置程序：情势变更必须先经合理期限重新协商；不可抗力无需协商直接通知证明。",
+        "3. 法律后果：情势变更请求变更或解除合同；不可抗力产生法定免责或解除。"
+      ],
+      "statutes": [
+        "《民法典》第533条 [资料明确]",
+        "《民法典》第590条 [资料明确]"
+      ],
+      "pitfall": "注意《民法典》第533条已不再将“不可抗力”排除在情势变更适用前提之外，核心看是否“仍可履行且显失公平”。"
+    },
+    {
+      "id": "fc_10",
+      "chapter": "第四章：合同履行障碍与违约救济",
+      "question_type": "简答题",
+      "priority": "medium",
+      "front": "《民法典》第585条违约金的性质及司法酌减标准是什么？",
+      "back_points": [
+        "1. 性质：以补偿性为主，兼顾惩罚性功能。",
+        "2. 调整规则：约定违约金低于损失可请求增加；过分高于造成损失的可请求适当减少。",
+        "3. 实务参考：通常以超过实际造成损失的 30% 作为“过分高于”的判定参考标准。"
+      ],
+      "statutes": [
+        "《民法典》第585条 [资料明确]"
+      ],
+      "pitfall": "老师强调司法酌减一般需当事人请求，且不能因有违约金而完全忽视实际损失。"
+    },
+    {
+      "id": "fc_11",
+      "chapter": "第四章：合同履行障碍与违约救济",
+      "question_type": "案例分析",
+      "priority": "high",
+      "front": "定金数额上限与定金、违约金竞合时的适用规则（第586、588条）？",
+      "back_points": [
+        "1. 定金上限（第586条）：不得超过主合同标的额的 20%，超过部分不产生定金效力（作预付款退还）。",
+        "2. 竞合择一（第588条第1款）：既约定违约金又约定定金，对方只能选择适用其一，不得叠加适用。",
+        "3. 差额补足（第588条第2款）：定金不足以弥补损失的，可请求赔偿超过定金数额的损失。"
+      ],
+      "statutes": [
+        "《民法典》第586条 [资料明确]",
+        "《民法典》第587条 [资料明确]",
+        "《民法典》第588条 [资料明确]"
+      ],
+      "pitfall": "高危计算坑：把超过20%部分的本金误算双倍返还，或忘了原预付款本金仍须退还。"
+    },
+    {
+      "id": "fc_12",
+      "chapter": "第一章：民事法律行为效力阶梯",
+      "question_type": "名词解释",
+      "priority": "medium",
+      "front": "区分“负担行为”与“处分行为”（2023年真题名解 \u0026 无权处分理论基石）",
+      "back_points": [
+        "1. 负担行为（如买卖合同）：使一方对另一方承担一定给付义务的法律行为，不以行为人享有处分权为生效要件。",
+        "2. 处分行为（如所有权移转交付/登记）：直接引起现有权利设立、变更、转让或消灭的法律行为，须行为人具有处分权方直接生效。",
+        "3. 意义：系《民法典》第597条肯定无权处分买卖合同有效的学理前提。"
+      ],
+      "statutes": [
+        "《民法典》第597条 [资料明确]"
+      ]
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pred_01",
+      "question_type": "名词解释",
+      "title": "表见代理",
+      "priority": "high",
+      "probability": 88,
+      "score_hint": "4分",
+      "rationale": "老师PPT第3讲核心重点，2023考后2024轮空，极易结合本人可归责性以名词解释或简答再现。",
+      "question": "名词解释：表见代理",
+      "scoring_points": [
+        "【1.5分】界定属概念：行为人虽无代理权，但因存在权利外观发生与有权代理相同效果的无权代理制度。",
+        "【1.5分】列明四要件：无权代理、权利外观、相对人善意无过失、本人可归责性（老师立场）。",
+        "【1分】点明法律后果与价值：直接归属本人承受，保护交易安全与善意信赖。"
+      ],
+      "model_answer": "表见代理，是指行为人虽然没有代理权，但客观上存在足以使相对人相信其有代理权的权利外观，相对人主观上善意且无过失，且被代理人对权利外观的形成具有可归责性，从而依法发生与有权代理相同法律效果的无权代理制度（《民法典》第172条）。其立法目的在于保护善意相对人的合理信赖与交易安全。",
+      "statutes": [
+        "《民法典》第172条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_02",
+      "question_type": "名词解释",
+      "title": "除斥期间（撤销权消灭期间）",
+      "priority": "high",
+      "probability": 85,
+      "score_hint": "4分",
+      "rationale": "PPT第2讲标红第152条90日/1年/5年期间，适合命制4分名词解释考查形成权消灭特性。",
+      "question": "名词解释：除斥期间（并结合《民法典》第152条举例说明）",
+      "scoring_points": [
+        "【1.5分】定义：法律规定或当事人约定的实体权利（主要为形成权）存续的预定期间。",
+        "【1.5分】特征：不变期间，不适用中止、中断或延长，届满权利消灭。",
+        "【1分】举例：《民法典》第152条规定的撤销权期间（重大误解90日、欺诈/显失公平/胁迫1年、最长5年）。"
+      ],
+      "model_answer": "除斥期间，是指法律规定或者当事人约定的某种实体权利（主要适用于形成权，如撤销权、解除权）存续的预定期间。除斥期间为不变期间，不适用中止、中断或延长，期间届满即导致该实体权利本身消灭。典型如《民法典》第152条规定的民事法律行为撤销权期间（重大误解90日、一般欺诈与显失公平1年、胁迫终止起1年，最长保护期5年）。",
+      "statutes": [
+        "《民法典》第152条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_03",
+      "question_type": "简答题",
+      "title": "表见代理与狭义无权代理之构成与效果对比",
+      "priority": "high",
+      "probability": 93,
+      "score_hint": "8分",
+      "rationale": "PPT第3讲占完整篇幅且备注明确指示“期末按四要件作答”，与教材存在观点分歧，押题指数最高。",
+      "question": "简述表见代理的构成要件及其与狭义无权代理在法律效果上的核心区别。",
+      "scoring_points": [
+        "【1分】指出共性：二者均以行为人欠缺代理权而实施代理行为为前提。",
+        "【4分】准确列出表见代理四要件，特别突出第4要件「被代理人具有可归责性（诱因说）」。",
+        "【3分】对比法律效果：表见代理直接发生有权代理效果；狭义无权代理效力待定（本人追认权 + 相对人30日催告权 + 善意相对人追认前撤销权）。"
+      ],
+      "model_answer": "一、前提共性：表见代理与狭义无权代理均发生在行为人欠缺代理权场合。\n二、表见代理的构成要件（四要件说）：（1）行为人客观上无代理权；（2）客观上存在使其具有代理权的权利外观；（3）相对人主观上善意且无过失；（4）【本课立场】被代理人对权利外观的形成具有可归责性。\n三、核心法律效果区别：（1）表见代理（第172条）直接发生有权代理效果，法律后果归属于被代理人；（2）狭义无权代理（第171条）行为效力待定，需本人追认方有效；相对人可催告本人在30日内追认（未作表示视为拒绝），善意相对人在追认前有权撤销。",
+      "statutes": [
+        "《民法典》第171条 [资料明确]",
+        "《民法典》第172条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_04",
+      "question_type": "简答题",
+      "title": "情势变更与不可抗力的核心区别",
+      "priority": "high",
+      "probability": 88,
+      "score_hint": "8分",
+      "rationale": "2023年考简答、2025年降维名词解释，PPT第6讲红字标出程序差异，具典型隔年回潮特征。",
+      "question": "简述《民法典》中情势变更制度与不可抗力制度的核心区别。",
+      "scoring_points": [
+        "【2分】分别界定情势变更（第533条）与不可抗力（第590条）。",
+        "【2分】对履约影响不同：情势变更下仍可履行但显失公平；不可抗力导致履行不能。",
+        "【2分】程序要求不同：情势变更必经先协商前置程序；不可抗力无需协商直接通知证明。",
+        "【2分】主要后果不同：情势变更核心为变更或解除合同；不可抗力重在法定免责。"
+      ],
+      "model_answer": "一、构成与履行状态不同：情势变更（第533条）发生于非商业风险、无法预见的重大变化后，合同在客观上仍可履行，但继续履行明显不公平；不可抗力（第590条）通常导致合同全部或部分客观不能履行。\n二、前置程序不同：情势变更必须先由当事人在合理期限内重新协商，协商不成的方可请求法院或仲裁机构变更或解除合同；不可抗力发生后当事人直接通知对方并提供证明即可，无需协商前置。\n三、核心法律后果不同：情势变更旨在通过变更（优先）或解除合同重新平衡双方利益；不可抗力则产生法定免除违约责任（迟延履行后除外）及目的不能实现时的法定解除权。",
+      "statutes": [
+        "《民法典》第533条 [资料明确]",
+        "《民法典》第590条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_05",
+      "question_type": "论述题",
+      "title": "民事法律行为效力体系的层次构造与价值权衡",
+      "priority": "high",
+      "probability": 82,
+      "score_hint": "18分",
+      "rationale": "2025论述考无权处分、2024考意思表示瑕疵，今年有望回归宏观体系型18分论述题串联总则第143-157条与第597条。",
+      "question": "试论《民法典》民事法律行为效力评价体系的层次构造及其背后的私法价值权衡。",
+      "scoring_points": [
+        "【3分】区分事实判断（成立要件）与价值判断（生效与效力瑕疵阶梯）。",
+        "【4分】展开第143条三大有效要件（行为能力、意思真实、合法不悖俗）。",
+        "【8分】分层论述无效（第144/146/153/154条，国家强制底线）、可撤销（第147-152条，表意救济与期间安定）与效力待定（第145/171条，监护与代理权限控制）的价值分工。",
+        "【3分】结合第597条区分原则，总结“意思自治、交易安全、公共秩序”三重平衡。"
+      ],
+      "model_answer": "民事法律行为制度是私法自治的核心载体。《民法典》通过“成立—生效—效力瑕疵”的多维层次构造实现了私法自治与秩序安全之间的精细平衡……（展开第143条有效三要件；对比无效的公法底线干预、可撤销的尊重受损害方自治与第152条期间安定限制、效力待定的权能补足机制；最后以第597条区分原则收束，强调严守负担行为有效与处分行为待定之界限）。",
+      "statutes": [
+        "《民法典》第143条 [资料明确]",
+        "《民法典》第152条 [资料明确]",
+        "《民法典》第597条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_06",
+      "question_type": "案例分析",
+      "title": "无权处分、善意取得与遗失物例外综合案例",
+      "priority": "high",
+      "probability": 91,
+      "score_hint": "15分",
+      "rationale": "老师第4讲与第5讲备注双双预警：重点防范“借用（委托物）vs 遗失（脱手物）”对比及第597条合同有效判定。",
+      "question": "甲将价值3万元名表借给乙佩戴，乙擅自以2.9万元市价卖给不知情丙并交付。情境二：若手表系甲遗失后被乙拾得，乙卖给合法经营二手表行丁，丁以3万元卖给不知情戊并交付，1年后甲发现。问：（1）情境一乙丙买卖合同效力及丙能否取得所有权？（2）情境二甲能否要求戊返还及是否需付对价？",
+      "scoring_points": [
+        "【3分】情境一结论：乙丙合同有效（第597条区分原则）；丙构成善意取得（第311条），甲无权追回。",
+        "【4分】结合案情涵摄：乙借用属委托物；丙善意+2.9万合理价格+已交付。",
+        "【4分】情境二结论与涵摄：遗失物属脱手物原则不适用善意取得（第312条），甲在发现后1年（未超2年）内有权要求返还。",
+        "【4分】有偿回复规则：因戊向具有经营资质的表行丁购得，甲请求返还须支付戊所付3万元费用，之后再向乙追偿。"
+      ],
+      "model_answer": "（1）【结论】乙丙买卖合同有效；丙依据善意取得制度取得名表所有权，甲无权要求丙返还。\n【论证】依据《民法典》第597条区分原则，出卖人无处分权不影响买卖合同效力；依据第311条，乙基于甲借用合法占有手表（委托物），丙受让时善意、支付2.9万元合理市价且已完成交付，符合善意取得全部要件。\n（2）【结论】甲有权请求戊返还原物，但必须向戊支付其所付的3万元费用。\n【论证】依据《民法典》第312条，遗失物原则上不适用善意取得，权利人自知道或应当知道受让人起2年内有权请求返还；但受让人系向具有经营资格的经营者购得的，权利人请求返还时应当支付受让人所付费用。本案戊购自合法经营钟表行丁，且甲未超2年期间，故甲可取回但须先行补偿戊3万元，再向无权处分人追偿。",
+      "statutes": [
+        "《民法典》第311条 [资料明确]",
+        "《民法典》第312条 [资料明确]",
+        "《民法典》第597条 [资料明确]"
+      ]
+    },
+    {
+      "id": "pred_07",
+      "question_type": "案例分析",
+      "title": "定金20%上限与违约金竞合计算案例",
+      "priority": "high",
+      "probability": 92,
+      "score_hint": "15分",
+      "rationale": "老师第8讲备注明确预警“第586条20%上限与第588条择一适用结合计算”，且历年真题反复以数字计算考查。",
+      "question": "甲乙签订200万元设备采购合同，约定乙支付定金50万元且实际转账50万元，同时约定任何一方违约支付违约金35万元。后甲拒不交货致乙损失42万元。问：（1）50万元定金是否全部有效？（2）乙能否同时主张双倍返还定金与35万违约金？乙最多可主张甲支付多少万元？",
+      "scoring_points": [
+        "【5分】第（1）问：依据第586条定金不得超主合同标的额20%（200×20%=40万），故仅40万产生定金效力，超出10万属预付款。",
+        "【4分】第（2）问定性：依据第588条不能同时适用定金罚则与违约金，只能择一主张；选择定金不足弥补损失可赔差额。",
+        "【6分】精密计算：选择违约金并依第585条调增至42万+退本金50万=92万；或选定金双倍80万+退超额预付款10万+补损失差额2万=92万。故最大追偿额为92万元。"
+      ],
+      "model_answer": "（1）【结论】50万元定金并非全部有效，仅40万元产生定金效力，超出的10万元视为一般预付款。依据《民法典》第586条，定金不得超过主合同标的额200万元的20%即40万元。\n（2）【结论】乙不能同时主张双倍返还定金与违约金；乙最多可请求甲支付92万元（退还已付50万元本金 + 赔偿全部实际损失42万元）。依据《民法典》第588条，二者只能择一适用：若选择违约金条款并依第585条因低于实际损失请求增至42万元，连同返还50万元本金共92万元；若选择定金罚则（40万元双倍返还即80万元）+ 退还超额预付款10万元 + 依据第588条第2款请求赔偿定金罚金（40万）不足以弥补实际损失（42万）的差额2万元，总额亦为92万元。",
+      "statutes": [
+        "《民法典》第585条 [资料明确]",
+        "《民法典》第586条 [资料明确]",
+        "《民法典》第588条 [资料明确]"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "表见代理是否以「被代理人（本人）可归责性」为必备要件",
+      "instructor_view": "明确采「四要件说（诱因说）」，在无权代理、权利外观、相对人善意无过失之外，必须具备本人对权利外观形成的可归责性，否则不构成表见代理。",
+      "textbook_view": "部分统编教材与法考培训倾向于「单一要件说」，侧重外观事实与相对人善意无过失，对本人可归责性仅作考量因素。",
+      "exam_advice": "期末考试简答、名解与案例分析一律严格按四要件（含本人可归责性）展开论证；可顺带标注“另有学说采单一要件说”以体现严谨学术视野。"
+    },
+    {
+      "topic": "无权处分买卖合同的效力认定（区分原则的彻底贯彻）",
+      "instructor_view": "严格依据《民法典》第597条采「负担行为有效说」与区分原则：买卖合同有效，物权处分效力待定，严禁答“合同效力待定”。",
+      "textbook_view": "教材正文与脚注同时保留原《合同法》第51条效力待定说的历史演变介绍，初学易将新旧法条文混淆。",
+      "exam_advice": "任何涉及一物二卖、擅自出卖借用物/租赁物的案例题，首句即引《民法典》第597条认定买卖合同有效，再单独分析物权是否因善意取得发生转移。"
+    }
+  ],
+  "sprint_plan": [
+    {
+      "day": "Day 1（考前第3天）",
+      "focus": "搭建四章骨架 + 彻底对齐老师立场",
+      "tasks": [
+        "精读《冲突预警》卡片，牢记表见代理四要件与第597条合同有效立场",
+        "利用【思维导图】模式遍历全部 ★★★ 必背节点并朗读记忆口诀",
+        "整理《民法典》第143/152/172/311/312/533/585-588/597条法条卡片"
+      ]
+    },
+    {
+      "day": "Day 2（考前第2天）",
+      "focus": "高频闪卡主攻 + 对比表默写",
+      "tasks": [
+        "刷完【记忆闪卡】全部 12 张卡片，把“模糊/待强化”标签归零",
+        "动手默写三张对比表（无效vs可撤销vs效力待定；情势变更vs不可抗力；违约金vs定金）",
+        "专项演练第586条定金20%上限与第588条竞合计算题"
+      ]
+    },
+    {
+      "day": "Day 3（考前第1天）",
+      "focus": "全真踩分点模拟 + 考前薄弱复盘",
+      "tasks": [
+        "限时闭卷完成【押题自测】2道案例分析（严格按三段论书写）+ 1道18分论述提纲",
+        "开启闪卡“仅复习薄弱项”进行睡前快速过筛",
+        "核对所有[待核对条文号]拓展制度名称，避免考场误写数字条号"
+      ]
+    }
+  ]
+};
+
+    (function () {
+      if (!REVIEW_DATA) {
+        document.getElementById("courseTitle").textContent = "未注入复习数据 JSON";
+        return;
+      }
+
+      const CHART_COLORS = [
+        "var(--chart-1)",
+        "var(--chart-2)",
+        "var(--chart-3)",
+        "var(--chart-4)",
+        "var(--chart-5)",
+        "var(--chart-6)"
+      ];
+
+      const PRIO_LABELS = {
+        high: "★★★ 必背",
+        medium: "★★ 重点",
+        low: "★ 了解"
+      };
+
+      const STORAGE_PREFIX = "law_review_" + encodeURIComponent(REVIEW_DATA.meta.course_name || "default") + "_";
+      const THEME_KEY = "law_review_theme";
+
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Ignore storage quota or private-mode restrictions
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatStatuteHtml(str) {
+        let escaped = escapeHtml(str);
+        escaped = escaped.replace(
+          /\[资料明确\]/g,
+          '<span class="tag-verified">资料明确</span>'
+        );
+        escaped = escaped.replace(
+          /\[待核对条文号\]/g,
+          '<span class="tag-check">待核对条文号</span>'
+        );
+        return escaped;
+      }
+
+      function prioBadge(prio) {
+        const cls = prio === "high" ? "prio-high" : prio === "medium" ? "prio-medium" : "prio-low";
+        return '<span class="prio-pill ' + cls + '">' + escapeHtml(PRIO_LABELS[prio] || prio) + "</span>";
+      }
+
+      function highlightText(str, query) {
+        const safe = escapeHtml(str);
+        if (!query) return safe;
+        const safeQ = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (!safeQ) return safe;
+        return safe.replace(new RegExp("(" + safeQ + ")", "gi"), '<mark class="hl">$1</mark>');
+      }
+
+      // Theme management
+      const themeBtn = document.getElementById("themeToggleBtn");
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+          themeBtn.textContent = "切换浅色纸白";
+        } else {
+          document.documentElement.classList.remove("dark");
+          themeBtn.textContent = "切换夜间模式";
+        }
+      }
+      applyTheme(safeGetStorage(THEME_KEY, "light"));
+      themeBtn.addEventListener("click", function () {
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+        safeSetStorage(THEME_KEY, next);
+      });
+
+      document.getElementById("printBtn").addEventListener("click", function () {
+        window.print();
+      });
+
+      // Header & Overview rendering
+      const meta = REVIEW_DATA.meta || {};
+      document.getElementById("courseTitle").textContent = meta.course_name || "法学期末复习";
+      const badges = [];
+      if (meta.semester) badges.push(meta.semester);
+      if (meta.exam_format) badges.push(meta.exam_format);
+      if (Array.isArray(meta.sources_summary)) {
+        meta.sources_summary.forEach(function (s) {
+          badges.push(s);
+        });
+      }
+      document.getElementById("metaBadges").innerHTML = badges
+        .map(function (b) { return '<span class="badge">' + escapeHtml(b) + "</span>"; })
+        .join("");
+
+      if (meta.disclaimer) {
+        const dBar = document.getElementById("disclaimerBar");
+        dBar.style.display = "block";
+        dBar.innerHTML = "<strong>核对提醒：</strong>" + escapeHtml(meta.disclaimer);
+      }
+
+      // Count nodes
+      const allNodes = [];
+      const parentMap = {};
+      function indexTree(node, parentId) {
+        allNodes.push(node);
+        if (parentId) parentMap[node.id] = parentId;
+        if (Array.isArray(node.children)) {
+          node.children.forEach(function (ch) { indexTree(ch, node.id); });
+        }
+      }
+      indexTree(REVIEW_DATA.mindmap, null);
+
+      const pCounts = (REVIEW_DATA.stats && REVIEW_DATA.stats.priority_counts) || {
+        high: allNodes.filter(function (n) { return n.priority === "high"; }).length,
+        medium: allNodes.filter(function (n) { return n.priority === "medium"; }).length,
+        low: allNodes.filter(function (n) { return n.priority === "low"; }).length
+      };
+
+      document.getElementById("prioSummary").innerHTML =
+        '<div class="prio-chip"><strong style="color:var(--high-fg);">' + pCounts.high + "</strong><span>★★★ 必背</span></div>" +
+        '<div class="prio-chip"><strong style="color:var(--med-fg);">' + pCounts.medium + "</strong><span>★★ 重点</span></div>" +
+        '<div class="prio-chip"><strong style="color:var(--low-fg);">' + pCounts.low + "</strong><span>★ 了解</span></div>";
+
+      const qtypes = (REVIEW_DATA.stats && REVIEW_DATA.stats.question_types) || [];
+      const totalPct = qtypes.reduce(function (acc, item) { return acc + Number(item.weight_pct || 0); }, 0) || 100;
+      document.getElementById("qtypeBar").innerHTML = qtypes
+        .map(function (qt, i) {
+          const w = ((Number(qt.weight_pct || 0) / totalPct) * 100).toFixed(2);
+          return '<div class="qtype-segment" style="width:' + w + "%;background:" + CHART_COLORS[i % CHART_COLORS.length] + ';" title="' + escapeHtml(qt.type + " " + qt.weight_pct + "%") + '"></div>';
+        })
+        .join("");
+      document.getElementById("qtypeLegend").innerHTML = qtypes
+        .map(function (qt, i) {
+          const detail = qt.count && qt.points_each ? "（" + qt.count + "×" + qt.points_each + "分）" : "";
+          return '<span class="legend-item"><span class="legend-dot" style="background:' + CHART_COLORS[i % CHART_COLORS.length] + ';"></span>' +
+            escapeHtml(qt.type + " " + qt.weight_pct + "%" + detail) + "</span>";
+        })
+        .join("");
+
+      // Tab counts & switching
+      const conflictsArr = REVIEW_DATA.conflicts || [];
+      document.getElementById("cntMindmap").textContent = String(allNodes.length);
+      document.getElementById("cntFlashcards").textContent = String(REVIEW_DATA.flashcards.length);
+      document.getElementById("cntPredictions").textContent = String(REVIEW_DATA.predictions.length);
+      document.getElementById("cntConflicts").textContent = String(conflictsArr.length);
+
+      let currentTab = "mindmap";
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          currentTab = target;
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === "panel-" + target);
+          });
+        });
+      });
+
+      // ================= TAB 1: MINDMAP =================
+      const expandedIds = new Set([REVIEW_DATA.mindmap.id]);
+      if (Array.isArray(REVIEW_DATA.mindmap.children)) {
+        REVIEW_DATA.mindmap.children.forEach(function (c) { expandedIds.add(c.id); });
+      }
+      let selectedNodeId = REVIEW_DATA.mindmap.id;
+      let mmPrioFilter = "all";
+      let mmSearchQuery = "";
+
+      function nodeMatchesSearch(node, q) {
+        if (!q) return true;
+        const lq = q.toLowerCase();
+        const hay = [
+          node.title || "",
+          node.summary || "",
+          node.instructor_note || "",
+          node.mnemonic || "",
+          (node.statutes || []).join(" "),
+          (node.question_types || []).join(" ")
+        ].join(" ").toLowerCase();
+        return hay.includes(lq);
+      }
+
+      function nodeOrDescendantMatches(node) {
+        const prioOk = mmPrioFilter === "all" || node.priority === mmPrioFilter;
+        const searchOk = nodeMatchesSearch(node, mmSearchQuery);
+        const selfMatch = prioOk && searchOk;
+        const children = Array.isArray(node.children) ? node.children : [];
+        const childMatch = children.some(nodeOrDescendantMatches);
+        return selfMatch || childMatch;
+      }
+
+      function renderNodeDetail(nodeId) {
+        const node = allNodes.find(function (n) { return n.id === nodeId; }) || REVIEW_DATA.mindmap;
+        const el = document.getElementById("nodeDetail");
+        const statutesHtml = (node.statutes && node.statutes.length)
+          ? '<div class="detail-section"><span class="detail-label">关联法条与来源核验</span><ul style="margin:0;padding-left:18px;">' +
+            node.statutes.map(function (s) { return "<li>" + formatStatuteHtml(s) + "</li>"; }).join("") +
+            "</ul></div>"
+          : "";
+        const instructorHtml = node.instructor_note
+          ? '<div class="detail-section"><span class="detail-label">任课老师立场与重点提醒</span><div class="instructor-box">' + escapeHtml(node.instructor_note) + "</div></div>"
+          : "";
+        const mnemonicHtml = node.mnemonic
+          ? '<div class="detail-section"><span class="detail-label">背诵口诀</span><div class="mnemonic-box">' + escapeHtml(node.mnemonic) + "</div></div>"
+          : "";
+        const metaExtra = [];
+        if (node.exam_history) metaExtra.push('<span class="badge">真题轨迹：' + escapeHtml(node.exam_history) + "</span>");
+        if (node.question_types && node.question_types.length) {
+          metaExtra.push('<span class="badge">常考题型：' + escapeHtml(node.question_types.join(" / ")) + "</span>");
+        }
+
+        el.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<h3 style="margin:0;font-size:17px;">' + escapeHtml(node.title) + "</h3>" +
+            prioBadge(node.priority) +
+          "</div>" +
+          (metaExtra.length ? '<div class="meta-badges" style="margin-top:8px;">' + metaExtra.join("") + "</div>" : "") +
+          (node.summary ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>" : "") +
+          instructorHtml +
+          statutesHtml +
+          mnemonicHtml;
+      }
+
+      function renderTreeNode(node) {
+        if (!nodeOrDescendantMatches(node)) return "";
+        const children = Array.isArray(node.children) ? node.children : [];
+        const visibleChildren = children.filter(nodeOrDescendantMatches);
+        const hasChildren = visibleChildren.length > 0;
+        const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
+        const isSelected = selectedNodeId === node.id;
+
+        let htmlStr = '<li class="tree-item">';
+        htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
+        if (hasChildren) {
+          htmlStr += '<button type="button" class="toggle-btn" data-toggle-id="' + escapeHtml(node.id) + '">' + (isExpanded ? "▾" : "▸") + "</button>";
+        } else {
+          htmlStr += '<span class="toggle-spacer"></span>';
+        }
+        htmlStr += '<span class="node-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
+        htmlStr += '<span class="node-tags">';
+        if (node.instructor_note) {
+          htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
+        }
+        htmlStr += prioBadge(node.priority);
+        htmlStr += "</span></div>";
+
+        if (hasChildren && isExpanded) {
+          htmlStr += '<ul class="tree-children">' + visibleChildren.map(renderTreeNode).join("") + "</ul>";
+        }
+        htmlStr += "</li>";
+        return htmlStr;
+      }
+
+      function renderMindmap() {
+        const treeContainer = document.getElementById("mindmapTree");
+        const content = renderTreeNode(REVIEW_DATA.mindmap);
+        treeContainer.innerHTML = content
+          ? '<ul class="tree-list">' + content + "</ul>"
+          : '<div class="empty-state">没有匹配当前搜索或星级条件的知识点。</div>';
+        renderNodeDetail(selectedNodeId);
+      }
+
+      document.getElementById("mindmapTree").addEventListener("click", function (e) {
+        const toggle = e.target.closest("[data-toggle-id]");
+        if (toggle) {
+          e.stopPropagation();
+          const tid = toggle.getAttribute("data-toggle-id");
+          if (expandedIds.has(tid)) expandedIds.delete(tid);
+          else expandedIds.add(tid);
+          renderMindmap();
+          return;
+        }
+        const row = e.target.closest("[data-node-id]");
+        if (row) {
+          selectedNodeId = row.getAttribute("data-node-id");
+          renderMindmap();
+        }
+      });
+
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        allNodes.forEach(function (n) { expandedIds.add(n.id); });
+        renderMindmap();
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        expandedIds.clear();
+        expandedIds.add(REVIEW_DATA.mindmap.id);
+        renderMindmap();
+      });
+      document.querySelectorAll(".mm-prio-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mmPrioFilter = btn.getAttribute("data-prio");
+          document.querySelectorAll(".mm-prio-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderMindmap();
+        });
+      });
+      document.getElementById("mmSearch").addEventListener("input", function (e) {
+        mmSearchQuery = e.target.value.trim();
+        renderMindmap();
+      });
+
+      renderMindmap();
+
+      // ================= TAB 2: FLASHCARDS =================
+      const FC_STATUS_KEY = STORAGE_PREFIX + "fc_status";
+      let fcStatus = safeGetStorage(FC_STATUS_KEY, {});
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      const chapters = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.chapter; })));
+      const fcQtypes = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.question_type; })));
+
+      const fcChapterEl = document.getElementById("fcChapterFilter");
+      chapters.forEach(function (ch) {
+        const opt = document.createElement("option");
+        opt.value = ch;
+        opt.textContent = ch;
+        fcChapterEl.appendChild(opt);
+      });
+
+      const fcQtypeEl = document.getElementById("fcQtypeFilter");
+      fcQtypes.forEach(function (qt) {
+        const opt = document.createElement("option");
+        opt.value = qt;
+        opt.textContent = qt;
+        fcQtypeEl.appendChild(opt);
+      });
+
+      function getFilteredFlashcards() {
+        const ch = fcChapterEl.value;
+        const qt = fcQtypeEl.value;
+        const pr = document.getElementById("fcPrioFilter").value;
+        const weakOnly = document.getElementById("fcWeakOnly").checked;
+        return REVIEW_DATA.flashcards.filter(function (c) {
+          if (ch !== "all" && c.chapter !== ch) return false;
+          if (qt !== "all" && c.question_type !== qt) return false;
+          if (pr !== "all" && c.priority !== pr) return false;
+          if (weakOnly && fcStatus[c.id] === "mastered") return false;
+          return true;
+        });
+      }
+
+      function renderFlashcards() {
+        const total = REVIEW_DATA.flashcards.length;
+        const mastered = REVIEW_DATA.flashcards.filter(function (c) {
+          return fcStatus[c.id] === "mastered";
+        }).length;
+        const pct = total ? Math.round((mastered / total) * 100) : 0;
+        document.getElementById("fcProgressText").textContent =
+          "已掌握 " + mastered + " / " + total + "（" + pct + "%）";
+        document.getElementById("fcProgressFill").style.width = pct + "%";
+
+        const filtered = getFilteredFlashcards();
+        const stage = document.getElementById("flashcardStage");
+        if (!filtered.length) {
+          stage.innerHTML = '<div class="panel-card empty-state">当前筛选条件下暂无闪卡，可取消“仅复习薄弱项”或重置进度。</div>';
+          return;
+        }
+        if (fcIndex >= filtered.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = filtered.length - 1;
+
+        const card = filtered[fcIndex];
+        const status = fcStatus[card.id] || "";
+        const statusLabel = status === "mastered" ? "已掌握" : status === "fuzzy" ? "模糊" : status === "hard" ? "待强化" : "未自评";
+
+        let bodyHtml = "";
+        if (!fcFlipped) {
+          bodyHtml =
+            '<div class="fc-front-text">' + escapeHtml(card.front) + "</div>" +
+            '<div style="color:var(--muted);font-size:12px;">点击卡片或按 Space 键查看踩分点与避坑提示</div>';
+        } else {
+          bodyHtml =
+            '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px;">踩分点与作答要点</div>' +
+            '<ul class="fc-back-list">' +
+            card.back_points.map(function (pt) { return "<li>" + formatStatuteHtml(pt) + "</li>"; }).join("") +
+            "</ul>" +
+            (card.statutes && card.statutes.length
+              ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">法条依据：' + card.statutes.map(formatStatuteHtml).join("；") + "</div>"
+              : "") +
+            (card.pitfall
+              ? '<div class="fc-pitfall"><strong>避坑/立场提醒：</strong>' + escapeHtml(card.pitfall) + "</div>"
+              : "");
+        }
+
+        stage.innerHTML =
+          '<div id="fcCardBox" class="flashcard-box">' +
+            '<div>' +
+              '<div class="fc-meta-row">' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="badge">' + escapeHtml(card.chapter) + "</span>" +
+                  '<span class="badge">' + escapeHtml(card.question_type) + "</span>" +
+                  prioBadge(card.priority) +
+                "</div>" +
+                '<span class="badge">第 ' + (fcIndex + 1) + " / " + filtered.length + " 张 · " + escapeHtml(statusLabel) + "</span>" +
+              "</div>" +
+              bodyHtml +
+            "</div>" +
+          "</div>" +
+          '<div class="fc-controls">' +
+            '<div class="toolbar-group">' +
+              '<button id="fcPrevBtn" type="button" class="btn">← 上一张</button>' +
+              '<button id="fcFlipBtn" type="button" class="btn btn-primary">' + (fcFlipped ? "返回正面" : "翻面查看答案") + "</button>" +
+              '<button id="fcNextBtn" type="button" class="btn">下一张 →</button>' +
+            "</div>" +
+            '<div class="toolbar-group">' +
+              '<button type="button" class="btn rate-btn-ok ' + (status === "mastered" ? "active" : "") + '" data-rate="mastered">已掌握 (1)</button>' +
+              '<button type="button" class="btn rate-btn-fuzzy ' + (status === "fuzzy" ? "active" : "") + '" data-rate="fuzzy">模糊 (2)</button>' +
+              '<button type="button" class="btn rate-btn-hard ' + (status === "hard" ? "active" : "") + '" data-rate="hard">待强化 (3)</button>' +
+            "</div>" +
+          "</div>";
+
+        function flipCard() {
+          fcFlipped = !fcFlipped;
+          renderFlashcards();
+        }
+        document.getElementById("fcCardBox").addEventListener("click", flipCard);
+        document.getElementById("fcFlipBtn").addEventListener("click", flipCard);
+        document.getElementById("fcPrevBtn").addEventListener("click", function () {
+          fcIndex = (fcIndex - 1 + filtered.length) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+        document.getElementById("fcNextBtn").addEventListener("click", function () {
+          fcIndex = (fcIndex + 1) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+        stage.querySelectorAll("[data-rate]").forEach(function (rBtn) {
+          rBtn.addEventListener("click", function () {
+            fcStatus[card.id] = rBtn.getAttribute("data-rate");
+            safeSetStorage(FC_STATUS_KEY, fcStatus);
+            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            fcFlipped = false;
+            renderFlashcards();
+          });
+        });
+      }
+
+      ["fcChapterFilter", "fcQtypeFilter", "fcPrioFilter", "fcWeakOnly"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          fcIndex = 0;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+      });
+
+      document.getElementById("fcResetBtn").addEventListener("click", function () {
+        fcStatus = {};
+        safeSetStorage(FC_STATUS_KEY, fcStatus);
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcards();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (currentTab !== "flashcards") return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        const filtered = getFilteredFlashcards();
+        if (!filtered.length) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          fcFlipped = !fcFlipped;
+          renderFlashcards();
+        } else if (e.code === "ArrowRight") {
+          fcIndex = (fcIndex + 1) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        } else if (e.code === "ArrowLeft") {
+          fcIndex = (fcIndex - 1 + filtered.length) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+          const map = { "1": "mastered", "2": "fuzzy", "3": "hard" };
+          const curr = filtered[fcIndex];
+          if (curr) {
+            fcStatus[curr.id] = map[e.key];
+            safeSetStorage(FC_STATUS_KEY, fcStatus);
+            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            fcFlipped = false;
+            renderFlashcards();
+          }
+        }
+      });
+
+      renderFlashcards();
+
+      // ================= TAB 3: PREDICTIONS =================
+      const predQtypes = Array.from(new Set(REVIEW_DATA.predictions.map(function (p) { return p.question_type; })));
+      const predQtypeEl = document.getElementById("predQtypeFilter");
+      predQtypes.forEach(function (qt) {
+        const opt = document.createElement("option");
+        opt.value = qt;
+        opt.textContent = qt;
+        predQtypeEl.appendChild(opt);
+      });
+
+      const openPredIds = new Set();
+      function renderPredictions() {
+        const qt = predQtypeEl.value;
+        const pr = document.getElementById("predPrioFilter").value;
+        const list = REVIEW_DATA.predictions.filter(function (p) {
+          if (qt !== "all" && p.question_type !== qt) return false;
+          if (pr !== "all" && p.priority !== pr) return false;
+          return true;
+        });
+
+        const container = document.getElementById("predictionsList");
+        if (!list.length) {
+          container.innerHTML = '<div class="panel-card empty-state">当前筛选条件下暂无押题。</div>';
+          return;
+        }
+        container.innerHTML = list.map(function (p) {
+          const isOpen = openPredIds.has(p.id);
+          const probTag = p.probability != null ? '<span class="badge">押题指数 ' + escapeHtml(p.probability) + "%</span>" : "";
+          const scoreTag = p.score_hint ? '<span class="badge">' + escapeHtml(p.score_hint) + "</span>" : "";
+          const statutesLine = (p.statutes && p.statutes.length)
+            ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">引用规范：' + p.statutes.map(formatStatuteHtml).join("；") + "</div>"
+            : "";
+
+          return (
+            '<article class="pred-card">' +
+              '<div class="pred-head">' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                  '<span class="badge" style="color:var(--primary);font-weight:700;">' + escapeHtml(p.question_type) + "</span>" +
+                  prioBadge(p.priority) +
+                  scoreTag +
+                  probTag +
+                "</div>" +
+                '<button type="button" class="btn" data-ans-toggle="' + escapeHtml(p.id) + '">' + (isOpen ? "收起参考答案" : "查看踩分点与参考答案") + "</button>" +
+              "</div>" +
+              '<div class="pred-title">' + escapeHtml(p.title) + "</div>" +
+              '<div class="pred-rationale"><strong>命题依据：</strong>' + escapeHtml(p.rationale) + "</div>" +
+              '<div class="pred-question">' + escapeHtml(p.question) + "</div>" +
+              '<div class="answer-panel ' + (isOpen ? "open" : "") + '">' +
+                '<div style="font-size:13px;font-weight:700;color:var(--accent);">阅卷踩分点拆解</div>' +
+                '<ul class="scoring-list">' +
+                  p.scoring_points.map(function (sp) { return "<li>" + formatStatuteHtml(sp) + "</li>"; }).join("") +
+                "</ul>" +
+                '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:6px;">参考作答示范</div>' +
+                '<div class="model-answer-box">' + formatStatuteHtml(p.model_answer) + "</div>" +
+                statutesLine +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      document.getElementById("predictionsList").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-ans-toggle]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-ans-toggle");
+        if (openPredIds.has(id)) openPredIds.delete(id);
+        else openPredIds.add(id);
+        renderPredictions();
+      });
+
+      document.getElementById("toggleAllAnswersBtn").addEventListener("click", function (e) {
+        if (openPredIds.size >= REVIEW_DATA.predictions.length) {
+          openPredIds.clear();
+          e.target.textContent = "展开全部踩分点";
+        } else {
+          REVIEW_DATA.predictions.forEach(function (p) { openPredIds.add(p.id); });
+          e.target.textContent = "收起全部答案";
+        }
+        renderPredictions();
+      });
+
+      ["predQtypeFilter", "predPrioFilter"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderPredictions);
+      });
+
+      renderPredictions();
+
+      // ================= TAB 4: CONFLICTS & SPRINT =================
+      const cContainer = document.getElementById("conflictsList");
+      if (!conflictsArr.length) {
+        cContainer.innerHTML = '<div class="panel-card empty-state">当前资料未发现明显老师立场与教材通说分歧。</div>';
+      } else {
+        cContainer.innerHTML = conflictsArr.map(function (cf) {
+          return (
+            '<div class="conflict-card">' +
+              '<div style="font-size:15px;font-weight:700;">争议焦点：' + escapeHtml(cf.topic) + "</div>" +
+              '<div class="conflict-cols">' +
+                '<div class="stance-box preferred">' +
+                  '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px;">任课老师 PPT 立场（考场首选）</div>' +
+                  escapeHtml(cf.instructor_view) +
+                "</div>" +
+                '<div class="stance-box">' +
+                  '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">教材 / 法考通说立场</div>' +
+                  escapeHtml(cf.textbook_view) +
+                "</div>" +
+              "</div>" +
+              '<div style="font-size:13px;"><strong>考场作答建议：</strong>' + escapeHtml(cf.exam_advice) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      const SPRINT_KEY = STORAGE_PREFIX + "sprint_done";
+      let sprintDone = safeGetStorage(SPRINT_KEY, {});
+      const sprintArr = REVIEW_DATA.sprint_plan || [];
+      const sContainer = document.getElementById("sprintGrid");
+
+      function renderSprint() {
+        if (!sprintArr.length) {
+          sContainer.innerHTML = '<div class="panel-card empty-state">未配置冲刺计划。</div>';
+          return;
+        }
+        sContainer.innerHTML = sprintArr.map(function (dayObj, dIdx) {
+          const tasksHtml = (dayObj.tasks || []).map(function (t, tIdx) {
+            const k = dIdx + "_" + tIdx;
+            const checked = Boolean(sprintDone[k]);
+            return (
+              '<label class="sprint-task ' + (checked ? "done" : "") + '">' +
+                '<input type="checkbox" data-sprint-key="' + k + '" ' + (checked ? "checked" : "") + " />" +
+                "<span>" + escapeHtml(t) + "</span>" +
+              "</label>"
+            );
+          }).join("");
+          return (
+            '<div class="sprint-card">' +
+              '<div style="font-size:14px;font-weight:700;color:var(--primary);">' + escapeHtml(dayObj.day) + "</div>" +
+              '<div style="font-size:12px;color:var(--muted);margin:4px 0 10px 0;">核心目标：' + escapeHtml(dayObj.focus) + "</div>" +
+              tasksHtml +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      sContainer.addEventListener("change", function (e) {
+        const key = e.target.getAttribute("data-sprint-key");
+        if (!key) return;
+        sprintDone[key] = e.target.checked;
+        safeSetStorage(SPRINT_KEY, sprintDone);
+        renderSprint();
+      });
+
+      renderSprint();
+    })();
+  </script>
+</body>
+</html>

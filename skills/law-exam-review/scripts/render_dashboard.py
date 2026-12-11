@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Validate review_data.json and render self-contained interactive review HTML dashboard.
+
+Standard library only (Python 3.9+).
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+
+VALID_PRIORITIES = {"high", "medium", "low"}
+DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "dashboard-template.html"
+
+
+def _is_non_empty_str(val: Any) -> bool:
+    return isinstance(val, str) and bool(val.strip())
+
+
+def _is_number(val: Any) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _validate_str_list(val: Any, path: str, errors: List[str], required_non_empty: bool = False) -> None:
+    if not isinstance(val, list):
+        errors.append(f"{path} 必须是字符串数组")
+        return
+    if required_non_empty and len(val) == 0:
+        errors.append(f"{path} 不能为空数组")
+        return
+    for idx, item in enumerate(val):
+        if not _is_non_empty_str(item):
+            errors.append(f"{path}[{idx}] 必须是非空字符串")
+
+
+def _validate_mindmap_node(
+    node: Any,
+    path: str,
+    seen_ids: Set[str],
+    priority_counts: Dict[str, int],
+    errors: List[str],
+) -> None:
+    if not isinstance(node, dict):
+        errors.append(f"{path} 必须是对象")
+        return
+
+    node_id = node.get("id")
+    if not _is_non_empty_str(node_id):
+        errors.append(f"{path}.id 必须是非空字符串")
+    elif node_id in seen_ids:
+        errors.append(f"{path}.id 存在重复值: {node_id!r}")
+    else:
+        seen_ids.add(node_id)
+
+    if not _is_non_empty_str(node.get("title")):
+        errors.append(f"{path}.title 必须是非空字符串")
+
+    prio = node.get("priority")
+    if prio not in VALID_PRIORITIES:
+        errors.append(f"{path}.priority 必须是 {sorted(VALID_PRIORITIES)} 之一，当前为 {prio!r}")
+    else:
+        priority_counts[prio] += 1
+
+    for opt_list in ("statutes", "question_types"):
+        if opt_list in node and node[opt_list] is not None:
+            _validate_str_list(node[opt_list], f"{path}.{opt_list}", errors, required_non_empty=False)
+
+    children = node.get("children")
+    if children is not None:
+        if not isinstance(children, list):
+            errors.append(f"{path}.children 必须是数组")
+        else:
+            for idx, child in enumerate(children):
+                _validate_mindmap_node(
+                    child,
+                    f"{path}.children[{idx}]",
+                    seen_ids,
+                    priority_counts,
+                    errors,
+                )
+
+
+def validate_review_data(data: Any) -> List[str]:
+    """Validate review_data.json structure and populate missing priority_counts."""
+    errors: List[str] = []
+    if not isinstance(data, dict):
+        return ["顶层 JSON 必须是对象 (object)"]
+
+    # 1. meta
+    meta = data.get("meta")
+    if not isinstance(meta, dict):
+        errors.append("缺少 meta 对象")
+    else:
+        if not _is_non_empty_str(meta.get("course_name")):
+            errors.append("meta.course_name 必须是非空字符串")
+        if "sources_summary" in meta and meta["sources_summary"] is not None:
+            _validate_str_list(meta["sources_summary"], "meta.sources_summary", errors)
+
+    # 2. stats
+    stats = data.get("stats")
+    if not isinstance(stats, dict):
+        errors.append("缺少 stats 对象")
+    else:
+        qtypes = stats.get("question_types")
+        if not isinstance(qtypes, list) or len(qtypes) == 0:
+            errors.append("stats.question_types 必须是非空数组")
+        else:
+            for idx, qt in enumerate(qtypes):
+                if not isinstance(qt, dict):
+                    errors.append(f"stats.question_types[{idx}] 必须是对象")
+                    continue
+                if not _is_non_empty_str(qt.get("type")):
+                    errors.append(f"stats.question_types[{idx}].type 必须是非空字符串")
+                if not _is_number(qt.get("weight_pct")):
+                    errors.append(f"stats.question_types[{idx}].weight_pct 必须是数字")
+
+    # 3. mindmap
+    priority_counts = {"high": 0, "medium": 0, "low": 0}
+    mindmap = data.get("mindmap")
+    if not isinstance(mindmap, dict):
+        errors.append("缺少 mindmap 根节点对象")
+    else:
+        _validate_mindmap_node(mindmap, "mindmap", set(), priority_counts, errors)
+        if isinstance(stats, dict) and not stats.get("priority_counts"):
+            stats["priority_counts"] = priority_counts
+
+    # 4. flashcards
+    flashcards = data.get("flashcards")
+    if not isinstance(flashcards, list) or len(flashcards) == 0:
+        errors.append("flashcards 必须是非空数组")
+    else:
+        seen_fc: Set[str] = set()
+        for idx, fc in enumerate(flashcards):
+            p = f"flashcards[{idx}]"
+            if not isinstance(fc, dict):
+                errors.append(f"{p} 必须是对象")
+                continue
+            fc_id = fc.get("id")
+            if not _is_non_empty_str(fc_id):
+                errors.append(f"{p}.id 必须是非空字符串")
+            elif fc_id in seen_fc:
+                errors.append(f"{p}.id 存在重复值: {fc_id!r}")
+            else:
+                seen_fc.add(fc_id)
+            for req_str in ("chapter", "question_type", "front"):
+                if not _is_non_empty_str(fc.get(req_str)):
+                    errors.append(f"{p}.{req_str} 必须是非空字符串")
+            if fc.get("priority") not in VALID_PRIORITIES:
+                errors.append(f"{p}.priority 必须是 {sorted(VALID_PRIORITIES)} 之一")
+            _validate_str_list(fc.get("back_points"), f"{p}.back_points", errors, required_non_empty=True)
+            if "statutes" in fc and fc["statutes"] is not None:
+                _validate_str_list(fc["statutes"], f"{p}.statutes", errors)
+
+    # 5. predictions
+    predictions = data.get("predictions")
+    if not isinstance(predictions, list) or len(predictions) == 0:
+        errors.append("predictions 必须是非空数组")
+    else:
+        seen_pred: Set[str] = set()
+        for idx, pred in enumerate(predictions):
+            p = f"predictions[{idx}]"
+            if not isinstance(pred, dict):
+                errors.append(f"{p} 必须是对象")
+                continue
+            pr_id = pred.get("id")
+            if not _is_non_empty_str(pr_id):
+                errors.append(f"{p}.id 必须是非空字符串")
+            elif pr_id in seen_pred:
+                errors.append(f"{p}.id 存在重复值: {pr_id!r}")
+            else:
+                seen_pred.add(pr_id)
+            for req_str in ("question_type", "title", "rationale", "question", "model_answer"):
+                if not _is_non_empty_str(pred.get(req_str)):
+                    errors.append(f"{p}.{req_str} 必须是非空字符串")
+            if pred.get("priority") not in VALID_PRIORITIES:
+                errors.append(f"{p}.priority 必须是 {sorted(VALID_PRIORITIES)} 之一")
+            _validate_str_list(pred.get("scoring_points"), f"{p}.scoring_points", errors, required_non_empty=True)
+            if "statutes" in pred and pred["statutes"] is not None:
+                _validate_str_list(pred["statutes"], f"{p}.statutes", errors)
+
+    # 6. optional conflicts
+    conflicts = data.get("conflicts")
+    if conflicts is not None:
+        if not isinstance(conflicts, list):
+            errors.append("conflicts 必须是数组")
+        else:
+            for idx, cf in enumerate(conflicts):
+                p = f"conflicts[{idx}]"
+                if not isinstance(cf, dict):
+                    errors.append(f"{p} 必须是对象")
+                    continue
+                for req_str in ("topic", "instructor_view", "textbook_view", "exam_advice"):
+                    if not _is_non_empty_str(cf.get(req_str)):
+                        errors.append(f"{p}.{req_str} 必须是非空字符串")
+
+    # 7. optional sprint_plan
+    sprint_plan = data.get("sprint_plan")
+    if sprint_plan is not None:
+        if not isinstance(sprint_plan, list):
+            errors.append("sprint_plan 必须是数组")
+        else:
+            for idx, sp in enumerate(sprint_plan):
+                p = f"sprint_plan[{idx}]"
+                if not isinstance(sp, dict):
+                    errors.append(f"{p} 必须是对象")
+                    continue
+                for req_str in ("day", "focus"):
+                    if not _is_non_empty_str(sp.get(req_str)):
+                        errors.append(f"{p}.{req_str} 必须是非空字符串")
+                _validate_str_list(sp.get("tasks"), f"{p}.tasks", errors, required_non_empty=True)
+
+    return errors
+
+
+def safe_json_for_script(obj: Any) -> str:
+    """Serialize JSON safely for inline <script> embedding, preventing </script> breakout."""
+    raw = json.dumps(obj, ensure_ascii=False, indent=2)
+    return (
+        raw.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def render_dashboard_html(data: Dict[str, Any], template_path: Path) -> str:
+    """Render self-contained HTML dashboard from validated data and template."""
+    template = template_path.read_text(encoding="utf-8")
+    if "/*__REVIEW_DATA_JSON__*/null" not in template:
+        raise ValueError(f"模板缺少数据占位符 /*__REVIEW_DATA_JSON__*/null: {template_path}")
+
+    course_name = data["meta"]["course_name"]
+    page_title = html.escape(f"《{course_name}》期末复习交互看板", quote=True)
+    safe_json = safe_json_for_script(data)
+
+    rendered = template.replace("__PAGE_TITLE__", page_title)
+    rendered = rendered.replace("/*__REVIEW_DATA_JSON__*/null", safe_json, 1)
+    return rendered
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="校验 review_data.json 并渲染自包含、零外部依赖的法学期末复习交互看板 HTML。"
+    )
+    parser.add_argument("data_json", help="review_data.json 文件路径")
+    parser.add_argument("--out", help="输出 HTML 文件路径（非 --validate-only 模式下必填）")
+    parser.add_argument(
+        "--template",
+        default=str(DEFAULT_TEMPLATE),
+        help="自定义 HTML 模板路径（默认使用内置 assets/dashboard-template.html）",
+    )
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="仅校验 review_data.json 格式，不写出 HTML 文件",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
+    data_path = Path(args.data_json).expanduser().resolve()
+    if not data_path.is_file():
+        print(f"错误：找不到 JSON 文件: {data_path}", file=sys.stderr)
+        return 1
+
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"错误：JSON 解析失败: {exc}", file=sys.stderr)
+        return 1
+
+    errors = validate_review_data(data)
+    if errors:
+        print("校验失败，发现以下字段问题：", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    if args.validate_only:
+        print(
+            json.dumps(
+                {
+                    "status": "valid",
+                    "course_name": data["meta"]["course_name"],
+                    "priority_counts": data["stats"].get("priority_counts"),
+                    "flashcards": len(data["flashcards"]),
+                    "predictions": len(data["predictions"]),
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if not args.out:
+        print("错误：渲染模式下必须指定 --out <output.html>", file=sys.stderr)
+        return 1
+
+    template_path = Path(args.template).expanduser().resolve()
+    if not template_path.is_file():
+        print(f"错误：找不到模板文件: {template_path}", file=sys.stderr)
+        return 1
+
+    rendered_html = render_dashboard_html(data, template_path)
+    out_path = Path(args.out).expanduser().resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(rendered_html, encoding="utf-8")
+    print(f"已成功生成离线交互复习看板: {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

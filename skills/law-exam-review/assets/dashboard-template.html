@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f4f0e8;
+      --border: #e2ddd5;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --primary: #1e3a5f;
+      --primary-soft: rgba(30, 58, 95, 0.1);
+      --accent: #a62639;
+      --accent-soft: rgba(166, 38, 57, 0.1);
+      --high-bg: rgba(166, 38, 57, 0.12);
+      --high-fg: #991b1b;
+      --med-bg: rgba(180, 83, 9, 0.12);
+      --med-fg: #92400e;
+      --low-bg: rgba(30, 58, 95, 0.1);
+      --low-fg: #1e3a5f;
+      --ok-bg: rgba(5, 150, 105, 0.12);
+      --ok-fg: #065f46;
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --warn-fg: #92400e;
+      --shadow: 0 2px 10px rgba(30, 58, 95, 0.06);
+      --tree-line: #cbd5e1;
+      --mark-bg: #fde68a;
+      --mark-fg: #1f2937;
+      --chart-1: #1e3a5f;
+      --chart-2: #a62639;
+      --chart-3: #2b6cb0;
+      --chart-4: #b7791f;
+      --chart-5: #2f855a;
+      --chart-6: #6b46c1;
+    }
+
+    html.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.14);
+      --high-bg: rgba(251, 113, 133, 0.16);
+      --high-fg: #fda4af;
+      --med-bg: rgba(251, 191, 36, 0.16);
+      --med-fg: #fcd34d;
+      --low-bg: rgba(96, 165, 250, 0.16);
+      --low-fg: #93c5fd;
+      --ok-bg: rgba(52, 211, 153, 0.16);
+      --ok-fg: #6ee7b7;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-fg: #fcd34d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --tree-line: #475569;
+      --mark-bg: #854d0e;
+      --mark-fg: #fef3c7;
+      --chart-1: #60a5fa;
+      --chart-2: #fb7185;
+      --chart-3: #38bdf8;
+      --chart-4: #fbbf24;
+      --chart-5: #34d399;
+      --chart-6: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-area h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    html.dark .emblem {
+      color: #0f172a;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    html.dark .btn-primary {
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    html.dark .btn-primary:hover {
+      color: #0f172a;
+    }
+
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .disclaimer-bar {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 12px;
+      border-left: 3px solid var(--warn-fg);
+    }
+
+    /* Overview Stats */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-summary {
+      grid-column: span 5;
+    }
+
+    .stat-qtypes {
+      grid-column: span 7;
+    }
+
+    @media (max-width: 860px) {
+      .stat-summary,
+      .stat-qtypes {
+        grid-column: span 12;
+      }
+    }
+
+    .stat-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 10px 0;
+    }
+
+    .prio-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prio-chip {
+      flex: 1 1 90px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .prio-chip strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prio-chip span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .prio-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prio-high {
+      background: var(--high-bg);
+      color: var(--high-fg);
+    }
+
+    .prio-medium {
+      background: var(--med-bg);
+      color: var(--med-fg);
+    }
+
+    .prio-low {
+      background: var(--low-bg);
+      color: var(--low-fg);
+    }
+
+    .qtype-bar {
+      display: flex;
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .qtype-segment {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .qtype-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      margin-bottom: -1px;
+    }
+
+    .tab-count {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-ctrl,
+    .select-ctrl {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus {
+      border-color: var(--primary);
+    }
+
+    /* Mindmap layout */
+    .mindmap-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .mindmap-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-sticky {
+      position: sticky;
+      top: 16px;
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 4px 0 4px 16px;
+      padding-left: 14px;
+      border-left: 2px solid var(--tree-line);
+    }
+
+    .tree-item {
+      margin: 5px 0;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tree-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .tree-row.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .toggle-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .toggle-spacer {
+      width: 22px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .node-title {
+      font-weight: 600;
+      font-size: 14px;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .node-tags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-flag {
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    mark.hl {
+      background: var(--mark-bg);
+      color: var(--mark-fg);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .detail-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .instructor-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .mnemonic-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tag-verified {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .tag-check {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Flashcards */
+    .fc-progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .fc-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ok-fg);
+      transition: width 0.25s ease;
+    }
+
+    .flashcard-stage {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .flashcard-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      min-height: 280px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .flashcard-box:hover {
+      border-color: var(--primary);
+    }
+
+    .fc-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .fc-front-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 16px 0;
+    }
+
+    .fc-back-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .fc-back-list li {
+      margin-bottom: 8px;
+    }
+
+    .fc-pitfall {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rate-btn-ok.active {
+      background: var(--ok-bg);
+      border-color: var(--ok-fg);
+      color: var(--ok-fg);
+    }
+
+    .rate-btn-fuzzy.active {
+      background: var(--warn-bg);
+      border-color: var(--warn-fg);
+      color: var(--warn-fg);
+    }
+
+    .rate-btn-hard.active {
+      background: var(--high-bg);
+      border-color: var(--high-fg);
+      color: var(--high-fg);
+    }
+
+    /* Predictions */
+    .pred-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pred-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .pred-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pred-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 8px 0;
+    }
+
+    .pred-rationale {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pred-question {
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .answer-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    .scoring-list {
+      margin: 6px 0 12px 0;
+      padding-left: 18px;
+    }
+
+    .scoring-list li {
+      margin-bottom: 6px;
+    }
+
+    .model-answer-box {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    /* Conflicts & Sprint */
+    .conflict-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .conflict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .conflict-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 720px) {
+      .conflict-cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stance-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+    }
+
+    .stance-box.preferred {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .sprint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .sprint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .sprint-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .sprint-task input {
+      margin-top: 3px;
+      accent-color: var(--primary);
+    }
+
+    .sprint-task.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media print {
+      .header-actions,
+      .tabs-bar,
+      .toolbar,
+      .fc-controls {
+        display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+      .answer-panel {
+        display: block !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <div class="title-area">
+          <h1>
+            <span class="emblem">法学复习看板</span>
+            <span id="courseTitle">加载中...</span>
+          </h1>
+          <div id="metaBadges" class="meta-badges"></div>
+        </div>
+        <div class="header-actions">
+          <button id="themeToggleBtn" type="button" class="btn">切换夜间模式</button>
+          <button id="printBtn" type="button" class="btn">打印 / 导出 PDF</button>
+        </div>
+      </div>
+      <div id="disclaimerBar" class="disclaimer-bar" style="display:none;"></div>
+    </header>
+
+    <section class="overview-grid">
+      <div class="stat-card stat-summary">
+        <h2 class="stat-heading">考点分级统计</h2>
+        <div id="prioSummary" class="prio-chips"></div>
+      </div>
+      <div class="stat-card stat-qtypes">
+        <h2 class="stat-heading">预测题型与分值占比</h2>
+        <div id="qtypeBar" class="qtype-bar"></div>
+        <div id="qtypeLegend" class="qtype-legend"></div>
+      </div>
+    </section>
+
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="mindmap">
+        思维导图 <span id="cntMindmap" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="flashcards">
+        记忆闪卡 <span id="cntFlashcards" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="predictions">
+        押题自测 <span id="cntPredictions" class="tab-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="conflicts">
+        立场冲突与冲刺 <span id="cntConflicts" class="tab-count">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Mindmap -->
+    <section id="panel-mindmap" class="tab-panel active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input id="mmSearch" type="search" class="input-ctrl" placeholder="搜索考点、法条或口诀..." />
+          <button type="button" class="btn mm-prio-btn active" data-prio="all">全部星级</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="high">★★★ 必背</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="medium">★★ 重点</button>
+          <button type="button" class="btn mm-prio-btn" data-prio="low">★ 了解</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="expandAllBtn" type="button" class="btn">全部展开</button>
+          <button id="collapseAllBtn" type="button" class="btn">全部收起</button>
+        </div>
+      </div>
+
+      <div class="mindmap-layout">
+        <div class="panel-card">
+          <div id="mindmapTree"></div>
+        </div>
+        <div class="panel-card detail-sticky">
+          <div id="nodeDetail">
+            <div class="empty-state">点击左侧任意知识节点，查看定义、法条出处、老师立场与背诵口诀。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Flashcards -->
+    <section id="panel-flashcards" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="fcChapterFilter" class="select-ctrl">
+            <option value="all">全部章节</option>
+          </select>
+          <select id="fcQtypeFilter" class="select-ctrl">
+            <option value="all">全部题型</option>
+          </select>
+          <select id="fcPrioFilter" class="select-ctrl">
+            <option value="all">全部星级</option>
+            <option value="high">★★★ 必背</option>
+            <option value="medium">★★ 重点</option>
+            <option value="low">★ 了解</option>
+          </select>
+          <label class="btn" style="font-weight:500;">
+            <input id="fcWeakOnly" type="checkbox" style="margin:0;" /> 仅复习薄弱项
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button id="fcResetBtn" type="button" class="btn">重置学习进度</button>
+        </div>
+      </div>
+
+      <div class="fc-progress-wrap">
+        <div class="fc-progress-top">
+          <span id="fcProgressText">已掌握 0 / 0</span>
+          <span style="color:var(--muted);font-size:12px;">快捷键：Space 翻面 · ←/→ 切题 · 1/2/3 自评</span>
+        </div>
+        <div class="progress-track">
+          <div id="fcProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <div id="flashcardStage" class="flashcard-stage"></div>
+    </section>
+
+    <!-- Tab 3: Predictions -->
+    <section id="panel-predictions" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="predQtypeFilter" class="select-ctrl">
+            <option value="all">全部押题题型</option>
+          </select>
+          <select id="predPrioFilter" class="select-ctrl">
+            <option value="all">全部预测等级</option>
+            <option value="high">★★★ 必背</option>
+            <option value="medium">★★ 重点</option>
+            <option value="low">★ 了解</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button id="toggleAllAnswersBtn" type="button" class="btn">展开全部踩分点</button>
+        </div>
+      </div>
+      <div id="predictionsList" class="pred-list"></div>
+    </section>
+
+    <!-- Tab 4: Conflicts & Sprint -->
+    <section id="panel-conflicts" class="tab-panel">
+      <h3 style="margin:0 0 10px 0;">任课老师立场 vs 教材通说分歧预警</h3>
+      <div id="conflictsList" class="conflict-grid"></div>
+      <h3 style="margin:18px 0 10px 0;">考前冲刺执行清单</h3>
+      <div id="sprintGrid" class="sprint-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const REVIEW_DATA = /*__REVIEW_DATA_JSON__*/null;
+
+    (function () {
+      if (!REVIEW_DATA) {
+        document.getElementById("courseTitle").textContent = "未注入复习数据 JSON";
+        return;
+      }
+
+      const CHART_COLORS = [
+        "var(--chart-1)",
+        "var(--chart-2)",
+        "var(--chart-3)",
+        "var(--chart-4)",
+        "var(--chart-5)",
+        "var(--chart-6)"
+      ];
+
+      const PRIO_LABELS = {
+        high: "★★★ 必背",
+        medium: "★★ 重点",
+        low: "★ 了解"
+      };
+
+      const STORAGE_PREFIX = "law_review_" + encodeURIComponent(REVIEW_DATA.meta.course_name || "default") + "_";
+      const THEME_KEY = "law_review_theme";
+
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Ignore storage quota or private-mode restrictions
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatStatuteHtml(str) {
+        let escaped = escapeHtml(str);
+        escaped = escaped.replace(
+          /\[资料明确\]/g,
+          '<span class="tag-verified">资料明确</span>'
+        );
+        escaped = escaped.replace(
+          /\[待核对条文号\]/g,
+          '<span class="tag-check">待核对条文号</span>'
+        );
+        return escaped;
+      }
+
+      function prioBadge(prio) {
+        const cls = prio === "high" ? "prio-high" : prio === "medium" ? "prio-medium" : "prio-low";
+        return '<span class="prio-pill ' + cls + '">' + escapeHtml(PRIO_LABELS[prio] || prio) + "</span>";
+      }
+
+      function highlightText(str, query) {
+        const safe = escapeHtml(str);
+        if (!query) return safe;
+        const safeQ = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (!safeQ) return safe;
+        return safe.replace(new RegExp("(" + safeQ + ")", "gi"), '<mark class="hl">$1</mark>');
+      }
+
+      // Theme management
+      const themeBtn = document.getElementById("themeToggleBtn");
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+          themeBtn.textContent = "切换浅色纸白";
+        } else {
+          document.documentElement.classList.remove("dark");
+          themeBtn.textContent = "切换夜间模式";
+        }
+      }
+      applyTheme(safeGetStorage(THEME_KEY, "light"));
+      themeBtn.addEventListener("click", function () {
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+        safeSetStorage(THEME_KEY, next);
+      });
+
+      document.getElementById("printBtn").addEventListener("click", function () {
+        window.print();
+      });
+
+      // Header & Overview rendering
+      const meta = REVIEW_DATA.meta || {};
+      document.getElementById("courseTitle").textContent = meta.course_name || "法学期末复习";
+      const badges = [];
+      if (meta.semester) badges.push(meta.semester);
+      if (meta.exam_format) badges.push(meta.exam_format);
+      if (Array.isArray(meta.sources_summary)) {
+        meta.sources_summary.forEach(function (s) {
+          badges.push(s);
+        });
+      }
+      document.getElementById("metaBadges").innerHTML = badges
+        .map(function (b) { return '<span class="badge">' + escapeHtml(b) + "</span>"; })
+        .join("");
+
+      if (meta.disclaimer) {
+        const dBar = document.getElementById("disclaimerBar");
+        dBar.style.display = "block";
+        dBar.innerHTML = "<strong>核对提醒：</strong>" + escapeHtml(meta.disclaimer);
+      }
+
+      // Count nodes
+      const allNodes = [];
+      const parentMap = {};
+      function indexTree(node, parentId) {
+        allNodes.push(node);
+        if (parentId) parentMap[node.id] = parentId;
+        if (Array.isArray(node.children)) {
+          node.children.forEach(function (ch) { indexTree(ch, node.id); });
+        }
+      }
+      indexTree(REVIEW_DATA.mindmap, null);
+
+      const pCounts = (REVIEW_DATA.stats && REVIEW_DATA.stats.priority_counts) || {
+        high: allNodes.filter(function (n) { return n.priority === "high"; }).length,
+        medium: allNodes.filter(function (n) { return n.priority === "medium"; }).length,
+        low: allNodes.filter(function (n) { return n.priority === "low"; }).length
+      };
+
+      document.getElementById("prioSummary").innerHTML =
+        '<div class="prio-chip"><strong style="color:var(--high-fg);">' + pCounts.high + "</strong><span>★★★ 必背</span></div>" +
+        '<div class="prio-chip"><strong style="color:var(--med-fg);">' + pCounts.medium + "</strong><span>★★ 重点</span></div>" +
+        '<div class="prio-chip"><strong style="color:var(--low-fg);">' + pCounts.low + "</strong><span>★ 了解</span></div>";
+
+      const qtypes = (REVIEW_DATA.stats && REVIEW_DATA.stats.question_types) || [];
+      const totalPct = qtypes.reduce(function (acc, item) { return acc + Number(item.weight_pct || 0); }, 0) || 100;
+      document.getElementById("qtypeBar").innerHTML = qtypes
+        .map(function (qt, i) {
+          const w = ((Number(qt.weight_pct || 0) / totalPct) * 100).toFixed(2);
+          return '<div class="qtype-segment" style="width:' + w + "%;background:" + CHART_COLORS[i % CHART_COLORS.length] + ';" title="' + escapeHtml(qt.type + " " + qt.weight_pct + "%") + '"></div>';
+        })
+        .join("");
+      document.getElementById("qtypeLegend").innerHTML = qtypes
+        .map(function (qt, i) {
+          const detail = qt.count && qt.points_each ? "（" + qt.count + "×" + qt.points_each + "分）" : "";
+          return '<span class="legend-item"><span class="legend-dot" style="background:' + CHART_COLORS[i % CHART_COLORS.length] + ';"></span>' +
+            escapeHtml(qt.type + " " + qt.weight_pct + "%" + detail) + "</span>";
+        })
+        .join("");
+
+      // Tab counts & switching
+      const conflictsArr = REVIEW_DATA.conflicts || [];
+      document.getElementById("cntMindmap").textContent = String(allNodes.length);
+      document.getElementById("cntFlashcards").textContent = String(REVIEW_DATA.flashcards.length);
+      document.getElementById("cntPredictions").textContent = String(REVIEW_DATA.predictions.length);
+      document.getElementById("cntConflicts").textContent = String(conflictsArr.length);
+
+      let currentTab = "mindmap";
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          currentTab = target;
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === "panel-" + target);
+          });
+        });
+      });
+
+      // ================= TAB 1: MINDMAP =================
+      const expandedIds = new Set([REVIEW_DATA.mindmap.id]);
+      if (Array.isArray(REVIEW_DATA.mindmap.children)) {
+        REVIEW_DATA.mindmap.children.forEach(function (c) { expandedIds.add(c.id); });
+      }
+      let selectedNodeId = REVIEW_DATA.mindmap.id;
+      let mmPrioFilter = "all";
+      let mmSearchQuery = "";
+
+      function nodeMatchesSearch(node, q) {
+        if (!q) return true;
+        const lq = q.toLowerCase();
+        const hay = [
+          node.title || "",
+          node.summary || "",
+          node.instructor_note || "",
+          node.mnemonic || "",
+          (node.statutes || []).join(" "),
+          (node.question_types || []).join(" ")
+        ].join(" ").toLowerCase();
+        return hay.includes(lq);
+      }
+
+      function nodeOrDescendantMatches(node) {
+        const prioOk = mmPrioFilter === "all" || node.priority === mmPrioFilter;
+        const searchOk = nodeMatchesSearch(node, mmSearchQuery);
+        const selfMatch = prioOk && searchOk;
+        const children = Array.isArray(node.children) ? node.children : [];
+        const childMatch = children.some(nodeOrDescendantMatches);
+        return selfMatch || childMatch;
+      }
+
+      function renderNodeDetail(nodeId) {
+        const node = allNodes.find(function (n) { return n.id === nodeId; }) || REVIEW_DATA.mindmap;
+        const el = document.getElementById("nodeDetail");
+        const statutesHtml = (node.statutes && node.statutes.length)
+          ? '<div class="detail-section"><span class="detail-label">关联法条与来源核验</span><ul style="margin:0;padding-left:18px;">' +
+            node.statutes.map(function (s) { return "<li>" + formatStatuteHtml(s) + "</li>"; }).join("") +
+            "</ul></div>"
+          : "";
+        const instructorHtml = node.instructor_note
+          ? '<div class="detail-section"><span class="detail-label">任课老师立场与重点提醒</span><div class="instructor-box">' + escapeHtml(node.instructor_note) + "</div></div>"
+          : "";
+        const mnemonicHtml = node.mnemonic
+          ? '<div class="detail-section"><span class="detail-label">背诵口诀</span><div class="mnemonic-box">' + escapeHtml(node.mnemonic) + "</div></div>"
+          : "";
+        const metaExtra = [];
+        if (node.exam_history) metaExtra.push('<span class="badge">真题轨迹：' + escapeHtml(node.exam_history) + "</span>");
+        if (node.question_types && node.question_types.length) {
+          metaExtra.push('<span class="badge">常考题型：' + escapeHtml(node.question_types.join(" / ")) + "</span>");
+        }
+
+        el.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<h3 style="margin:0;font-size:17px;">' + escapeHtml(node.title) + "</h3>" +
+            prioBadge(node.priority) +
+          "</div>" +
+          (metaExtra.length ? '<div class="meta-badges" style="margin-top:8px;">' + metaExtra.join("") + "</div>" : "") +
+          (node.summary ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>" : "") +
+          instructorHtml +
+          statutesHtml +
+          mnemonicHtml;
+      }
+
+      function renderTreeNode(node) {
+        if (!nodeOrDescendantMatches(node)) return "";
+        const children = Array.isArray(node.children) ? node.children : [];
+        const visibleChildren = children.filter(nodeOrDescendantMatches);
+        const hasChildren = visibleChildren.length > 0;
+        const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
+        const isSelected = selectedNodeId === node.id;
+
+        let htmlStr = '<li class="tree-item">';
+        htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
+        if (hasChildren) {
+          htmlStr += '<button type="button" class="toggle-btn" data-toggle-id="' + escapeHtml(node.id) + '">' + (isExpanded ? "▾" : "▸") + "</button>";
+        } else {
+          htmlStr += '<span class="toggle-spacer"></span>';
+        }
+        htmlStr += '<span class="node-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
+        htmlStr += '<span class="node-tags">';
+        if (node.instructor_note) {
+          htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
+        }
+        htmlStr += prioBadge(node.priority);
+        htmlStr += "</span></div>";
+
+        if (hasChildren && isExpanded) {
+          htmlStr += '<ul class="tree-children">' + visibleChildren.map(renderTreeNode).join("") + "</ul>";
+        }
+        htmlStr += "</li>";
+        return htmlStr;
+      }
+
+      function renderMindmap() {
+        const treeContainer = document.getElementById("mindmapTree");
+        const content = renderTreeNode(REVIEW_DATA.mindmap);
+        treeContainer.innerHTML = content
+          ? '<ul class="tree-list">' + content + "</ul>"
+          : '<div class="empty-state">没有匹配当前搜索或星级条件的知识点。</div>';
+        renderNodeDetail(selectedNodeId);
+      }
+
+      document.getElementById("mindmapTree").addEventListener("click", function (e) {
+        const toggle = e.target.closest("[data-toggle-id]");
+        if (toggle) {
+          e.stopPropagation();
+          const tid = toggle.getAttribute("data-toggle-id");
+          if (expandedIds.has(tid)) expandedIds.delete(tid);
+          else expandedIds.add(tid);
+          renderMindmap();
+          return;
+        }
+        const row = e.target.closest("[data-node-id]");
+        if (row) {
+          selectedNodeId = row.getAttribute("data-node-id");
+          renderMindmap();
+        }
+      });
+
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        allNodes.forEach(function (n) { expandedIds.add(n.id); });
+        renderMindmap();
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        expandedIds.clear();
+        expandedIds.add(REVIEW_DATA.mindmap.id);
+        renderMindmap();
+      });
+      document.querySelectorAll(".mm-prio-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mmPrioFilter = btn.getAttribute("data-prio");
+          document.querySelectorAll(".mm-prio-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderMindmap();
+        });
+      });
+      document.getElementById("mmSearch").addEventListener("input", function (e) {
+        mmSearchQuery = e.target.value.trim();
+        renderMindmap();
+      });
+
+      renderMindmap();
+
+      // ================= TAB 2: FLASHCARDS =================
+      const FC_STATUS_KEY = STORAGE_PREFIX + "fc_status";
+      let fcStatus = safeGetStorage(FC_STATUS_KEY, {});
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      const chapters = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.chapter; })));
+      const fcQtypes = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.question_type; })));
+
+      const fcChapterEl = document.getElementById("fcChapterFilter");
+      chapters.forEach(function (ch) {
+        const opt = document.createElement("option");
+        opt.value = ch;
+        opt.textContent = ch;
+        fcChapterEl.appendChild(opt);
+      });
+
+      const fcQtypeEl = document.getElementById("fcQtypeFilter");
+      fcQtypes.forEach(function (qt) {
+        const opt = document.createElement("option");
+        opt.value = qt;
+        opt.textContent = qt;
+        fcQtypeEl.appendChild(opt);
+      });
+
+      function getFilteredFlashcards() {
+        const ch = fcChapterEl.value;
+        const qt = fcQtypeEl.value;
+        const pr = document.getElementById("fcPrioFilter").value;
+        const weakOnly = document.getElementById("fcWeakOnly").checked;
+        return REVIEW_DATA.flashcards.filter(function (c) {
+          if (ch !== "all" && c.chapter !== ch) return false;
+          if (qt !== "all" && c.question_type !== qt) return false;
+          if (pr !== "all" && c.priority !== pr) return false;
+          if (weakOnly && fcStatus[c.id] === "mastered") return false;
+          return true;
+        });
+      }
+
+      function renderFlashcards() {
+        const total = REVIEW_DATA.flashcards.length;
+        const mastered = REVIEW_DATA.flashcards.filter(function (c) {
+          return fcStatus[c.id] === "mastered";
+        }).length;
+        const pct = total ? Math.round((mastered / total) * 100) : 0;
+        document.getElementById("fcProgressText").textContent =
+          "已掌握 " + mastered + " / " + total + "（" + pct + "%）";
+        document.getElementById("fcProgressFill").style.width = pct + "%";
+
+        const filtered = getFilteredFlashcards();
+        const stage = document.getElementById("flashcardStage");
+        if (!filtered.length) {
+          stage.innerHTML = '<div class="panel-card empty-state">当前筛选条件下暂无闪卡，可取消“仅复习薄弱项”或重置进度。</div>';
+          return;
+        }
+        if (fcIndex >= filtered.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = filtered.length - 1;
+
+        const card = filtered[fcIndex];
+        const status = fcStatus[card.id] || "";
+        const statusLabel = status === "mastered" ? "已掌握" : status === "fuzzy" ? "模糊" : status === "hard" ? "待强化" : "未自评";
+
+        let bodyHtml = "";
+        if (!fcFlipped) {
+          bodyHtml =
+            '<div class="fc-front-text">' + escapeHtml(card.front) + "</div>" +
+            '<div style="color:var(--muted);font-size:12px;">点击卡片或按 Space 键查看踩分点与避坑提示</div>';
+        } else {
+          bodyHtml =
+            '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px;">踩分点与作答要点</div>' +
+            '<ul class="fc-back-list">' +
+            card.back_points.map(function (pt) { return "<li>" + formatStatuteHtml(pt) + "</li>"; }).join("") +
+            "</ul>" +
+            (card.statutes && card.statutes.length
+              ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">法条依据：' + card.statutes.map(formatStatuteHtml).join("；") + "</div>"
+              : "") +
+            (card.pitfall
+              ? '<div class="fc-pitfall"><strong>避坑/立场提醒：</strong>' + escapeHtml(card.pitfall) + "</div>"
+              : "");
+        }
+
+        stage.innerHTML =
+          '<div id="fcCardBox" class="flashcard-box">' +
+            '<div>' +
+              '<div class="fc-meta-row">' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="badge">' + escapeHtml(card.chapter) + "</span>" +
+                  '<span class="badge">' + escapeHtml(card.question_type) + "</span>" +
+                  prioBadge(card.priority) +
+                "</div>" +
+                '<span class="badge">第 ' + (fcIndex + 1) + " / " + filtered.length + " 张 · " + escapeHtml(statusLabel) + "</span>" +
+              "</div>" +
+              bodyHtml +
+            "</div>" +
+          "</div>" +
+          '<div class="fc-controls">' +
+            '<div class="toolbar-group">' +
+              '<button id="fcPrevBtn" type="button" class="btn">← 上一张</button>' +
+              '<button id="fcFlipBtn" type="button" class="btn btn-primary">' + (fcFlipped ? "返回正面" : "翻面查看答案") + "</button>" +
+              '<button id="fcNextBtn" type="button" class="btn">下一张 →</button>' +
+            "</div>" +
+            '<div class="toolbar-group">' +
+              '<button type="button" class="btn rate-btn-ok ' + (status === "mastered" ? "active" : "") + '" data-rate="mastered">已掌握 (1)</button>' +
+              '<button type="button" class="btn rate-btn-fuzzy ' + (status === "fuzzy" ? "active" : "") + '" data-rate="fuzzy">模糊 (2)</button>' +
+              '<button type="button" class="btn rate-btn-hard ' + (status === "hard" ? "active" : "") + '" data-rate="hard">待强化 (3)</button>' +
+            "</div>" +
+          "</div>";
+
+        function flipCard() {
+          fcFlipped = !fcFlipped;
+          renderFlashcards();
+        }
+        document.getElementById("fcCardBox").addEventListener("click", flipCard);
+        document.getElementById("fcFlipBtn").addEventListener("click", flipCard);
+        document.getElementById("fcPrevBtn").addEventListener("click", function () {
+          fcIndex = (fcIndex - 1 + filtered.length) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+        document.getElementById("fcNextBtn").addEventListener("click", function () {
+          fcIndex = (fcIndex + 1) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+        stage.querySelectorAll("[data-rate]").forEach(function (rBtn) {
+          rBtn.addEventListener("click", function () {
+            fcStatus[card.id] = rBtn.getAttribute("data-rate");
+            safeSetStorage(FC_STATUS_KEY, fcStatus);
+            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            fcFlipped = false;
+            renderFlashcards();
+          });
+        });
+      }
+
+      ["fcChapterFilter", "fcQtypeFilter", "fcPrioFilter", "fcWeakOnly"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          fcIndex = 0;
+          fcFlipped = false;
+          renderFlashcards();
+        });
+      });
+
+      document.getElementById("fcResetBtn").addEventListener("click", function () {
+        fcStatus = {};
+        safeSetStorage(FC_STATUS_KEY, fcStatus);
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcards();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (currentTab !== "flashcards") return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        const filtered = getFilteredFlashcards();
+        if (!filtered.length) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          fcFlipped = !fcFlipped;
+          renderFlashcards();
+        } else if (e.code === "ArrowRight") {
+          fcIndex = (fcIndex + 1) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        } else if (e.code === "ArrowLeft") {
+          fcIndex = (fcIndex - 1 + filtered.length) % filtered.length;
+          fcFlipped = false;
+          renderFlashcards();
+        } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+          const map = { "1": "mastered", "2": "fuzzy", "3": "hard" };
+          const curr = filtered[fcIndex];
+          if (curr) {
+            fcStatus[curr.id] = map[e.key];
+            safeSetStorage(FC_STATUS_KEY, fcStatus);
+            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            fcFlipped = false;
+            renderFlashcards();
+          }
+        }
+      });
+
+      renderFlashcards();
+
+      // ================= TAB 3: PREDICTIONS =================
+      const predQtypes = Array.from(new Set(REVIEW_DATA.predictions.map(function (p) { return p.question_type; })));
+      const predQtypeEl = document.getElementById("predQtypeFilter");
+      predQtypes.forEach(function (qt) {
+        const opt = document.createElement("option");
+        opt.value = qt;
+        opt.textContent = qt;
+        predQtypeEl.appendChild(opt);
+      });
+
+      const openPredIds = new Set();
+      function renderPredictions() {
+        const qt = predQtypeEl.value;
+        const pr = document.getElementById("predPrioFilter").value;
+        const list = REVIEW_DATA.predictions.filter(function (p) {
+          if (qt !== "all" && p.question_type !== qt) return false;
+          if (pr !== "all" && p.priority !== pr) return false;
+          return true;
+        });
+
+        const container = document.getElementById("predictionsList");
+        if (!list.length) {
+          container.innerHTML = '<div class="panel-card empty-state">当前筛选条件下暂无押题。</div>';
+          return;
+        }
+        container.innerHTML = list.map(function (p) {
+          const isOpen = openPredIds.has(p.id);
+          const probTag = p.probability != null ? '<span class="badge">押题指数 ' + escapeHtml(p.probability) + "%</span>" : "";
+          const scoreTag = p.score_hint ? '<span class="badge">' + escapeHtml(p.score_hint) + "</span>" : "";
+          const statutesLine = (p.statutes && p.statutes.length)
+            ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">引用规范：' + p.statutes.map(formatStatuteHtml).join("；") + "</div>"
+            : "";
+
+          return (
+            '<article class="pred-card">' +
+              '<div class="pred-head">' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                  '<span class="badge" style="color:var(--primary);font-weight:700;">' + escapeHtml(p.question_type) + "</span>" +
+                  prioBadge(p.priority) +
+                  scoreTag +
+                  probTag +
+                "</div>" +
+                '<button type="button" class="btn" data-ans-toggle="' + escapeHtml(p.id) + '">' + (isOpen ? "收起参考答案" : "查看踩分点与参考答案") + "</button>" +
+              "</div>" +
+              '<div class="pred-title">' + escapeHtml(p.title) + "</div>" +
+              '<div class="pred-rationale"><strong>命题依据：</strong>' + escapeHtml(p.rationale) + "</div>" +
+              '<div class="pred-question">' + escapeHtml(p.question) + "</div>" +
+              '<div class="answer-panel ' + (isOpen ? "open" : "") + '">' +
+                '<div style="font-size:13px;font-weight:700;color:var(--accent);">阅卷踩分点拆解</div>' +
+                '<ul class="scoring-list">' +
+                  p.scoring_points.map(function (sp) { return "<li>" + formatStatuteHtml(sp) + "</li>"; }).join("") +
+                "</ul>" +
+                '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:6px;">参考作答示范</div>' +
+                '<div class="model-answer-box">' + formatStatuteHtml(p.model_answer) + "</div>" +
+                statutesLine +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      document.getElementById("predictionsList").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-ans-toggle]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-ans-toggle");
+        if (openPredIds.has(id)) openPredIds.delete(id);
+        else openPredIds.add(id);
+        renderPredictions();
+      });
+
+      document.getElementById("toggleAllAnswersBtn").addEventListener("click", function (e) {
+        if (openPredIds.size >= REVIEW_DATA.predictions.length) {
+          openPredIds.clear();
+          e.target.textContent = "展开全部踩分点";
+        } else {
+          REVIEW_DATA.predictions.forEach(function (p) { openPredIds.add(p.id); });
+          e.target.textContent = "收起全部答案";
+        }
+        renderPredictions();
+      });
+
+      ["predQtypeFilter", "predPrioFilter"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderPredictions);
+      });
+
+      renderPredictions();
+
+      // ================= TAB 4: CONFLICTS & SPRINT =================
+      const cContainer = document.getElementById("conflictsList");
+      if (!conflictsArr.length) {
+        cContainer.innerHTML = '<div class="panel-card empty-state">当前资料未发现明显老师立场与教材通说分歧。</div>';
+      } else {
+        cContainer.innerHTML = conflictsArr.map(function (cf) {
+          return (
+            '<div class="conflict-card">' +
+              '<div style="font-size:15px;font-weight:700;">争议焦点：' + escapeHtml(cf.topic) + "</div>" +
+              '<div class="conflict-cols">' +
+                '<div class="stance-box preferred">' +
+                  '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px;">任课老师 PPT 立场（考场首选）</div>' +
+                  escapeHtml(cf.instructor_view) +
+                "</div>" +
+                '<div class="stance-box">' +
+                  '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">教材 / 法考通说立场</div>' +
+                  escapeHtml(cf.textbook_view) +
+                "</div>" +
+              "</div>" +
+              '<div style="font-size:13px;"><strong>考场作答建议：</strong>' + escapeHtml(cf.exam_advice) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      const SPRINT_KEY = STORAGE_PREFIX + "sprint_done";
+      let sprintDone = safeGetStorage(SPRINT_KEY, {});
+      const sprintArr = REVIEW_DATA.sprint_plan || [];
+      const sContainer = document.getElementById("sprintGrid");
+
+      function renderSprint() {
+        if (!sprintArr.length) {
+          sContainer.innerHTML = '<div class="panel-card empty-state">未配置冲刺计划。</div>';
+          return;
+        }
+        sContainer.innerHTML = sprintArr.map(function (dayObj, dIdx) {
+          const tasksHtml = (dayObj.tasks || []).map(function (t, tIdx) {
+            const k = dIdx + "_" + tIdx;
+            const checked = Boolean(sprintDone[k]);
+            return (
+              '<label class="sprint-task ' + (checked ? "done" : "") + '">' +
+                '<input type="checkbox" data-sprint-key="' + k + '" ' + (checked ? "checked" : "") + " />" +
+                "<span>" + escapeHtml(t) + "</span>" +
+              "</label>"
+            );
+          }).join("");
+          return (
+            '<div class="sprint-card">' +
+              '<div style="font-size:14px;font-weight:700;color:var(--primary);">' + escapeHtml(dayObj.day) + "</div>" +
+              '<div style="font-size:12px;color:var(--muted);margin:4px 0 10px 0;">核心目标：' + escapeHtml(dayObj.focus) + "</div>" +
+              tasksHtml +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      sContainer.addEventListener("change", function (e) {
+        const key = e.target.getAttribute("data-sprint-key");
+        if (!key) return;
+        sprintDone[key] = e.target.checked;
+        safeSetStorage(SPRINT_KEY, sprintDone);
+        renderSprint();
+      });
+
+      renderSprint();
+    })();
+  </script>
+</body>
+</html>
