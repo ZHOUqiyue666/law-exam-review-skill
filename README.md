@@ -4,36 +4,37 @@
 
 1. **结构化复习手册 (`01_review_handbook.md`)**：含 `★★★/★★/★` 分级考点、核心法条白名单、**任课老师立场 vs 教材通说冲突预警表**、易混概念对比表、背诵口诀，以及开箱可渲染的 **Mermaid 全局思维导图**。
 2. **考试题型预测与押题库 (`02_exam_prediction.md`)**：基于「PPT 密度 40% + 真题高频与隔年轮动 40% + 教材法条核心度 20%」三维加权模型预测题型分布与押题热力榜，生成覆盖名词解释、简答、论述、案例分析的全真预测题与**逐条踩分点参考答案**，并附 3 天冲刺路线。
-3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的响应式 Web 工作台，内置**可折叠交互思维导图**、**记忆闪卡（支持翻面、快捷键与 `localStorage` 掌握度记忆）**、**踩分点折叠自测**与**浅色纸白/深色护眼双主题切换**。
+3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的响应式 Web 工作台，内置**4 套精选视觉主题（卷宗典雅 / 极简现代 / 护眼墨绿 / 深夜自习）**、**「图形脑图 + 大纲精读」双模式思维导图**、**四态进度记忆闪卡**与**踩分点折叠自测**。
 
 ---
 
-## 效果预览（《民法总则与合同编》实测看板）
+## 效果预览（4 套视觉主题 ×《民法总则与合同编》实测看板）
 
-### 1. 交互式思维导图 & 老师立场提醒（浅色护眼纸白模式）
-支持按星级过滤、关键词高亮与点击节点查看法条来源核验（`资料明确` / `待核对条文号`）、老师立场提醒与背诵口诀：
+### 1. 【卷宗典雅】横向图形思维导图 & 老师立场提醒
+支持「**图形脑图**（SVG 贝塞尔曲线分色连接 + 节点折叠详情）」与「**大纲精读**」双视图一键切换，实时搜索高亮与 `师` 冲突标记：
 
-![交互式思维导图与节点详情](docs/screenshots/01-mindmap-light.png)
+![卷宗典雅主题与图形思维导图](docs/screenshots/01-mindmap-light.png)
 
-### 2. 记忆闪卡 & 主动回忆自评
-支持按章节/题型/星级筛选与「仅复习薄弱项」，键盘 `Space` 翻面、`1/2/3` 标记掌握度（本地 `localStorage` 自动保存进度）：
+### 2. 【极简现代】堆叠卡组记忆闪卡 & 四态掌握度进度条
+支持按章节/题型/星级筛选与「仅复习薄弱项」，键盘 `Space` 翻面、`1/2/3` 标记 `已掌握 / 模糊 / 待强化`，自动写入 `localStorage`：
 
-![记忆闪卡翻面踩分点与掌握度自评](docs/screenshots/02-flashcards.png)
+![极简现代主题与记忆闪卡](docs/screenshots/02-flashcards.png)
 
-### 3. 三维押题自测 & 踩分点参考答案
-按题型过滤预测题，默认折叠答案方便闭卷自测，展开即可对照「阅卷踩分点拆解」与三段论答题示范：
+### 3. 【护眼墨绿】三维押题热度条 & 三段论踩分点参考答案
+按题型过滤预测题，默认折叠答案方便闭卷自测，展开即可对照数字标号「阅卷踩分点拆解」与高亮 `【结论】`/`【论证】` 示范：
 
-![押题自测与三段论踩分点参考答案](docs/screenshots/03-predictions.png)
+![护眼墨绿主题与押题自测](docs/screenshots/03-predictions.png)
 
-### 4. 立场冲突预警 & 3天冲刺清单（夜间深色模式）
-一键切换护眼深色模式，直观对比「任课老师 PPT 首选立场 vs 教材通说」，并勾稽考前 3 天冲刺清单：
+### 4. 【深夜自习】立场冲突双栏预警 & 冲刺执行进度清单
+顶部 4 主题药丸随时切换；直观对比「`师` 任课老师 PPT 首选立场 vs `书` 教材通说」，下方冲刺清单实时统计完成率：
 
-![立场冲突预警与冲刺清单夜间模式](docs/screenshots/04-conflicts-dark.png)
+![深夜自习主题与立场冲突冲刺](docs/screenshots/04-conflicts-dark.png)
 
 ---
 
 ## 核心特色
 
+- **4 套视觉风格 + 双模式思维导图**：内置「卷宗典雅」「极简现代」「护眼墨绿」「深夜自习」4 种风格，支持导出时通过 `--theme` 指定默认皮肤，也可在浏览器顶部随时切换；思维导图同时支持横向图形脑图与双栏大纲精读。
 - **任课老师立场优先（Instructor-First）**：针对中国高校法学自主命题特点（如刑法四要件 vs 三阶层、表见代理是否要求本人可归责性、无权处分区分原则），自动比对老师 PPT 与教材分歧，显著标红预警并将老师口径设为考场首选答案。
 - **法条零幻觉防线（Anti-Hallucination）**：所有从上传资料原文核验的法条均标注 `[资料明确]`；模型补充的关联制度若原文件未见条文号，强制标注 `[待核对条文号]` 或仅引用制度名称，杜绝考场误背错误条号。
 - **零第三方依赖、跨平台通用**：脚本 `extract_materials.py` 与 `render_dashboard.py` 仅使用 Python 3.9+ 标准库；原生解析 `.pptx`（含页序修正、演讲者备注、加粗标红重点）、`.docx`（含标题层级、Markdown 表格还原、脚注）与 GB18030/UTF-8 文本，并将扫描版 PDF 与真题/板书图片列入视觉队列交由 Agent 原生多模态读图转录。
@@ -49,7 +50,7 @@ law-exam-review-skill/
 ├── LICENSE                                    # MIT License
 ├── .gitignore
 ├── docs/
-│   └── screenshots/                           # 交互看板实机效果截图
+│   └── screenshots/                           # 4 套视觉主题实机效果截图
 ├── packages/
 │   └── law-exam-review.zip                    # 开箱即用的干净 ZIP 技能包（WorkBuddy/TRAE 直接导入）
 ├── scripts/
@@ -59,13 +60,13 @@ law-exam-review-skill/
 │       ├── SKILL.md                           # 主工作流、多平台元数据与法学铁律
 │       ├── scripts/
 │       │   ├── extract_materials.py           # 多格式资料提取与法条/真题信号统计
-│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染
+│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染（支持 --theme）
 │       ├── references/
 │       │   ├── chinese-law-frameworks.md      # 民/刑/行政/诉讼/法理等部门法教义学框架
 │       │   ├── exam-prediction-rubric.md      # 三维押题加权模型与主观题踩分点模板
 │       │   └── output-templates.md            # Markdown 输出模板与 JSON Schema
 │       └── templates/
-│           └── dashboard-template.html        # 无外链 CDN 的单文件交互 HTML 模板
+│           └── dashboard-template.html        # 无外链 CDN 的 4 主题交互 HTML 模板
 ├── examples/
 │   └── civil-law-demo/                        # 《民法总则与合同编》端到端完整样例
 │       ├── input/                             # 真实 PPTX / DOCX / 近3年真题样例
@@ -113,7 +114,7 @@ my-criminal-law/
 
 ## CLI 工具独立运行说明
 
-如果你希望先在本地单独提取资料文本、重新渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
+如果你希望先在本地单独提取资料文本、指定视觉皮肤渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
 
 ```bash
 # 1. 批量提取多源资料与信号统计
@@ -121,17 +122,14 @@ python3 skills/law-exam-review/scripts/extract_materials.py \
   examples/civil-law-demo/input \
   --out ./work
 
-# 支持显式指定角色路径覆盖自动分类：
-# python3 skills/law-exam-review/scripts/extract_materials.py \
-#   --slides ./ppt/ --textbooks ./book.pdf --exams ./真题/ --notes ./笔记.md --out ./work
-
 # 2. 校验 review_data.json 结构合法性
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/civil-law-demo/output/review_data.json --validate-only
 
-# 3. 生成零外链离线交互看板 HTML
+# 3. 生成零外链离线交互看板 HTML（可选默认皮肤：classic / minimal / forest / dark）
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/civil-law-demo/output/review_data.json \
+  --theme forest \
   --out ./03_review_dashboard.html
 
 # 4. 重新打包干净的 ZIP 技能分发包
@@ -147,7 +145,7 @@ python3 scripts/package_skill.py
 - **生成产物 (`examples/civil-law-demo/output/`)**：
   - [`01_review_handbook.md`](./examples/civil-law-demo/output/01_review_handbook.md) — 含「表见代理本人可归责性」「第597条无权处分合同有效」立场预警与 Mermaid 全局思维导图。
   - [`02_exam_prediction.md`](./examples/civil-law-demo/output/02_exam_prediction.md) — 含近3年命题规律、三维押题榜、7道全真模拟踩分点答案与3天冲刺路线。
-  - [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html) — 可直接用浏览器打开体验的离线交互看板。
+  - [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html) — 支持 4 套皮肤与图形脑图的离线交互看板。
 
 ---
 

@@ -1,106 +1,228 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="classic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>__PAGE_TITLE__</title>
   <style>
-    :root {
-      --bg: #faf8f5;
+    :root,
+    html[data-theme="classic"] {
+      --bg: #f7f4ee;
+      --bg-glow: radial-gradient(circle at 10% 0%, rgba(24, 49, 83, 0.06), transparent 44%), radial-gradient(circle at 90% 8%, rgba(180, 35, 54, 0.05), transparent 42%);
       --surface: #ffffff;
-      --surface-alt: #f4f0e8;
-      --border: #e2ddd5;
-      --text: #1f2937;
-      --muted: #5b6472;
-      --primary: #1e3a5f;
-      --primary-soft: rgba(30, 58, 95, 0.1);
-      --accent: #a62639;
-      --accent-soft: rgba(166, 38, 57, 0.1);
-      --high-bg: rgba(166, 38, 57, 0.12);
-      --high-fg: #991b1b;
+      --surface-alt: #f2ede3;
+      --surface-soft: #faf7f2;
+      --border: #e3dcd0;
+      --text: #1c2430;
+      --muted: #5c6573;
+      --primary: #183153;
+      --primary-2: #254a7c;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(24, 49, 83, 0.09);
+      --accent: #b42336;
+      --accent-soft: rgba(180, 35, 54, 0.09);
+      --high-bg: rgba(180, 35, 54, 0.11);
+      --high-fg: #9f1239;
       --med-bg: rgba(180, 83, 9, 0.12);
       --med-fg: #92400e;
-      --low-bg: rgba(30, 58, 95, 0.1);
-      --low-fg: #1e3a5f;
+      --low-bg: rgba(24, 49, 83, 0.09);
+      --low-fg: #183153;
       --ok-bg: rgba(5, 150, 105, 0.12);
       --ok-fg: #065f46;
       --warn-bg: rgba(217, 119, 6, 0.12);
       --warn-fg: #92400e;
-      --shadow: 0 2px 10px rgba(30, 58, 95, 0.06);
+      --shadow: 0 4px 18px rgba(24, 49, 83, 0.06);
+      --shadow-sm: 0 1px 4px rgba(24, 49, 83, 0.05);
       --tree-line: #cbd5e1;
+      --dot-grid: rgba(24, 49, 83, 0.08);
       --mark-bg: #fde68a;
-      --mark-fg: #1f2937;
-      --chart-1: #1e3a5f;
-      --chart-2: #a62639;
-      --chart-3: #2b6cb0;
+      --mark-fg: #1c2430;
+      --heading-font: "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", Georgia, serif;
+      --chart-1: #183153;
+      --chart-2: #b42336;
+      --chart-3: #1f6f5b;
       --chart-4: #b7791f;
-      --chart-5: #2f855a;
+      --chart-5: #4338ca;
       --chart-6: #6b46c1;
+      --b-0: #183153;
+      --b-1: #b42336;
+      --b-2: #1f6f5b;
+      --b-3: #9a5b13;
     }
 
-    html.dark {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #273449;
-      --border: #334155;
+    html[data-theme="minimal"] {
+      --bg: #f6f8fc;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(59, 91, 253, 0.06), transparent 46%), radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.05), transparent 40%);
+      --surface: #ffffff;
+      --surface-alt: #eef2f8;
+      --surface-soft: #f9fbff;
+      --border: #dfe5f0;
+      --text: #111827;
+      --muted: #64748b;
+      --primary: #3b5bfd;
+      --primary-2: #5b74ff;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(59, 91, 253, 0.09);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.08);
+      --high-bg: rgba(225, 29, 72, 0.1);
+      --high-fg: #be123c;
+      --med-bg: rgba(217, 119, 6, 0.11);
+      --med-fg: #b45309;
+      --low-bg: rgba(59, 91, 253, 0.09);
+      --low-fg: #2563eb;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-fg: #047857;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-fg: #b45309;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --tree-line: #cbd5e1;
+      --dot-grid: rgba(59, 91, 253, 0.07);
+      --mark-bg: #fef08a;
+      --mark-fg: #111827;
+      --heading-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --chart-1: #3b5bfd;
+      --chart-2: #e11d48;
+      --chart-3: #0d9488;
+      --chart-4: #d97706;
+      --chart-5: #7c3aed;
+      --chart-6: #0284c7;
+      --b-0: #3b5bfd;
+      --b-1: #7c3aed;
+      --b-2: #0d9488;
+      --b-3: #d97706;
+    }
+
+    html[data-theme="forest"] {
+      --bg: #f2f6f3;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(22, 101, 52, 0.07), transparent 46%), radial-gradient(circle at 90% 8%, rgba(180, 83, 9, 0.05), transparent 42%);
+      --surface: #fcfdfb;
+      --surface-alt: #e7efe9;
+      --surface-soft: #f6faf7;
+      --border: #d0dfd4;
+      --text: #16261d;
+      --muted: #4b6355;
+      --primary: #166534;
+      --primary-2: #1f7a42;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(22, 101, 52, 0.1);
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.1);
+      --high-bg: rgba(159, 18, 57, 0.11);
+      --high-fg: #9f1239;
+      --med-bg: rgba(180, 83, 9, 0.12);
+      --med-fg: #92400e;
+      --low-bg: rgba(22, 101, 52, 0.1);
+      --low-fg: #166534;
+      --ok-bg: rgba(22, 163, 74, 0.13);
+      --ok-fg: #15803d;
+      --warn-bg: rgba(217, 119, 6, 0.13);
+      --warn-fg: #92400e;
+      --shadow: 0 4px 18px rgba(22, 38, 29, 0.06);
+      --shadow-sm: 0 1px 4px rgba(22, 38, 29, 0.05);
+      --tree-line: #b8cebf;
+      --dot-grid: rgba(22, 101, 52, 0.08);
+      --mark-bg: #fde68a;
+      --mark-fg: #16261d;
+      --heading-font: "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", Georgia, serif;
+      --chart-1: #166534;
+      --chart-2: #b45309;
+      --chart-3: #0f766e;
+      --chart-4: #9f1239;
+      --chart-5: #4d7c0f;
+      --chart-6: #0369a1;
+      --b-0: #166534;
+      --b-1: #0f766e;
+      --b-2: #a16207;
+      --b-3: #9f1239;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(96, 165, 250, 0.1), transparent 45%), radial-gradient(circle at 88% 8%, rgba(251, 113, 133, 0.08), transparent 42%);
+      --surface: #131d31;
+      --surface-alt: #1b2842;
+      --surface-soft: #101828;
+      --border: #283856;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --primary: #60a5fa;
-      --primary-soft: rgba(96, 165, 250, 0.14);
+      --primary-2: #3b82f6;
+      --primary-fg: #0b1120;
+      --primary-soft: rgba(96, 165, 250, 0.15);
       --accent: #fb7185;
-      --accent-soft: rgba(251, 113, 133, 0.14);
-      --high-bg: rgba(251, 113, 133, 0.16);
+      --accent-soft: rgba(251, 113, 133, 0.15);
+      --high-bg: rgba(251, 113, 133, 0.17);
       --high-fg: #fda4af;
-      --med-bg: rgba(251, 191, 36, 0.16);
+      --med-bg: rgba(251, 191, 36, 0.17);
       --med-fg: #fcd34d;
-      --low-bg: rgba(96, 165, 250, 0.16);
+      --low-bg: rgba(96, 165, 250, 0.17);
       --low-fg: #93c5fd;
       --ok-bg: rgba(52, 211, 153, 0.16);
       --ok-fg: #6ee7b7;
       --warn-bg: rgba(251, 191, 36, 0.16);
       --warn-fg: #fcd34d;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      --tree-line: #475569;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --tree-line: #3b4f73;
+      --dot-grid: rgba(148, 163, 184, 0.12);
       --mark-bg: #854d0e;
       --mark-fg: #fef3c7;
+      --heading-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --chart-1: #60a5fa;
       --chart-2: #fb7185;
-      --chart-3: #38bdf8;
+      --chart-3: #34d399;
       --chart-4: #fbbf24;
-      --chart-5: #34d399;
-      --chart-6: #a78bfa;
+      --chart-5: #a78bfa;
+      --chart-6: #38bdf8;
+      --b-0: #60a5fa;
+      --b-1: #fb7185;
+      --b-2: #34d399;
+      --b-3: #fbbf24;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.6;
-      background: var(--bg);
+      line-height: 1.65;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
       color: var(--text);
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px 32px;
     }
 
     /* Header */
     .header-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: 16px;
+      padding: 18px 22px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
     }
 
     .header-top {
@@ -108,48 +230,51 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .title-area h1 {
-      margin: 0 0 6px 0;
-      font-size: 20px;
-      line-height: 1.3;
-      color: var(--text);
+    .title-row {
       display: flex;
       align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 8px;
+      margin-bottom: 6px;
     }
 
-    .emblem {
+    .emblem-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-fg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.5px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
     }
 
-    html.dark .emblem {
-      color: #0f172a;
+    .title-area h1 {
+      margin: 0;
+      font-family: var(--heading-font);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: 0.2px;
+      color: var(--text);
     }
 
     .meta-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 6px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 12px;
       padding: 3px 10px;
       border-radius: 999px;
@@ -160,20 +285,31 @@
 
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
 
-    .btn {
-      appearance: none;
+    .theme-switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .theme-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -181,28 +317,57 @@
       transition: all 0.15s ease;
     }
 
+    .theme-pill:hover {
+      color: var(--text);
+    }
+
+    .theme-pill.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(128, 128, 128, 0.3);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
     .btn:hover {
       border-color: var(--primary);
       color: var(--primary);
+      transform: translateY(-1px);
     }
 
     .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    html.dark .btn-primary {
-      color: #0f172a;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent;
+      color: var(--primary-fg);
     }
 
     .btn-primary:hover {
-      opacity: 0.92;
-      color: #ffffff;
-    }
-
-    html.dark .btn-primary:hover {
-      color: #0f172a;
+      opacity: 0.94;
+      color: var(--primary-fg);
     }
 
     .btn.active {
@@ -214,14 +379,14 @@
     .disclaimer-bar {
       margin-top: 12px;
       padding: 8px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--warn-bg);
       color: var(--warn-fg);
       font-size: 12px;
       border-left: 3px solid var(--warn-fg);
     }
 
-    /* Overview Stats */
+    /* Overview KPI Grid */
     .overview-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -232,52 +397,50 @@
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px 16px;
       box-shadow: var(--shadow);
     }
 
-    .stat-summary {
-      grid-column: span 5;
-    }
-
-    .stat-qtypes {
-      grid-column: span 7;
-    }
+    .stat-summary { grid-column: span 5; }
+    .stat-qtypes { grid-column: span 7; }
 
     @media (max-width: 860px) {
-      .stat-summary,
-      .stat-qtypes {
-        grid-column: span 12;
-      }
+      .stat-summary, .stat-qtypes { grid-column: span 12; }
     }
 
     .stat-heading {
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      text-transform: uppercase;
       letter-spacing: 0.4px;
       margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .prio-chips {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
 
     .prio-chip {
-      flex: 1 1 90px;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface-soft);
+      border-top: 3px solid var(--primary);
     }
+
+    .prio-chip.chip-high { border-top-color: var(--high-fg); }
+    .prio-chip.chip-med { border-top-color: var(--med-fg); }
+    .prio-chip.chip-low { border-top-color: var(--low-fg); }
 
     .prio-chip strong {
       display: block;
-      font-size: 18px;
+      font-size: 20px;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
     }
@@ -297,40 +460,32 @@
       white-space: nowrap;
     }
 
-    .prio-high {
-      background: var(--high-bg);
-      color: var(--high-fg);
-    }
-
-    .prio-medium {
-      background: var(--med-bg);
-      color: var(--med-fg);
-    }
-
-    .prio-low {
-      background: var(--low-bg);
-      color: var(--low-fg);
-    }
+    .prio-high { background: var(--high-bg); color: var(--high-fg); }
+    .prio-medium { background: var(--med-bg); color: var(--med-fg); }
+    .prio-low { background: var(--low-bg); color: var(--low-fg); }
 
     .qtype-bar {
       display: flex;
-      height: 12px;
+      gap: 3px;
+      height: 14px;
       width: 100%;
       border-radius: 999px;
       overflow: hidden;
       background: var(--surface-alt);
-      margin-bottom: 10px;
+      padding: 2px;
+      margin-bottom: 11px;
     }
 
     .qtype-segment {
       height: 100%;
+      border-radius: 999px;
       transition: width 0.3s ease;
     }
 
     .qtype-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 14px;
+      gap: 7px 12px;
       font-size: 12px;
     }
 
@@ -338,12 +493,16 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       color: var(--text);
     }
 
     .legend-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 3px;
       display: inline-block;
       flex-shrink: 0;
@@ -355,25 +514,28 @@
       gap: 6px;
       overflow-x: auto;
       white-space: nowrap;
-      padding-bottom: 4px;
+      padding: 4px;
       margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
     }
 
     .tab-btn {
       appearance: none;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
       color: var(--muted);
       font-size: 14px;
       font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 8px 8px 0 0;
+      padding: 8px 15px;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -383,11 +545,9 @@
     }
 
     .tab-btn.active {
-      color: var(--primary);
-      background: var(--surface);
-      border-color: var(--border);
-      border-bottom-color: var(--surface);
-      margin-bottom: -1px;
+      color: var(--primary-fg);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: var(--shadow-sm);
     }
 
     .tab-count {
@@ -398,13 +558,13 @@
       color: var(--muted);
     }
 
-    .tab-panel {
-      display: none;
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--primary-fg);
     }
 
-    .tab-panel.active {
-      display: block;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     /* Toolbar */
     .toolbar {
@@ -415,9 +575,10 @@
       gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 11px 14px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .toolbar-group {
@@ -427,12 +588,39 @@
       gap: 8px;
     }
 
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
     .input-ctrl,
     .select-ctrl {
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface-soft);
       color: var(--text);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 7px 11px;
       font-size: 13px;
       outline: none;
@@ -444,25 +632,178 @@
       border-color: var(--primary);
     }
 
-    /* Mindmap layout */
+    /* Graphical Mindmap */
+    .gmap-viewport {
+      background-color: var(--surface);
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .gmap-canvas {
+      position: relative;
+      display: inline-block;
+      min-width: 100%;
+    }
+
+    .gmap-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 0;
+    }
+
+    .gmap-branch {
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gmap-children {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-left: 44px;
+    }
+
+    .gmap-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      max-width: 280px;
+      flex-shrink: 0;
+    }
+
+    .gmap-node:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .gmap-node.selected {
+      box-shadow: 0 0 0 2px var(--primary), var(--shadow);
+      border-color: var(--primary);
+    }
+
+    .gmap-node.depth-0 {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-fg);
+      border: none;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-family: var(--heading-font);
+      font-size: 15px;
+      font-weight: 700;
+      max-width: 220px;
+      box-shadow: var(--shadow);
+    }
+
+    .gmap-node.depth-0.selected {
+      box-shadow: 0 0 0 3px var(--accent), var(--shadow);
+    }
+
+    .gmap-node.depth-1 {
+      font-weight: 700;
+      font-size: 13.5px;
+      border-left-width: 4px;
+      padding: 9px 13px;
+      background: var(--surface-soft);
+      max-width: 245px;
+    }
+
+    .gmap-node.depth-2 {
+      font-size: 12.5px;
+      font-weight: 600;
+      border-left-width: 3px;
+      padding: 7px 11px;
+      max-width: 275px;
+    }
+
+    .gmap-title {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .gmap-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gmap-node.depth-0 .gmap-toggle {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: var(--primary-fg);
+    }
+
+    .star-dot {
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .star-dot.high { color: var(--high-fg); }
+    .star-dot.medium { color: var(--med-fg); }
+    .star-dot.low { color: var(--low-fg); }
+    .gmap-node.depth-0 .star-dot { display: none; }
+
+    .gmap-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .gmap-detail-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Outline Mindmap Layout */
     .mindmap-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
       gap: 14px;
       align-items: start;
     }
 
     @media (max-width: 920px) {
-      .mindmap-layout {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .mindmap-layout { grid-template-columns: minmax(0, 1fr); }
     }
 
     .panel-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
 
@@ -471,42 +812,23 @@
       top: 16px;
     }
 
-    .tree-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .tree-children {
-      list-style: none;
-      margin: 4px 0 4px 16px;
-      padding-left: 14px;
-      border-left: 2px solid var(--tree-line);
-    }
-
-    .tree-item {
-      margin: 5px 0;
-    }
+    .tree-list { list-style: none; margin: 0; padding: 0; }
+    .tree-children { list-style: none; margin: 4px 0 4px 16px; padding-left: 14px; border-left: 2px solid var(--tree-line); }
+    .tree-item { margin: 5px 0; }
 
     .tree-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       padding: 7px 10px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .tree-row:hover {
-      background: var(--surface-alt);
-    }
-
-    .tree-row.selected {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
+    .tree-row:hover { background: var(--surface-alt); }
+    .tree-row.selected { background: var(--primary-soft); border-color: var(--primary); }
 
     .toggle-btn {
       width: 22px;
@@ -524,10 +846,13 @@
       padding: 0;
     }
 
-    .toggle-spacer {
-      width: 22px;
+    .toggle-spacer { width: 22px; flex-shrink: 0; display: inline-block; }
+
+    .branch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       flex-shrink: 0;
-      display: inline-block;
     }
 
     .node-title {
@@ -538,46 +863,26 @@
       word-break: break-word;
     }
 
-    .node-tags {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .node-tags { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .mini-flag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
       flex-shrink: 0;
     }
 
-    .mini-flag {
-      font-size: 12px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
+    mark.hl { background: var(--mark-bg); color: var(--mark-fg); padding: 0 2px; border-radius: 3px; }
 
-    mark.hl {
-      background: var(--mark-bg);
-      color: var(--mark-fg);
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-
-    .detail-section {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .detail-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: block;
-    }
+    .detail-section { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .detail-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
 
     .instructor-box {
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 10px;
       background: var(--accent-soft);
       border-left: 3px solid var(--accent);
       color: var(--text);
@@ -585,8 +890,8 @@
     }
 
     .mnemonic-box {
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 10px;
       background: var(--primary-soft);
       border-left: 3px solid var(--primary);
       font-size: 13px;
@@ -595,23 +900,23 @@
 
     .tag-verified {
       display: inline-block;
-      font-size: 12px;
-      padding: 1px 6px;
-      border-radius: 4px;
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 5px;
       background: var(--ok-bg);
       color: var(--ok-fg);
-      font-weight: 600;
+      font-weight: 700;
       margin-left: 4px;
     }
 
     .tag-check {
       display: inline-block;
-      font-size: 12px;
-      padding: 1px 6px;
-      border-radius: 4px;
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 5px;
       background: var(--warn-bg);
       color: var(--warn-fg);
-      font-weight: 600;
+      font-weight: 700;
       margin-left: 4px;
     }
 
@@ -619,9 +924,10 @@
     .fc-progress-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
     }
 
     .fc-progress-top {
@@ -629,9 +935,17 @@
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .fc-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .progress-track {
@@ -639,31 +953,59 @@
       border-radius: 999px;
       background: var(--surface-alt);
       overflow: hidden;
+      display: flex;
     }
 
-    .progress-fill {
-      height: 100%;
-      background: var(--ok-fg);
-      transition: width 0.25s ease;
-    }
+    .progress-fill { height: 100%; background: var(--ok-fg); transition: width 0.25s ease; }
+    .progress-fill-fuzzy { height: 100%; background: var(--warn-fg); transition: width 0.25s ease; }
+    .progress-fill-hard { height: 100%; background: var(--high-fg); transition: width 0.25s ease; }
 
     .flashcard-stage {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
     }
 
-    .flashcard-box {
+    .deck-wrapper {
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .deck-wrapper::before,
+    .deck-wrapper::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 4px;
+      height: 22px;
+      border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      min-height: 280px;
+      z-index: 0;
+    }
+
+    .deck-wrapper::before {
+      left: 26px;
+      right: 26px;
+      bottom: 0;
+      opacity: 0.65;
+    }
+
+    .flashcard-box {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px 26px;
+      min-height: 270px;
       box-shadow: var(--shadow);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
     .flashcard-box:hover {
@@ -676,29 +1018,60 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .fc-front-center {
+      text-align: center;
+      padding: 24px 12px;
     }
 
     .fc-front-text {
-      font-size: 18px;
+      font-family: var(--heading-font);
+      font-size: 20px;
       font-weight: 700;
-      line-height: 1.5;
-      margin: 16px 0;
+      line-height: 1.55;
+      margin: 0 0 12px 0;
     }
 
     .fc-back-list {
+      list-style: none;
       margin: 0;
-      padding-left: 20px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
-    .fc-back-list li {
-      margin-bottom: 8px;
+    .fc-back-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .num-pill {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .fc-pitfall {
       margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 10px 13px;
+      border-radius: 10px;
       background: var(--accent-soft);
       border-left: 3px solid var(--accent);
       font-size: 13px;
@@ -713,36 +1086,18 @@
       margin-top: 14px;
     }
 
-    .rate-btn-ok.active {
-      background: var(--ok-bg);
-      border-color: var(--ok-fg);
-      color: var(--ok-fg);
-    }
-
-    .rate-btn-fuzzy.active {
-      background: var(--warn-bg);
-      border-color: var(--warn-fg);
-      color: var(--warn-fg);
-    }
-
-    .rate-btn-hard.active {
-      background: var(--high-bg);
-      border-color: var(--high-fg);
-      color: var(--high-fg);
-    }
+    .rate-btn-ok.active { background: var(--ok-bg); border-color: var(--ok-fg); color: var(--ok-fg); }
+    .rate-btn-fuzzy.active { background: var(--warn-bg); border-color: var(--warn-fg); color: var(--warn-fg); }
+    .rate-btn-hard.active { background: var(--high-bg); border-color: var(--high-fg); color: var(--high-fg); }
 
     /* Predictions */
-    .pred-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .pred-list { display: flex; flex-direction: column; gap: 14px; }
 
     .pred-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 14px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
     }
 
@@ -755,28 +1110,58 @@
       margin-bottom: 8px;
     }
 
+    .prob-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .prob-track {
+      width: 44px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .prob-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
     .pred-title {
-      font-size: 16px;
+      font-family: var(--heading-font);
+      font-size: 17px;
       font-weight: 700;
       margin: 4px 0 8px 0;
     }
 
     .pred-rationale {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
       background: var(--surface-alt);
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
       margin-bottom: 10px;
     }
 
     .pred-question {
       font-size: 14px;
-      padding: 12px;
-      border-radius: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1px dashed var(--border);
-      background: var(--bg);
-      margin-bottom: 12px;
+      background: var(--surface-soft);
+      margin-bottom: 10px;
       white-space: pre-wrap;
     }
 
@@ -787,41 +1172,57 @@
       display: none;
     }
 
-    .answer-panel.open {
-      display: block;
-    }
+    .answer-panel.open { display: block; }
 
     .scoring-list {
-      margin: 6px 0 12px 0;
-      padding-left: 18px;
+      list-style: none;
+      margin: 8px 0 14px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .scoring-list li {
-      margin-bottom: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
     }
 
     .model-answer-box {
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--surface-alt);
-      white-space: pre-wrap;
-      font-size: 13px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ans-line-conclusion {
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+
+    .ans-line-reason {
+      padding: 4px 10px;
+      border-left: 2px solid var(--border);
     }
 
     /* Conflicts & Sprint */
-    .conflict-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
+    .conflict-grid { display: flex; flex-direction: column; gap: 13px; margin-bottom: 22px; }
 
     .conflict-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
 
@@ -829,26 +1230,50 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      margin: 10px 0;
+      margin: 11px 0;
     }
 
-    @media (max-width: 720px) {
-      .conflict-cols {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
+    @media (max-width: 720px) { .conflict-cols { grid-template-columns: minmax(0, 1fr); } }
 
     .stance-box {
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 12px 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface-soft);
       font-size: 13px;
     }
 
     .stance-box.preferred {
       border-color: var(--primary);
       background: var(--primary-soft);
+    }
+
+    .stance-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .role-badge.muted {
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
 
     .sprint-grid {
@@ -860,7 +1285,8 @@
     .sprint-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-top: 3px solid var(--primary);
+      border-radius: 14px;
       padding: 16px;
       box-shadow: var(--shadow);
     }
@@ -869,46 +1295,21 @@
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      margin: 8px 0;
+      margin: 9px 0;
       cursor: pointer;
       font-size: 13px;
     }
 
-    .sprint-task input {
-      margin-top: 3px;
-      accent-color: var(--primary);
-    }
+    .sprint-task input { margin-top: 3px; accent-color: var(--primary); }
+    .sprint-task.done span { text-decoration: line-through; color: var(--muted); }
 
-    .sprint-task.done span {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 13px; }
 
     @media print {
-      .header-actions,
-      .tabs-bar,
-      .toolbar,
-      .fc-controls {
-        display: none !important;
-      }
-      .tab-panel {
-        display: block !important;
-        margin-bottom: 24px;
-      }
-      .answer-panel {
-        display: block !important;
-      }
-      body {
-        background: #ffffff;
-        color: #000000;
-      }
+      .header-actions, .tabs-bar, .toolbar, .fc-controls { display: none !important; }
+      .tab-panel { display: block !important; margin-bottom: 24px; }
+      .answer-panel { display: block !important; }
+      body { background: #ffffff; color: #000000; }
     }
   </style>
 </head>
@@ -917,14 +1318,35 @@
     <header class="header-card">
       <div class="header-top">
         <div class="title-area">
-          <h1>
-            <span class="emblem">法学复习看板</span>
-            <span id="courseTitle">加载中...</span>
-          </h1>
+          <div class="title-row">
+            <span class="emblem-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18" />
+                <path d="M5 7h14" />
+                <path d="M3 14l2-7 2 7a2.5 2.5 0 0 1-4 0z" />
+                <path d="M17 14l2-7 2 7a2.5 2.5 0 0 1-4 0z" />
+                <path d="M8 21h8" />
+              </svg>
+            </span>
+            <h1 id="courseTitle">加载中...</h1>
+          </div>
           <div id="metaBadges" class="meta-badges"></div>
         </div>
         <div class="header-actions">
-          <button id="themeToggleBtn" type="button" class="btn">切换夜间模式</button>
+          <div id="themeSwitcher" class="theme-switcher" role="group" aria-label="视觉风格切换">
+            <button type="button" class="theme-pill active" data-theme-choice="classic">
+              <span class="swatch-dot" style="background:#f7f4ee;"></span> 卷宗典雅
+            </button>
+            <button type="button" class="theme-pill" data-theme-choice="minimal">
+              <span class="swatch-dot" style="background:#3b5bfd;"></span> 极简现代
+            </button>
+            <button type="button" class="theme-pill" data-theme-choice="forest">
+              <span class="swatch-dot" style="background:#166534;"></span> 护眼墨绿
+            </button>
+            <button type="button" class="theme-pill" data-theme-choice="dark">
+              <span class="swatch-dot" style="background:#0b1120;"></span> 深夜自习
+            </button>
+          </div>
           <button id="printBtn" type="button" class="btn">打印 / 导出 PDF</button>
         </div>
       </div>
@@ -969,12 +1391,26 @@
           <button type="button" class="btn mm-prio-btn" data-prio="low">★ 了解</button>
         </div>
         <div class="toolbar-group">
+          <div class="segmented" role="group" aria-label="导图视图切换">
+            <button type="button" class="seg-btn active" data-mm-view="graph">图形脑图</button>
+            <button type="button" class="seg-btn" data-mm-view="outline">大纲精读</button>
+          </div>
           <button id="expandAllBtn" type="button" class="btn">全部展开</button>
           <button id="collapseAllBtn" type="button" class="btn">全部收起</button>
         </div>
       </div>
 
-      <div class="mindmap-layout">
+      <div id="gmapSection">
+        <div id="gmapViewport" class="gmap-viewport">
+          <div id="gmapCanvas" class="gmap-canvas">
+            <svg id="gmapSvg" class="gmap-svg"></svg>
+            <div id="gmapRoot"></div>
+          </div>
+        </div>
+        <div id="gmapDetailCard" class="panel-card"></div>
+      </div>
+
+      <div id="outlineSection" class="mindmap-layout" style="display:none;">
         <div class="panel-card">
           <div id="mindmapTree"></div>
         </div>
@@ -1013,11 +1449,13 @@
 
       <div class="fc-progress-wrap">
         <div class="fc-progress-top">
-          <span id="fcProgressText">已掌握 0 / 0</span>
-          <span style="color:var(--muted);font-size:12px;">快捷键：Space 翻面 · ←/→ 切题 · 1/2/3 自评</span>
+          <strong id="fcProgressText">已掌握 0 / 0</strong>
+          <div id="fcBreakdown" class="fc-breakdown"></div>
         </div>
         <div class="progress-track">
-          <div id="fcProgressFill" class="progress-fill" style="width:0%;"></div>
+          <div id="fcFillOk" class="progress-fill" style="width:0%;"></div>
+          <div id="fcFillFuzzy" class="progress-fill-fuzzy" style="width:0%;"></div>
+          <div id="fcFillHard" class="progress-fill-hard" style="width:0%;"></div>
         </div>
       </div>
 
@@ -1047,9 +1485,17 @@
 
     <!-- Tab 4: Conflicts & Sprint -->
     <section id="panel-conflicts" class="tab-panel">
-      <h3 style="margin:0 0 10px 0;">任课老师立场 vs 教材通说分歧预警</h3>
+      <h3 style="margin:0 0 10px 0;font-family:var(--heading-font);">任课老师立场 vs 教材通说分歧预警</h3>
       <div id="conflictsList" class="conflict-grid"></div>
-      <h3 style="margin:18px 0 10px 0;">考前冲刺执行清单</h3>
+      <div class="fc-progress-wrap" style="margin-bottom:14px;">
+        <div class="fc-progress-top">
+          <strong style="font-family:var(--heading-font);">考前冲刺执行进度</strong>
+          <span id="sprintProgressText" style="font-size:12.5px;color:var(--muted);">已完成 0 / 0 项</span>
+        </div>
+        <div class="progress-track">
+          <div id="sprintProgressFill" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
       <div id="sprintGrid" class="sprint-grid"></div>
     </section>
   </div>
@@ -1063,23 +1509,14 @@
         return;
       }
 
-      const CHART_COLORS = [
-        "var(--chart-1)",
-        "var(--chart-2)",
-        "var(--chart-3)",
-        "var(--chart-4)",
-        "var(--chart-5)",
-        "var(--chart-6)"
-      ];
+      const VALID_THEMES = ["classic", "minimal", "forest", "dark"];
+      const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+      const BRANCH_COLORS = ["var(--b-0)", "var(--b-1)", "var(--b-2)", "var(--b-3)"];
+      const PRIO_LABELS = { high: "★★★ 必背", medium: "★★ 重点", low: "★ 了解" };
+      const PRIO_STARS = { high: "★★★", medium: "★★", low: "★" };
 
-      const PRIO_LABELS = {
-        high: "★★★ 必背",
-        medium: "★★ 重点",
-        low: "★ 了解"
-      };
-
-      const STORAGE_PREFIX = "law_review_" + encodeURIComponent(REVIEW_DATA.meta.course_name || "default") + "_";
-      const THEME_KEY = "law_review_theme";
+      const STORAGE_PREFIX = "law_review_" + encodeURIComponent((REVIEW_DATA.meta && REVIEW_DATA.meta.course_name) || "default") + "_";
+      const THEME_KEY = "law_review_visual_theme";
 
       function safeGetStorage(key, fallback) {
         try {
@@ -1093,9 +1530,7 @@
       function safeSetStorage(key, val) {
         try {
           window.localStorage.setItem(key, JSON.stringify(val));
-        } catch (e) {
-          // Ignore storage quota or private-mode restrictions
-        }
+        } catch (e) {}
       }
 
       function escapeHtml(str) {
@@ -1109,14 +1544,8 @@
 
       function formatStatuteHtml(str) {
         let escaped = escapeHtml(str);
-        escaped = escaped.replace(
-          /\[资料明确\]/g,
-          '<span class="tag-verified">资料明确</span>'
-        );
-        escaped = escaped.replace(
-          /\[待核对条文号\]/g,
-          '<span class="tag-check">待核对条文号</span>'
-        );
+        escaped = escaped.replace(/\[资料明确\]/g, '<span class="tag-verified">资料明确</span>');
+        escaped = escaped.replace(/\[待核对条文号\]/g, '<span class="tag-check">待核对条文号</span>');
         return escaped;
       }
 
@@ -1133,20 +1562,27 @@
         return safe.replace(new RegExp("(" + safeQ + ")", "gi"), '<mark class="hl">$1</mark>');
       }
 
-      // Theme management
-      const themeBtn = document.getElementById("themeToggleBtn");
+      // Theme initialization & switching
+      const defaultTheme = (REVIEW_DATA.meta && VALID_THEMES.includes(REVIEW_DATA.meta.default_theme))
+        ? REVIEW_DATA.meta.default_theme
+        : "classic";
+      const savedTheme = safeGetStorage(THEME_KEY, null);
+      let activeTheme = VALID_THEMES.includes(savedTheme) ? savedTheme : defaultTheme;
+
       function applyTheme(theme) {
-        if (theme === "dark") {
-          document.documentElement.classList.add("dark");
-          themeBtn.textContent = "切换浅色纸白";
-        } else {
-          document.documentElement.classList.remove("dark");
-          themeBtn.textContent = "切换夜间模式";
-        }
+        const next = VALID_THEMES.includes(theme) ? theme : "classic";
+        activeTheme = next;
+        document.documentElement.setAttribute("data-theme", next);
+        document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-theme-choice") === next);
+        });
+        window.requestAnimationFrame(drawGmapLinks);
       }
-      applyTheme(safeGetStorage(THEME_KEY, "light"));
-      themeBtn.addEventListener("click", function () {
-        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+
+      document.getElementById("themeSwitcher").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-theme-choice]");
+        if (!btn) return;
+        const next = btn.getAttribute("data-theme-choice");
         applyTheme(next);
         safeSetStorage(THEME_KEY, next);
       });
@@ -1162,9 +1598,7 @@
       if (meta.semester) badges.push(meta.semester);
       if (meta.exam_format) badges.push(meta.exam_format);
       if (Array.isArray(meta.sources_summary)) {
-        meta.sources_summary.forEach(function (s) {
-          badges.push(s);
-        });
+        meta.sources_summary.forEach(function (s) { badges.push(s); });
       }
       document.getElementById("metaBadges").innerHTML = badges
         .map(function (b) { return '<span class="badge">' + escapeHtml(b) + "</span>"; })
@@ -1176,17 +1610,20 @@
         dBar.innerHTML = "<strong>核对提醒：</strong>" + escapeHtml(meta.disclaimer);
       }
 
-      // Count nodes
+      // Index tree & assign branch color index by top-level chapter
       const allNodes = [];
-      const parentMap = {};
-      function indexTree(node, parentId) {
+      const nodeBranchColor = {};
+      function indexTree(node, branchIdx) {
         allNodes.push(node);
-        if (parentId) parentMap[node.id] = parentId;
+        nodeBranchColor[node.id] = branchIdx >= 0 ? BRANCH_COLORS[branchIdx % BRANCH_COLORS.length] : "var(--primary)";
         if (Array.isArray(node.children)) {
-          node.children.forEach(function (ch) { indexTree(ch, node.id); });
+          node.children.forEach(function (ch, idx) {
+            const nextBranch = branchIdx === -1 ? idx : branchIdx;
+            indexTree(ch, nextBranch);
+          });
         }
       }
-      indexTree(REVIEW_DATA.mindmap, null);
+      indexTree(REVIEW_DATA.mindmap, -1);
 
       const pCounts = (REVIEW_DATA.stats && REVIEW_DATA.stats.priority_counts) || {
         high: allNodes.filter(function (n) { return n.priority === "high"; }).length,
@@ -1195,9 +1632,9 @@
       };
 
       document.getElementById("prioSummary").innerHTML =
-        '<div class="prio-chip"><strong style="color:var(--high-fg);">' + pCounts.high + "</strong><span>★★★ 必背</span></div>" +
-        '<div class="prio-chip"><strong style="color:var(--med-fg);">' + pCounts.medium + "</strong><span>★★ 重点</span></div>" +
-        '<div class="prio-chip"><strong style="color:var(--low-fg);">' + pCounts.low + "</strong><span>★ 了解</span></div>";
+        '<div class="prio-chip chip-high"><strong style="color:var(--high-fg);">' + pCounts.high + "</strong><span>★★★ 必背</span></div>" +
+        '<div class="prio-chip chip-med"><strong style="color:var(--med-fg);">' + pCounts.medium + "</strong><span>★★ 重点</span></div>" +
+        '<div class="prio-chip chip-low"><strong style="color:var(--low-fg);">' + pCounts.low + "</strong><span>★ 了解</span></div>";
 
       const qtypes = (REVIEW_DATA.stats && REVIEW_DATA.stats.question_types) || [];
       const totalPct = qtypes.reduce(function (acc, item) { return acc + Number(item.weight_pct || 0); }, 0) || 100;
@@ -1215,7 +1652,6 @@
         })
         .join("");
 
-      // Tab counts & switching
       const conflictsArr = REVIEW_DATA.conflicts || [];
       document.getElementById("cntMindmap").textContent = String(allNodes.length);
       document.getElementById("cntFlashcards").textContent = String(REVIEW_DATA.flashcards.length);
@@ -1223,20 +1659,21 @@
       document.getElementById("cntConflicts").textContent = String(conflictsArr.length);
 
       let currentTab = "mindmap";
+      let mindmapView = "graph";
+
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const target = btn.getAttribute("data-tab");
           currentTab = target;
-          document.querySelectorAll(".tab-btn").forEach(function (b) {
-            b.classList.toggle("active", b === btn);
-          });
-          document.querySelectorAll(".tab-panel").forEach(function (panel) {
-            panel.classList.toggle("active", panel.id === "panel-" + target);
-          });
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) { panel.classList.toggle("active", panel.id === "panel-" + target); });
+          if (target === "mindmap" && mindmapView === "graph") {
+            window.requestAnimationFrame(drawGmapLinks);
+          }
         });
       });
 
-      // ================= TAB 1: MINDMAP =================
+      // ================= TAB 1: MINDMAP (GRAPH + OUTLINE) =================
       const expandedIds = new Set([REVIEW_DATA.mindmap.id]);
       if (Array.isArray(REVIEW_DATA.mindmap.children)) {
         REVIEW_DATA.mindmap.children.forEach(function (c) { expandedIds.add(c.id); });
@@ -1248,33 +1685,26 @@
       function nodeMatchesSearch(node, q) {
         if (!q) return true;
         const lq = q.toLowerCase();
-        const hay = [
+        return [
           node.title || "",
           node.summary || "",
           node.instructor_note || "",
           node.mnemonic || "",
           (node.statutes || []).join(" "),
           (node.question_types || []).join(" ")
-        ].join(" ").toLowerCase();
-        return hay.includes(lq);
+        ].join(" ").toLowerCase().includes(lq);
       }
 
       function nodeOrDescendantMatches(node) {
-        const prioOk = mmPrioFilter === "all" || node.priority === mmPrioFilter;
-        const searchOk = nodeMatchesSearch(node, mmSearchQuery);
-        const selfMatch = prioOk && searchOk;
+        const selfMatch = (mmPrioFilter === "all" || node.priority === mmPrioFilter) && nodeMatchesSearch(node, mmSearchQuery);
         const children = Array.isArray(node.children) ? node.children : [];
-        const childMatch = children.some(nodeOrDescendantMatches);
-        return selfMatch || childMatch;
+        return selfMatch || children.some(nodeOrDescendantMatches);
       }
 
-      function renderNodeDetail(nodeId) {
-        const node = allNodes.find(function (n) { return n.id === nodeId; }) || REVIEW_DATA.mindmap;
-        const el = document.getElementById("nodeDetail");
+      function buildNodeDetailHtml(node, wideLayout) {
         const statutesHtml = (node.statutes && node.statutes.length)
           ? '<div class="detail-section"><span class="detail-label">关联法条与来源核验</span><ul style="margin:0;padding-left:18px;">' +
-            node.statutes.map(function (s) { return "<li>" + formatStatuteHtml(s) + "</li>"; }).join("") +
-            "</ul></div>"
+            node.statutes.map(function (s) { return "<li>" + formatStatuteHtml(s) + "</li>"; }).join("") + "</ul></div>"
           : "";
         const instructorHtml = node.instructor_note
           ? '<div class="detail-section"><span class="detail-label">任课老师立场与重点提醒</span><div class="instructor-box">' + escapeHtml(node.instructor_note) + "</div></div>"
@@ -1287,17 +1717,96 @@
         if (node.question_types && node.question_types.length) {
           metaExtra.push('<span class="badge">常考题型：' + escapeHtml(node.question_types.join(" / ")) + "</span>");
         }
-
-        el.innerHTML =
+        const headerBlock =
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-            '<h3 style="margin:0;font-size:17px;">' + escapeHtml(node.title) + "</h3>" +
+            '<h3 style="margin:0;font-size:17px;font-family:var(--heading-font);">' + escapeHtml(node.title) + "</h3>" +
             prioBadge(node.priority) +
           "</div>" +
-          (metaExtra.length ? '<div class="meta-badges" style="margin-top:8px;">' + metaExtra.join("") + "</div>" : "") +
-          (node.summary ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>" : "") +
-          instructorHtml +
-          statutesHtml +
-          mnemonicHtml;
+          (metaExtra.length ? '<div class="meta-badges" style="margin-top:8px;">' + metaExtra.join("") + "</div>" : "");
+
+        const summaryBlock = node.summary
+          ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>"
+          : "";
+
+        if (!wideLayout) {
+          return headerBlock + summaryBlock + instructorHtml + statutesHtml + mnemonicHtml;
+        }
+        return (
+          headerBlock +
+          '<div class="gmap-detail-grid">' +
+            "<div>" + summaryBlock + instructorHtml + "</div>" +
+            "<div>" + statutesHtml + mnemonicHtml + "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderGmapBranch(node, depth) {
+        if (!nodeOrDescendantMatches(node)) return "";
+        const children = Array.isArray(node.children) ? node.children : [];
+        const visibleChildren = children.filter(nodeOrDescendantMatches);
+        const hasChildren = visibleChildren.length > 0;
+        const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
+        const isSelected = selectedNodeId === node.id;
+        const branchColor = nodeBranchColor[node.id] || "var(--primary)";
+        const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : "depth-2";
+        const borderStyle = depth > 0 ? ' style="border-left-color:' + escapeHtml(branchColor) + ';"' : "";
+
+        let htmlStr = '<div class="gmap-branch" data-branch-color="' + escapeHtml(branchColor) + '">';
+        htmlStr += '<div class="gmap-node ' + depthCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
+        htmlStr += '<span class="star-dot ' + escapeHtml(node.priority) + '">' + escapeHtml(PRIO_STARS[node.priority] || "") + "</span>";
+        htmlStr += '<span class="gmap-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
+        if (node.instructor_note && depth > 0) {
+          htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
+        }
+        if (hasChildren) {
+          htmlStr += '<button type="button" class="gmap-toggle" data-toggle-id="' + escapeHtml(node.id) + '" title="展开/收起">' +
+            (isExpanded ? "−" : "+" + visibleChildren.length) + "</button>";
+        }
+        htmlStr += "</div>";
+
+        if (hasChildren && isExpanded) {
+          htmlStr += '<div class="gmap-children">' +
+            visibleChildren.map(function (ch) { return renderGmapBranch(ch, depth + 1); }).join("") +
+            "</div>";
+        }
+        htmlStr += "</div>";
+        return htmlStr;
+      }
+
+      function drawGmapLinks() {
+        const canvas = document.getElementById("gmapCanvas");
+        const svg = document.getElementById("gmapSvg");
+        if (!canvas || !svg || mindmapView !== "graph" || currentTab !== "mindmap") return;
+        const w = canvas.scrollWidth;
+        const h = canvas.scrollHeight;
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        const canvasRect = canvas.getBoundingClientRect();
+        const paths = [];
+        canvas.querySelectorAll(".gmap-branch").forEach(function (branch) {
+          const parentNode = branch.querySelector(":scope > .gmap-node");
+          const childrenWrap = branch.querySelector(":scope > .gmap-children");
+          if (!parentNode || !childrenWrap) return;
+          const pRect = parentNode.getBoundingClientRect();
+          const x1 = pRect.right - canvasRect.left;
+          const y1 = pRect.top + pRect.height / 2 - canvasRect.top;
+          const branchColor = branch.getAttribute("data-branch-color") || "var(--primary)";
+          childrenWrap.querySelectorAll(":scope > .gmap-branch > .gmap-node").forEach(function (childNode) {
+            const cRect = childNode.getBoundingClientRect();
+            const x2 = cRect.left - canvasRect.left;
+            const y2 = cRect.top + cRect.height / 2 - canvasRect.top;
+            const mx = (x1 + x2) / 2;
+            paths.push(
+              '<path d="M ' + x1.toFixed(1) + " " + y1.toFixed(1) +
+              " C " + mx.toFixed(1) + " " + y1.toFixed(1) + ", " +
+              mx.toFixed(1) + " " + y2.toFixed(1) + ", " +
+              x2.toFixed(1) + " " + y2.toFixed(1) +
+              '" fill="none" stroke="' + escapeHtml(branchColor) + '" stroke-width="2" stroke-opacity="0.52" />'
+            );
+          });
+        });
+        svg.innerHTML = paths.join("");
       }
 
       function renderTreeNode(node) {
@@ -1307,45 +1816,50 @@
         const hasChildren = visibleChildren.length > 0;
         const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
         const isSelected = selectedNodeId === node.id;
+        const bColor = nodeBranchColor[node.id] || "var(--primary)";
 
         let htmlStr = '<li class="tree-item">';
         htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
-        if (hasChildren) {
-          htmlStr += '<button type="button" class="toggle-btn" data-toggle-id="' + escapeHtml(node.id) + '">' + (isExpanded ? "▾" : "▸") + "</button>";
-        } else {
-          htmlStr += '<span class="toggle-spacer"></span>';
-        }
+        htmlStr += hasChildren
+          ? '<button type="button" class="toggle-btn" data-toggle-id="' + escapeHtml(node.id) + '">' + (isExpanded ? "▾" : "▸") + "</button>"
+          : '<span class="toggle-spacer"></span>';
+        htmlStr += '<span class="branch-dot" style="background:' + escapeHtml(bColor) + ';"></span>';
         htmlStr += '<span class="node-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
         htmlStr += '<span class="node-tags">';
-        if (node.instructor_note) {
-          htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
-        }
+        if (node.instructor_note) htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
         htmlStr += prioBadge(node.priority);
         htmlStr += "</span></div>";
-
         if (hasChildren && isExpanded) {
           htmlStr += '<ul class="tree-children">' + visibleChildren.map(renderTreeNode).join("") + "</ul>";
         }
-        htmlStr += "</li>";
-        return htmlStr;
+        return htmlStr + "</li>";
       }
 
       function renderMindmap() {
-        const treeContainer = document.getElementById("mindmapTree");
-        const content = renderTreeNode(REVIEW_DATA.mindmap);
-        treeContainer.innerHTML = content
-          ? '<ul class="tree-list">' + content + "</ul>"
-          : '<div class="empty-state">没有匹配当前搜索或星级条件的知识点。</div>';
-        renderNodeDetail(selectedNodeId);
+        const selectedNode = allNodes.find(function (n) { return n.id === selectedNodeId; }) || REVIEW_DATA.mindmap;
+        document.getElementById("gmapSection").style.display = mindmapView === "graph" ? "block" : "none";
+        document.getElementById("outlineSection").style.display = mindmapView === "outline" ? "grid" : "none";
+
+        if (mindmapView === "graph") {
+          const gmapHtml = renderGmapBranch(REVIEW_DATA.mindmap, 0);
+          document.getElementById("gmapRoot").innerHTML = gmapHtml || '<div class="empty-state">没有匹配当前搜索或星级条件的知识点。</div>';
+          document.getElementById("gmapDetailCard").innerHTML = buildNodeDetailHtml(selectedNode, true);
+          window.requestAnimationFrame(drawGmapLinks);
+        } else {
+          const treeHtml = renderTreeNode(REVIEW_DATA.mindmap);
+          document.getElementById("mindmapTree").innerHTML = treeHtml
+            ? '<ul class="tree-list">' + treeHtml + "</ul>"
+            : '<div class="empty-state">没有匹配当前搜索或星级条件的知识点。</div>';
+          document.getElementById("nodeDetail").innerHTML = buildNodeDetailHtml(selectedNode, false);
+        }
       }
 
-      document.getElementById("mindmapTree").addEventListener("click", function (e) {
+      function handleMindmapClick(e) {
         const toggle = e.target.closest("[data-toggle-id]");
         if (toggle) {
           e.stopPropagation();
           const tid = toggle.getAttribute("data-toggle-id");
-          if (expandedIds.has(tid)) expandedIds.delete(tid);
-          else expandedIds.add(tid);
+          if (expandedIds.has(tid)) expandedIds.delete(tid); else expandedIds.add(tid);
           renderMindmap();
           return;
         }
@@ -1354,6 +1868,19 @@
           selectedNodeId = row.getAttribute("data-node-id");
           renderMindmap();
         }
+      }
+
+      document.getElementById("gmapRoot").addEventListener("click", handleMindmapClick);
+      document.getElementById("mindmapTree").addEventListener("click", handleMindmapClick);
+
+      document.querySelectorAll("[data-mm-view]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mindmapView = btn.getAttribute("data-mm-view");
+          document.querySelectorAll("[data-mm-view]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderMindmap();
+        });
       });
 
       document.getElementById("expandAllBtn").addEventListener("click", function () {
@@ -1368,9 +1895,7 @@
       document.querySelectorAll(".mm-prio-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           mmPrioFilter = btn.getAttribute("data-prio");
-          document.querySelectorAll(".mm-prio-btn").forEach(function (b) {
-            b.classList.toggle("active", b === btn);
-          });
+          document.querySelectorAll(".mm-prio-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
           renderMindmap();
         });
       });
@@ -1378,8 +1903,9 @@
         mmSearchQuery = e.target.value.trim();
         renderMindmap();
       });
-
-      renderMindmap();
+      window.addEventListener("resize", function () {
+        window.requestAnimationFrame(drawGmapLinks);
+      });
 
       // ================= TAB 2: FLASHCARDS =================
       const FC_STATUS_KEY = STORAGE_PREFIX + "fc_status";
@@ -1387,19 +1913,15 @@
       let fcIndex = 0;
       let fcFlipped = false;
 
-      const chapters = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.chapter; })));
-      const fcQtypes = Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.question_type; })));
-
       const fcChapterEl = document.getElementById("fcChapterFilter");
-      chapters.forEach(function (ch) {
+      Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.chapter; }))).forEach(function (ch) {
         const opt = document.createElement("option");
         opt.value = ch;
         opt.textContent = ch;
         fcChapterEl.appendChild(opt);
       });
-
       const fcQtypeEl = document.getElementById("fcQtypeFilter");
-      fcQtypes.forEach(function (qt) {
+      Array.from(new Set(REVIEW_DATA.flashcards.map(function (c) { return c.question_type; }))).forEach(function (qt) {
         const opt = document.createElement("option");
         opt.value = qt;
         opt.textContent = qt;
@@ -1422,13 +1944,22 @@
 
       function renderFlashcards() {
         const total = REVIEW_DATA.flashcards.length;
-        const mastered = REVIEW_DATA.flashcards.filter(function (c) {
-          return fcStatus[c.id] === "mastered";
-        }).length;
-        const pct = total ? Math.round((mastered / total) * 100) : 0;
-        document.getElementById("fcProgressText").textContent =
-          "已掌握 " + mastered + " / " + total + "（" + pct + "%）";
-        document.getElementById("fcProgressFill").style.width = pct + "%";
+        const cOk = REVIEW_DATA.flashcards.filter(function (c) { return fcStatus[c.id] === "mastered"; }).length;
+        const cFuzzy = REVIEW_DATA.flashcards.filter(function (c) { return fcStatus[c.id] === "fuzzy"; }).length;
+        const cHard = REVIEW_DATA.flashcards.filter(function (c) { return fcStatus[c.id] === "hard"; }).length;
+        const cNone = Math.max(0, total - cOk - cFuzzy - cHard);
+        const pct = total ? Math.round((cOk / total) * 100) : 0;
+
+        document.getElementById("fcProgressText").textContent = "已掌握 " + cOk + " / " + total + "（" + pct + "%）";
+        document.getElementById("fcBreakdown").innerHTML =
+          '<span style="color:var(--ok-fg);">已掌握 ' + cOk + "</span>" +
+          '<span style="color:var(--warn-fg);">模糊 ' + cFuzzy + "</span>" +
+          '<span style="color:var(--high-fg);">待强化 ' + cHard + "</span>" +
+          "<span>未刷 " + cNone + "</span>" +
+          "<span>· 快捷键：Space 翻面 · ←/→ 切题 · 1/2/3 自评</span>";
+        document.getElementById("fcFillOk").style.width = (total ? (cOk / total) * 100 : 0).toFixed(2) + "%";
+        document.getElementById("fcFillFuzzy").style.width = (total ? (cFuzzy / total) * 100 : 0).toFixed(2) + "%";
+        document.getElementById("fcFillHard").style.width = (total ? (cHard / total) * 100 : 0).toFixed(2) + "%";
 
         const filtered = getFilteredFlashcards();
         const stage = document.getElementById("flashcardStage");
@@ -1438,42 +1969,42 @@
         }
         if (fcIndex >= filtered.length) fcIndex = 0;
         if (fcIndex < 0) fcIndex = filtered.length - 1;
-
         const card = filtered[fcIndex];
         const status = fcStatus[card.id] || "";
         const statusLabel = status === "mastered" ? "已掌握" : status === "fuzzy" ? "模糊" : status === "hard" ? "待强化" : "未自评";
 
-        let bodyHtml = "";
-        if (!fcFlipped) {
-          bodyHtml =
-            '<div class="fc-front-text">' + escapeHtml(card.front) + "</div>" +
-            '<div style="color:var(--muted);font-size:12px;">点击卡片或按 Space 键查看踩分点与避坑提示</div>';
-        } else {
-          bodyHtml =
-            '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px;">踩分点与作答要点</div>' +
+        const bodyHtml = !fcFlipped
+          ? '<div class="fc-front-center">' +
+              '<div class="fc-front-text">' + escapeHtml(card.front) + "</div>" +
+              '<div style="color:var(--muted);font-size:12.5px;">点击卡片或按 Space 键翻转查看踩分点与避坑提示</div>' +
+            "</div>"
+          : '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:10px;">踩分点与作答要点</div>' +
             '<ul class="fc-back-list">' +
-            card.back_points.map(function (pt) { return "<li>" + formatStatuteHtml(pt) + "</li>"; }).join("") +
+            card.back_points.map(function (pt, idx) {
+              return '<li class="fc-back-item"><span class="num-pill">' + String(idx + 1).padStart(2, "0") + "</span><span>" + formatStatuteHtml(pt) + "</span></li>";
+            }).join("") +
             "</ul>" +
             (card.statutes && card.statutes.length
-              ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">法条依据：' + card.statutes.map(formatStatuteHtml).join("；") + "</div>"
+              ? '<div style="margin-top:10px;font-size:12.5px;color:var(--muted);">法条依据：' + card.statutes.map(formatStatuteHtml).join("；") + "</div>"
               : "") +
             (card.pitfall
-              ? '<div class="fc-pitfall"><strong>避坑/立场提醒：</strong>' + escapeHtml(card.pitfall) + "</div>"
+              ? '<div class="fc-pitfall"><strong>避坑 / 立场提醒：</strong>' + escapeHtml(card.pitfall) + "</div>"
               : "");
-        }
 
         stage.innerHTML =
-          '<div id="fcCardBox" class="flashcard-box">' +
-            '<div>' +
-              '<div class="fc-meta-row">' +
-                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                  '<span class="badge">' + escapeHtml(card.chapter) + "</span>" +
-                  '<span class="badge">' + escapeHtml(card.question_type) + "</span>" +
-                  prioBadge(card.priority) +
+          '<div class="deck-wrapper">' +
+            '<div id="fcCardBox" class="flashcard-box">' +
+              "<div>" +
+                '<div class="fc-meta-row">' +
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<span class="badge">' + escapeHtml(card.chapter) + "</span>" +
+                    '<span class="badge">' + escapeHtml(card.question_type) + "</span>" +
+                    prioBadge(card.priority) +
+                  "</div>" +
+                  '<span class="badge">第 ' + (fcIndex + 1) + " / " + filtered.length + " 张 · " + escapeHtml(statusLabel) + "</span>" +
                 "</div>" +
-                '<span class="badge">第 ' + (fcIndex + 1) + " / " + filtered.length + " 张 · " + escapeHtml(statusLabel) + "</span>" +
+                bodyHtml +
               "</div>" +
-              bodyHtml +
             "</div>" +
           "</div>" +
           '<div class="fc-controls">' +
@@ -1489,10 +2020,7 @@
             "</div>" +
           "</div>";
 
-        function flipCard() {
-          fcFlipped = !fcFlipped;
-          renderFlashcards();
-        }
+        function flipCard() { fcFlipped = !fcFlipped; renderFlashcards(); }
         document.getElementById("fcCardBox").addEventListener("click", flipCard);
         document.getElementById("fcFlipBtn").addEventListener("click", flipCard);
         document.getElementById("fcPrevBtn").addEventListener("click", function () {
@@ -1523,7 +2051,6 @@
           renderFlashcards();
         });
       });
-
       document.getElementById("fcResetBtn").addEventListener("click", function () {
         fcStatus = {};
         safeSetStorage(FC_STATUS_KEY, fcStatus);
@@ -1531,7 +2058,6 @@
         fcFlipped = false;
         renderFlashcards();
       });
-
       document.addEventListener("keydown", function (e) {
         if (currentTab !== "flashcards") return;
         const tag = (e.target && e.target.tagName) || "";
@@ -1563,17 +2089,28 @@
         }
       });
 
-      renderFlashcards();
-
       // ================= TAB 3: PREDICTIONS =================
-      const predQtypes = Array.from(new Set(REVIEW_DATA.predictions.map(function (p) { return p.question_type; })));
       const predQtypeEl = document.getElementById("predQtypeFilter");
-      predQtypes.forEach(function (qt) {
+      Array.from(new Set(REVIEW_DATA.predictions.map(function (p) { return p.question_type; }))).forEach(function (qt) {
         const opt = document.createElement("option");
         opt.value = qt;
         opt.textContent = qt;
         predQtypeEl.appendChild(opt);
       });
+
+      function formatModelAnswerHtml(text) {
+        return String(text || "").split("\n").map(function (line) {
+          const trimmed = line.trim();
+          if (!trimmed) return "";
+          if (trimmed.includes("【结论】")) {
+            return '<div class="ans-line-conclusion">' + formatStatuteHtml(trimmed) + "</div>";
+          }
+          if (trimmed.includes("【论证】") || trimmed.includes("【大前提】") || trimmed.includes("【小前提】")) {
+            return '<div class="ans-line-reason">' + formatStatuteHtml(trimmed) + "</div>";
+          }
+          return "<div>" + formatStatuteHtml(trimmed) + "</div>";
+        }).join("");
+      }
 
       const openPredIds = new Set();
       function renderPredictions() {
@@ -1584,7 +2121,6 @@
           if (pr !== "all" && p.priority !== pr) return false;
           return true;
         });
-
         const container = document.getElementById("predictionsList");
         if (!list.length) {
           container.innerHTML = '<div class="panel-card empty-state">当前筛选条件下暂无押题。</div>';
@@ -1592,10 +2128,12 @@
         }
         container.innerHTML = list.map(function (p) {
           const isOpen = openPredIds.has(p.id);
-          const probTag = p.probability != null ? '<span class="badge">押题指数 ' + escapeHtml(p.probability) + "%</span>" : "";
+          const probTag = p.probability != null
+            ? '<span class="prob-meter">押题热度 ' + escapeHtml(p.probability) + '% <span class="prob-track"><span class="prob-fill" style="width:' + Math.min(100, Math.max(0, Number(p.probability))) + '%;"></span></span></span>'
+            : "";
           const scoreTag = p.score_hint ? '<span class="badge">' + escapeHtml(p.score_hint) + "</span>" : "";
           const statutesLine = (p.statutes && p.statutes.length)
-            ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">引用规范：' + p.statutes.map(formatStatuteHtml).join("；") + "</div>"
+            ? '<div style="margin-top:9px;font-size:12.5px;color:var(--muted);">引用规范：' + p.statutes.map(formatStatuteHtml).join("；") + "</div>"
             : "";
 
           return (
@@ -1615,10 +2153,12 @@
               '<div class="answer-panel ' + (isOpen ? "open" : "") + '">' +
                 '<div style="font-size:13px;font-weight:700;color:var(--accent);">阅卷踩分点拆解</div>' +
                 '<ul class="scoring-list">' +
-                  p.scoring_points.map(function (sp) { return "<li>" + formatStatuteHtml(sp) + "</li>"; }).join("") +
+                  p.scoring_points.map(function (sp, idx) {
+                    return '<li><span class="num-pill">' + (idx + 1) + "</span><span>" + formatStatuteHtml(sp) + "</span></li>";
+                  }).join("") +
                 "</ul>" +
-                '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:6px;">参考作答示范</div>' +
-                '<div class="model-answer-box">' + formatStatuteHtml(p.model_answer) + "</div>" +
+                '<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:7px;">参考作答示范</div>' +
+                '<div class="model-answer-box">' + formatModelAnswerHtml(p.model_answer) + "</div>" +
                 statutesLine +
               "</div>" +
             "</article>"
@@ -1630,11 +2170,9 @@
         const btn = e.target.closest("[data-ans-toggle]");
         if (!btn) return;
         const id = btn.getAttribute("data-ans-toggle");
-        if (openPredIds.has(id)) openPredIds.delete(id);
-        else openPredIds.add(id);
+        if (openPredIds.has(id)) openPredIds.delete(id); else openPredIds.add(id);
         renderPredictions();
       });
-
       document.getElementById("toggleAllAnswersBtn").addEventListener("click", function (e) {
         if (openPredIds.size >= REVIEW_DATA.predictions.length) {
           openPredIds.clear();
@@ -1645,37 +2183,32 @@
         }
         renderPredictions();
       });
-
       ["predQtypeFilter", "predPrioFilter"].forEach(function (id) {
         document.getElementById(id).addEventListener("change", renderPredictions);
       });
 
-      renderPredictions();
-
       // ================= TAB 4: CONFLICTS & SPRINT =================
       const cContainer = document.getElementById("conflictsList");
-      if (!conflictsArr.length) {
-        cContainer.innerHTML = '<div class="panel-card empty-state">当前资料未发现明显老师立场与教材通说分歧。</div>';
-      } else {
-        cContainer.innerHTML = conflictsArr.map(function (cf) {
-          return (
-            '<div class="conflict-card">' +
-              '<div style="font-size:15px;font-weight:700;">争议焦点：' + escapeHtml(cf.topic) + "</div>" +
-              '<div class="conflict-cols">' +
-                '<div class="stance-box preferred">' +
-                  '<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px;">任课老师 PPT 立场（考场首选）</div>' +
-                  escapeHtml(cf.instructor_view) +
+      cContainer.innerHTML = !conflictsArr.length
+        ? '<div class="panel-card empty-state">当前资料未发现明显老师立场与教材通说分歧。</div>'
+        : conflictsArr.map(function (cf) {
+            return (
+              '<div class="conflict-card">' +
+                '<div style="font-size:15.5px;font-weight:700;font-family:var(--heading-font);">争议焦点：' + escapeHtml(cf.topic) + "</div>" +
+                '<div class="conflict-cols">' +
+                  '<div class="stance-box preferred">' +
+                    '<div class="stance-head" style="color:var(--primary);"><span class="role-badge">师</span> 任课老师 PPT 立场（考场首选）</div>' +
+                    escapeHtml(cf.instructor_view) +
+                  "</div>" +
+                  '<div class="stance-box">' +
+                    '<div class="stance-head" style="color:var(--muted);"><span class="role-badge muted">书</span> 教材 / 法考通说立场</div>' +
+                    escapeHtml(cf.textbook_view) +
+                  "</div>" +
                 "</div>" +
-                '<div class="stance-box">' +
-                  '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">教材 / 法考通说立场</div>' +
-                  escapeHtml(cf.textbook_view) +
-                "</div>" +
-              "</div>" +
-              '<div style="font-size:13px;"><strong>考场作答建议：</strong>' + escapeHtml(cf.exam_advice) + "</div>" +
-            "</div>"
-          );
-        }).join("");
-      }
+                '<div style="font-size:13px;"><strong>考场作答建议：</strong>' + escapeHtml(cf.exam_advice) + "</div>" +
+              "</div>"
+            );
+          }).join("");
 
       const SPRINT_KEY = STORAGE_PREFIX + "sprint_done";
       let sprintDone = safeGetStorage(SPRINT_KEY, {});
@@ -1683,6 +2216,18 @@
       const sContainer = document.getElementById("sprintGrid");
 
       function renderSprint() {
+        let totalTasks = 0;
+        let doneTasks = 0;
+        sprintArr.forEach(function (dayObj, dIdx) {
+          (dayObj.tasks || []).forEach(function (_t, tIdx) {
+            totalTasks += 1;
+            if (sprintDone[dIdx + "_" + tIdx]) doneTasks += 1;
+          });
+        });
+        const spPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+        document.getElementById("sprintProgressText").textContent = "已完成 " + doneTasks + " / " + totalTasks + " 项（" + spPct + "%）";
+        document.getElementById("sprintProgressFill").style.width = spPct + "%";
+
         if (!sprintArr.length) {
           sContainer.innerHTML = '<div class="panel-card empty-state">未配置冲刺计划。</div>';
           return;
@@ -1700,7 +2245,7 @@
           }).join("");
           return (
             '<div class="sprint-card">' +
-              '<div style="font-size:14px;font-weight:700;color:var(--primary);">' + escapeHtml(dayObj.day) + "</div>" +
+              '<div style="font-size:14.5px;font-weight:700;color:var(--primary);font-family:var(--heading-font);">' + escapeHtml(dayObj.day) + "</div>" +
               '<div style="font-size:12px;color:var(--muted);margin:4px 0 10px 0;">核心目标：' + escapeHtml(dayObj.focus) + "</div>" +
               tasksHtml +
             "</div>"
@@ -1716,6 +2261,11 @@
         renderSprint();
       });
 
+      // Initialize all views
+      applyTheme(activeTheme);
+      renderMindmap();
+      renderFlashcards();
+      renderPredictions();
       renderSprint();
     })();
   </script>

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 VALID_PRIORITIES = {"high", "medium", "low"}
+VALID_THEMES = ("classic", "minimal", "forest", "dark")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
 
 
@@ -99,6 +100,11 @@ def validate_review_data(data: Any) -> List[str]:
             errors.append("meta.course_name 必须是非空字符串")
         if "sources_summary" in meta and meta["sources_summary"] is not None:
             _validate_str_list(meta["sources_summary"], "meta.sources_summary", errors)
+        if "default_theme" in meta and meta["default_theme"] is not None:
+            if meta["default_theme"] not in VALID_THEMES:
+                errors.append(
+                    f"meta.default_theme 必须是 {list(VALID_THEMES)} 之一，当前为 {meta['default_theme']!r}"
+                )
 
     # 2. stats
     stats = data.get("stats")
@@ -255,6 +261,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="自定义 HTML 模板路径（默认使用内置 templates/dashboard-template.html）",
     )
     parser.add_argument(
+        "--theme",
+        choices=VALID_THEMES,
+        default=None,
+        help="默认视觉主题（classic 卷宗典雅 / minimal 极简现代 / forest 护眼墨绿 / dark 深夜自习）",
+    )
+    parser.add_argument(
         "--validate-only",
         action="store_true",
         help="仅校验 review_data.json 格式，不写出 HTML 文件",
@@ -274,6 +286,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     except json.JSONDecodeError as exc:
         print(f"错误：JSON 解析失败: {exc}", file=sys.stderr)
         return 1
+
+    if args.theme and isinstance(data, dict):
+        meta = data.get("meta")
+        if isinstance(meta, dict):
+            meta["default_theme"] = args.theme
 
     errors = validate_review_data(data)
     if errors:

@@ -279,6 +279,41 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertNotRegex(rendered, r"<(?:script|link)\b[^>]+https?://")
         self.assertIn("\\u003c/script\\u003e", rendered)
 
+        # Verify all 4 themes and graphical mind map SVG container exist in rendered template
+        for theme in ("classic", "minimal", "forest", "dark"):
+            self.assertIn(f'data-theme="{theme}"', rendered)
+        self.assertIn('id="gmapSvg"', rendered)
+
+        # Verify invalid meta.default_theme fails validation
+        bad_theme_payload = json.loads(json.dumps(xss_payload))
+        bad_theme_payload["meta"]["default_theme"] = "neon"
+        bad_errs = render_dashboard.validate_review_data(bad_theme_payload)
+        self.assertTrue(any("meta.default_theme" in e for e in bad_errs))
+
+        # Verify --theme CLI option sets default_theme cleanly across all 4 themes
+        with tempfile.TemporaryDirectory() as tmp:
+            json_path = Path(tmp) / "data.json"
+            json_path.write_text(json.dumps(xss_payload, ensure_ascii=False), encoding="utf-8")
+            for theme in ("classic", "minimal", "forest", "dark"):
+                out_html = Path(tmp) / f"out_{theme}.html"
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPTS_DIR / "render_dashboard.py"),
+                        str(json_path),
+                        "--theme",
+                        theme,
+                        "--out",
+                        str(out_html),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+                html_txt = out_html.read_text(encoding="utf-8")
+                self.assertIn(f'"default_theme": "{theme}"', html_txt)
+
     def test_skill_structure_and_links(self) -> None:
         skill_md = SKILL_DIR / "SKILL.md"
         self.assertTrue(skill_md.is_file())
