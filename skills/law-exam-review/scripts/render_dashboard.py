@@ -15,8 +15,30 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 VALID_PRIORITIES = {"high", "medium", "low"}
-VALID_THEMES = ("classic", "minimal", "forest", "rose", "dark")
-VALID_TEXTURES = ("smooth", "paper", "kraft", "grid", "linen", "glass")
+VALID_THEMES = (
+    "classic",
+    "minimal",
+    "forest",
+    "rose",
+    "dark",
+    "ink",
+    "morandi",
+    "obsidian",
+)
+VALID_TEXTURES = (
+    "smooth",
+    "paper",
+    "kraft",
+    "ruled",
+    "dotgrid",
+    "grid",
+    "linen",
+    "glass",
+)
+VALID_FONTS = ("serif", "sans", "rounded")
+VALID_RADII = ("sharp", "balanced", "soft")
+VALID_FONT_SIZES = ("sm", "md", "lg")
+VALID_DENSITIES = ("compact", "balanced", "spacious")
 VALID_CUSTOM_COLOR_KEYS = ("bg", "surface", "primary", "accent", "text", "b0", "b1", "b2", "b3")
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
@@ -114,6 +136,22 @@ def validate_review_data(data: Any) -> List[str]:
                 errors.append(
                     f"meta.default_texture 必须是 {list(VALID_TEXTURES)} 之一，当前为 {meta['default_texture']!r}"
                 )
+        for field_name, allowed in (
+            ("default_font", VALID_FONTS),
+            ("default_radius", VALID_RADII),
+            ("default_font_size", VALID_FONT_SIZES),
+            ("default_density", VALID_DENSITIES),
+        ):
+            if field_name in meta and meta[field_name] is not None:
+                if meta[field_name] not in allowed:
+                    errors.append(
+                        f"meta.{field_name} 必须是 {list(allowed)} 之一，当前为 {meta[field_name]!r}"
+                    )
+        if "study_motto" in meta and meta["study_motto"] is not None:
+            if not isinstance(meta["study_motto"], str):
+                errors.append("meta.study_motto 必须是字符串")
+            elif len(meta["study_motto"].strip()) > 80:
+                errors.append("meta.study_motto 长度不能超过 80 字")
         if "custom_colors" in meta and meta["custom_colors"] is not None:
             cc = meta["custom_colors"]
             if not isinstance(cc, dict):
@@ -325,18 +363,48 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--theme",
         choices=VALID_THEMES,
         default=None,
-        help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰）",
+        help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰 / ink 徽墨宣纸 / morandi 莫兰迪雾蓝 / obsidian 黑金典藏）",
     )
     parser.add_argument(
         "--texture",
         choices=VALID_TEXTURES,
         default=None,
-        help="默认页面与卡片质感（smooth 丝滑釉面 / paper 宣纸书页 / kraft 羊皮卷宗 / grid 方格手账 / linen 亚麻布纹 / glass 琉璃磨砂）",
+        help="默认页面与卡片质感（smooth 丝滑釉面 / paper 宣纸书页 / kraft 羊皮卷宗 / ruled 横线法学本 / dotgrid 点阵康奈尔 / grid 方格手账 / linen 亚麻布纹 / glass 琉璃磨砂）",
     )
     parser.add_argument(
         "--palette",
         default=None,
         help="自定义配色覆盖（JSON 对象或逗号分隔 key=#RRGGBB，如 'bg=#f4ead5,primary=#6b2d1f'）",
+    )
+    parser.add_argument(
+        "--font",
+        choices=VALID_FONTS,
+        default=None,
+        help="默认字体风格（serif 书卷衬线 / sans 现代黑体 / rounded 柔和圆体）",
+    )
+    parser.add_argument(
+        "--radius",
+        choices=VALID_RADII,
+        default=None,
+        help="默认卡片圆角（sharp 利落直边 / balanced 经典圆角 / soft 柔雾大圆）",
+    )
+    parser.add_argument(
+        "--font-size",
+        dest="font_size",
+        choices=VALID_FONT_SIZES,
+        default=None,
+        help="默认字号（sm 紧凑 / md 标准 / lg 舒适）",
+    )
+    parser.add_argument(
+        "--density",
+        choices=VALID_DENSITIES,
+        default=None,
+        help="默认排版疏密（compact 高密度 / balanced 均衡 / spacious 舒展）",
+    )
+    parser.add_argument(
+        "--motto",
+        default=None,
+        help="个人考前座右铭（最多80字，显示在总览铭牌中）",
     )
     parser.add_argument(
         "--validate-only",
@@ -366,6 +434,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                 meta["default_theme"] = args.theme
             if args.texture:
                 meta["default_texture"] = args.texture
+            if args.font:
+                meta["default_font"] = args.font
+            if args.radius:
+                meta["default_radius"] = args.radius
+            if args.font_size:
+                meta["default_font_size"] = args.font_size
+            if args.density:
+                meta["default_density"] = args.density
+            if args.motto is not None:
+                trimmed_motto = args.motto.strip()
+                if trimmed_motto:
+                    meta["study_motto"] = trimmed_motto
             if args.palette is not None:
                 try:
                     palette_map = _parse_palette_arg(args.palette)

@@ -8,7 +8,7 @@ description: >-
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
 description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
 description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
-version: 1.0.0
+version: 2.0.0
 author: ZHOUqiyue666
 user-invocable: true
 examples_zh:
@@ -68,9 +68,9 @@ examples_en:
    ```
    （可使用 `--slides`、`--textbooks`、`--exams`、`--notes` 显式覆盖角色归类，详见脚本 `--help`。）
 2. 阅读生成的 `<work_dir>/corpus_summary.md` 与 `<work_dir>/extracted_corpus.json`，重点检查：
-   - PPTX 演讲者备注、加粗/标红重点及高亮提示词；
-   - DOCX 还原的对比表格与脚注法条；
-   - 自动抽取的法条频次榜、真题年份与题型分布。
+   - PPTX 真实播放顺序（`p:sldIdLst`）、内嵌对比表格、演讲者备注、批注与加粗/主题色/下划线/高亮重点；
+   - DOCX 标题层级、Markdown 表格、高亮/彩色/下划线、脚注、尾注与批注；
+   - 中文条文数字归一化（如 `第一百七十二条` -> `第172条`）、段落语境裸条文归属推断与真题年份/题型统计。
 3. **处理视觉队列 (`vision_queue`)**：若 `extracted_corpus.json` 的 `vision_queue` 中存在 `needs_vision: true` 的文件（如扫描版 PDF、手写笔记照片、真题图片），使用原生多模态读图工具（如 `view_file` 或客户端内置读图能力）逐页转录题干、板书、红笔批注与重点标识，并将转录内容纳入后续第 3–6 步分析。
 
 ### 第 3 步：部门法框架映射与立场对齐
@@ -107,7 +107,7 @@ examples_en:
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture` 与 `--palette` 预设默认皮肤、纸张质感与自定义色板；用户也可随时在看板右上角点击 **「外观工坊」** 自由调节全套配色、6 种材质质感及字体圆角）：
+2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density` 与 `--motto` 预设默认风格；用户也可随时在看板右上角点击 **「外观工坊」** 自选 8 套主题配色、8 种纸张纹理、字号疏密、座右铭及方案收藏，并在 **「导出中心」** 导出 Anki CSV / 导图 PNG & SVG / 复习备份）：
    ```bash
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --theme classic --texture paper --out <out_dir>/03_review_dashboard.html

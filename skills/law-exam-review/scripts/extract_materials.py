@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Zero-dependency multi-format legal study material extractor and signal analyzer.
 
-Supports PPTX (slides + speaker notes + bold/color emphasis), DOCX (ordered headings,
-tables as Markdown, footnotes), TXT/MD (UTF-8/GB18030/Big5), and graceful fallback
-delegation to agent vision for scanned PDFs and exam/blackboard images.
+Supports PPTX (true slide playback order, tables, notes, comments, emphasis),
+DOCX (headings, Markdown tables, highlights/colors/underline, footnotes, endnotes, comments),
+optional headless LibreOffice conversion for legacy .doc/.ppt, TXT/MD (UTF-8/GB18030/Big5),
+Chinese numeral statute normalization + contextual bare-article resolution, and vision fallback.
 
 Standard library only (Python 3.9+).
 """
@@ -18,11 +19,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 # XML Namespaces
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -36,6 +38,17 @@ TEXT_EXTS = {".txt", ".md", ".markdown", ".rst", ".csv"}
 SUPPORTED_EXTS = {".pptx", ".ppt", ".docx", ".doc", ".pdf"} | TEXT_EXTS | IMAGE_EXTS
 
 ROLE_ORDER = {"past_exam": 0, "slides": 1, "textbook": 2, "notes": 3}
+
+ACCENT_SCHEME_COLORS = {
+    "accent1",
+    "accent2",
+    "accent3",
+    "accent4",
+    "accent5",
+    "accent6",
+    "hlink",
+    "folhlink",
+}
 
 # Role classification keyword patterns
 PAST_EXAM_KEYWORDS = re.compile(
@@ -61,12 +74,25 @@ EMPHASIS_CUE_RE = re.compile(
 )
 
 # Statutory citation & exam signal regexes
+LAW_NAME_RE = re.compile(r"《[^》\n]{2,30}》")
 FULL_STATUTE_RE = re.compile(
-    r"《[^》\n]{2,30}》\s*第[一二三四五六七八九十百千零〇0-9]+条"
+    r"《[^》\n]{2,30}》\s*第[一二三四五六七八九十百千零〇两0-9]+条"
+    r"(?:之[一二三四五六七八九十0-9]+)?"
     r"(?:第[一二三四五六七八九十0-9]+款)?(?:第[一二三四五六七八九十0-9]+项)?"
 )
 BARE_ARTICLE_RE = re.compile(
-    r"(?<!》)第[一二三四五六七八九十百千零〇0-9]+条(?:第[一二三四五六七八九十0-9]+款)?"
+    r"(?<!》)第[一二三四五六七八九十百千零〇两0-9]+条"
+    r"(?:之[一二三四五六七八九十0-9]+)?"
+    r"(?:第[一二三四五六七八九十0-9]+款)?(?:第[一二三四五六七八九十0-9]+项)?"
+)
+STATUTE_TOKEN_RE = re.compile(
+    r"《[^》\n]{2,30}》\s*第[一二三四五六七八九十百千零〇两0-9]+条"
+    r"(?:之[一二三四五六七八九十0-9]+)?"
+    r"(?:第[一二三四五六七八九十0-9]+款)?(?:第[一二三四五六七八九十0-9]+项)?"
+    r"|(?<!》)第[一二三四五六七八九十百千零〇两0-9]+条"
+    r"(?:之[一二三四五六七八九十0-9]+)?"
+    r"(?:第[一二三四五六七八九十0-9]+款)?(?:第[一二三四五六七八九十0-9]+项)?"
+    r"|《[^》\n]{2,30}》"
 )
 EXAM_YEAR_RE = re.compile(r"(?<!\d)(20[0-3][0-9])(?!\d)")
 
@@ -84,6 +110,110 @@ QUESTION_TYPE_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("案例分析题", re.compile(r"案例(?:分析)?题?")),
 ]
 POINT_HINT_RE = re.compile(r"(?:每[小]?题\s*\d+\s*分|共\s*\d+\s*分|\d+\s*分/题)")
+
+_CN_DIGITS = {
+    "零": 0,
+    "〇": 0,
+    "一": 1,
+    "二": 2,
+    "两": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
+}
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+
+
+def _cn_num_to_int(token: str) -> Optional[int]:
+    """Convert Arabic or Chinese numeral (up to thousands) to integer."""
+    cleaned = token.strip()
+    if not cleaned:
+        return None
+    if cleaned.isdigit():
+        return int(cleaned)
+
+    total = 0
+    current = 0
+    seen = False
+    for ch in cleaned:
+        if ch in _CN_DIGITS:
+            current = _CN_DIGITS[ch]
+            seen = True
+        elif ch in _CN_UNITS:
+            unit = _CN_UNITS[ch]
+            seen = True
+            if current == 0:
+                current = 1
+            total += current * unit
+            current = 0
+        else:
+            return None
+    if not seen:
+        return None
+    return total + current
+
+
+def normalize_statute_citation(citation: str) -> str:
+    """Normalize whitespace and convert Chinese numeral article/paragraph/item numbers to Arabic digits."""
+    compact = re.sub(r"\s+", "", citation.strip())
+
+    def _repl(match: re.Match[str]) -> str:
+        prefix, num_tok, suffix = match.group(1), match.group(2), match.group(3)
+        parsed = _cn_num_to_int(num_tok)
+        if parsed is None:
+            return match.group(0)
+        return f"{prefix}{parsed}{suffix}"
+
+    return re.sub(
+        r"(第|之)([一二三四五六七八九十百千零〇两0-9]+)(条|款|项|(?=[第款项]|$))",
+        _repl,
+        compact,
+    )
+
+
+def extract_normalized_statutes(text: str) -> Tuple[List[str], List[str], List[str]]:
+    """Extract normalized full citations, contextual bare-article inferences, and remaining bare articles."""
+    full_citations: List[str] = []
+    inferred_citations: List[str] = []
+    unresolved_bare: List[str] = []
+
+    blocks = re.split(r"\n\s*\n", text)
+    heading_law: Optional[str] = None
+
+    for block in blocks:
+        block_stripped = block.strip()
+        if not block_stripped:
+            continue
+        is_heading = bool(re.match(r"^(?:#{1,6}\s+|\[Slide\s+\d+\])", block_stripped))
+        active_law: Optional[str] = heading_law
+
+        for m in STATUTE_TOKEN_RE.finditer(block_stripped):
+            tok = m.group(0)
+            if tok.startswith("《"):
+                law_m = LAW_NAME_RE.search(tok)
+                if law_m:
+                    active_law = law_m.group(0)
+                if FULL_STATUTE_RE.fullmatch(tok):
+                    full_citations.append(normalize_statute_citation(tok))
+            else:
+                norm_bare = normalize_statute_citation(tok)
+                if active_law:
+                    inferred_citations.append(f"{active_law}{norm_bare}")
+                else:
+                    unresolved_bare.append(norm_bare)
+
+        if is_heading:
+            laws_in_heading = LAW_NAME_RE.findall(block_stripped)
+            heading_law = laws_in_heading[-1] if laws_in_heading else None
+        elif LAW_NAME_RE.search(block_stripped):
+            # Update gentle fallback only if heading did not already scope it
+            pass
+
+    return full_citations, inferred_citations, unresolved_bare
 
 
 def _tag(ns: str, local: str) -> str:
@@ -146,8 +276,31 @@ def _is_accent_rgb(hex_val: Optional[str]) -> bool:
     return (max(r, g, b) - min(r, g, b)) >= 40
 
 
+def _drawingml_rpr_is_emphasized(rpr: Optional[ET.Element]) -> bool:
+    """Return True if DrawingML a:rPr applies bold, underline, highlight, or accent color."""
+    if rpr is None:
+        return False
+    b_attr = (rpr.attrib.get("b") or "").lower()
+    if b_attr in {"1", "true"}:
+        return True
+    u_attr = (rpr.attrib.get("u") or "").lower()
+    if u_attr and u_attr != "none":
+        return True
+    if rpr.find(_tag(A_NS, "highlight")) is not None:
+        return True
+    solid_fill = rpr.find(_tag(A_NS, "solidFill"))
+    if solid_fill is not None:
+        srgb = solid_fill.find(_tag(A_NS, "srgbClr"))
+        if srgb is not None and _is_accent_rgb(srgb.attrib.get("val")):
+            return True
+        scheme = solid_fill.find(_tag(A_NS, "schemeClr"))
+        if scheme is not None and (scheme.attrib.get("val") or "").lower() in ACCENT_SCHEME_COLORS:
+            return True
+    return False
+
+
 def _extract_a_paragraphs(root: ET.Element) -> Tuple[List[str], List[str]]:
-    """Extract paragraphs and emphasized (bold/colored) snippets from DrawingML XML."""
+    """Extract paragraphs and emphasized (bold/underline/highlight/colored) snippets from DrawingML XML."""
     paragraphs: List[str] = []
     emphasized: List[str] = []
 
@@ -163,17 +316,7 @@ def _extract_a_paragraphs(root: ET.Element) -> Tuple[List[str], List[str]]:
                 chunks.append(txt)
 
                 rpr = child.find(_tag(A_NS, "rPr"))
-                is_emph = False
-                if rpr is not None:
-                    b_attr = (rpr.attrib.get("b") or "").lower()
-                    if b_attr in {"1", "true"}:
-                        is_emph = True
-                    solid_fill = rpr.find(_tag(A_NS, "solidFill"))
-                    if solid_fill is not None:
-                        srgb = solid_fill.find(_tag(A_NS, "srgbClr"))
-                        if srgb is not None and _is_accent_rgb(srgb.attrib.get("val")):
-                            is_emph = True
-                if is_emph and txt.strip():
+                if _drawingml_rpr_is_emphasized(rpr) and txt.strip():
                     p_emph.append(txt.strip())
             elif child.tag == _tag(A_NS, "br"):
                 chunks.append("\n")
@@ -189,53 +332,187 @@ def _extract_a_paragraphs(root: ET.Element) -> Tuple[List[str], List[str]]:
     return paragraphs, emphasized
 
 
-def _resolve_notes_zip_path(zf: zipfile.ZipFile, slide_num: int, namelist_set: set[str]) -> Optional[str]:
-    """Resolve speaker notes XML path for a slide via .rels first, then fallback."""
-    rels_path = f"ppt/slides/_rels/slide{slide_num}.xml.rels"
+def _pptx_table_markdown(tbl_el: ET.Element) -> Tuple[str, List[str]]:
+    """Convert a DrawingML a:tbl element into a Markdown table and extract emphasized terms."""
+    rows: List[List[str]] = []
+    emph_terms: List[str] = []
+    for tr in tbl_el.findall(_tag(A_NS, "tr")):
+        cells: List[str] = []
+        for tc in tr.findall(_tag(A_NS, "tc")):
+            cell_paras, cell_emph = _extract_a_paragraphs(tc)
+            for item in cell_emph:
+                if item not in emph_terms:
+                    emph_terms.append(item)
+            cell_text = " / ".join(cell_paras).replace("|", "\\|").replace("\n", " ")
+            cells.append(cell_text)
+        if cells:
+            rows.append(cells)
+
+    if not rows:
+        return "", emph_terms
+    col_count = max(len(r) for r in rows)
+    normalized_rows = [r + [""] * (col_count - len(r)) for r in rows]
+    lines = [
+        "| " + " | ".join(normalized_rows[0]) + " |",
+        "| " + " | ".join(["---"] * col_count) + " |",
+    ]
+    for row in normalized_rows[1:]:
+        lines.append("| " + " | ".join(row) + " |")
+    return "\n".join(lines), emph_terms
+
+
+def _extract_slide_sp_tree(sp_tree: ET.Element) -> Tuple[List[str], List[str], int]:
+    """Recursively extract shapes, nested groups, and Markdown tables from a slide spTree."""
+    paragraphs: List[str] = []
+    emphasized: List[str] = []
+    table_count = 0
+
+    for child in sp_tree:
+        if child.tag == _tag(P_NS, "sp"):
+            p_list, e_list = _extract_a_paragraphs(child)
+            paragraphs.extend(p_list)
+            for item in e_list:
+                if item not in emphasized:
+                    emphasized.append(item)
+        elif child.tag == _tag(P_NS, "grpSp"):
+            g_paras, g_emph, g_tables = _extract_slide_sp_tree(child)
+            paragraphs.extend(g_paras)
+            table_count += g_tables
+            for item in g_emph:
+                if item not in emphasized:
+                    emphasized.append(item)
+        elif child.tag == _tag(P_NS, "graphicFrame"):
+            tbls = child.findall(f".//{_tag(A_NS, 'tbl')}")
+            if tbls:
+                for tbl in tbls:
+                    md_tbl, t_emph = _pptx_table_markdown(tbl)
+                    if md_tbl:
+                        table_count += 1
+                        paragraphs.append(md_tbl)
+                    for item in t_emph:
+                        if item not in emphasized:
+                            emphasized.append(item)
+            else:
+                p_list, e_list = _extract_a_paragraphs(child)
+                paragraphs.extend(p_list)
+                for item in e_list:
+                    if item not in emphasized:
+                        emphasized.append(item)
+
+    return paragraphs, emphasized, table_count
+
+
+def _resolve_ppt_slide_order(zf: zipfile.ZipFile, namelist_set: Set[str]) -> List[Tuple[int, str]]:
+    """Resolve true slide playback order via ppt/presentation.xml p:sldIdLst; fallback to numeric slideN.xml."""
+    slide_re = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
+    if "ppt/presentation.xml" in namelist_set and "ppt/_rels/presentation.xml.rels" in namelist_set:
+        try:
+            pres_root = ET.fromstring(zf.read("ppt/presentation.xml"))
+            rels_root = ET.fromstring(zf.read("ppt/_rels/presentation.xml.rels"))
+            rid_to_path: Dict[str, str] = {}
+            for rel in rels_root.iter():
+                if rel.tag.endswith("Relationship"):
+                    rid = rel.attrib.get("Id", "")
+                    target = rel.attrib.get("Target", "")
+                    if not rid or not target:
+                        continue
+                    if target.startswith("/"):
+                        norm = target.lstrip("/")
+                    else:
+                        norm = posixpath.normpath(posixpath.join("ppt", target))
+                    rid_to_path[rid] = norm
+
+            ordered_paths: List[str] = []
+            sld_id_lst = pres_root.find(_tag(P_NS, "sldIdLst"))
+            if sld_id_lst is not None:
+                for sld_id in sld_id_lst.findall(_tag(P_NS, "sldId")):
+                    rid = sld_id.attrib.get(_tag(R_NS, "id"), "")
+                    zip_path = rid_to_path.get(rid, "")
+                    if zip_path in namelist_set and slide_re.match(zip_path) and zip_path not in ordered_paths:
+                        ordered_paths.append(zip_path)
+
+            if ordered_paths:
+                return [(idx + 1, p) for idx, p in enumerate(ordered_paths)]
+        except ET.ParseError:
+            pass
+
+    fallback_entries: List[Tuple[int, str]] = []
+    for name in namelist_set:
+        m = slide_re.match(name)
+        if m:
+            fallback_entries.append((int(m.group(1)), name))
+    fallback_entries.sort(key=lambda item: item[0])
+    return fallback_entries
+
+
+def _resolve_slide_rel_targets(
+    zf: zipfile.ZipFile, slide_xml_path: str, namelist_set: Set[str]
+) -> Tuple[Optional[str], List[str]]:
+    """Resolve speaker notes XML path and comment XML paths for a given slide XML path."""
+    slide_base = posixpath.basename(slide_xml_path)
+    rels_path = f"ppt/slides/_rels/{slide_base}.rels"
+    notes_path: Optional[str] = None
+    comment_paths: List[str] = []
+
     if rels_path in namelist_set:
         try:
             rels_root = ET.fromstring(zf.read(rels_path))
             for rel in rels_root.iter():
                 if rel.tag.endswith("Relationship"):
                     target = rel.attrib.get("Target", "")
-                    if "notesSlide" in target and target.endswith(".xml"):
-                        normalized = posixpath.normpath(posixpath.join("ppt/slides", target))
-                        if normalized in namelist_set:
-                            return normalized
+                    rel_type = rel.attrib.get("Type", "")
+                    if not target.endswith(".xml"):
+                        continue
+                    normalized = (
+                        target.lstrip("/")
+                        if target.startswith("/")
+                        else posixpath.normpath(posixpath.join("ppt/slides", target))
+                    )
+                    if normalized not in namelist_set:
+                        continue
+                    if ("notesSlide" in target or "notesSlide" in rel_type) and notes_path is None:
+                        notes_path = normalized
+                    elif "comment" in target.lower() or "comment" in rel_type.lower():
+                        if normalized not in comment_paths:
+                            comment_paths.append(normalized)
         except ET.ParseError:
             pass
 
-    fallback = f"ppt/notesSlides/notesSlide{slide_num}.xml"
-    if fallback in namelist_set:
-        return fallback
-    return None
+    if notes_path is None:
+        m = re.match(r"slide(\d+)\.xml$", slide_base)
+        if m:
+            fallback = f"ppt/notesSlides/notesSlide{int(m.group(1))}.xml"
+            if fallback in namelist_set:
+                notes_path = fallback
+
+    return notes_path, comment_paths
 
 
 def extract_pptx(path: Path) -> Dict[str, Any]:
-    """Extract slides, speaker notes, bold/colored emphasis, and cues from PPTX."""
-    slide_re = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
+    """Extract slides in playback order, tables, speaker notes, comments, emphasis, and cues from PPTX."""
     slides_output: List[Dict[str, Any]] = []
     full_text_parts: List[str] = []
     emphasis_highlights: List[str] = []
     cue_lines: List[str] = []
+    total_tables = 0
 
     with zipfile.ZipFile(path, "r") as zf:
-        namelist = zf.namelist()
-        namelist_set = set(namelist)
-        slide_entries: List[Tuple[int, str]] = []
-        for name in namelist:
-            m = slide_re.match(name)
-            if m:
-                slide_entries.append((int(m.group(1)), name))
-
-        slide_entries.sort(key=lambda item: item[0])
+        namelist_set = set(zf.namelist())
+        slide_entries = _resolve_ppt_slide_order(zf, namelist_set)
 
         for slide_num, slide_xml_path in slide_entries:
             slide_root = ET.fromstring(zf.read(slide_xml_path))
-            paras, emph = _extract_a_paragraphs(slide_root)
+            csld = slide_root.find(_tag(P_NS, "cSld"))
+            sp_tree = csld.find(_tag(P_NS, "spTree")) if csld is not None else None
+            if sp_tree is not None:
+                paras, emph, slide_tables = _extract_slide_sp_tree(sp_tree)
+                total_tables += slide_tables
+            else:
+                paras, emph = _extract_a_paragraphs(slide_root)
 
             notes_paras: List[str] = []
-            notes_xml_path = _resolve_notes_zip_path(zf, slide_num, namelist_set)
+            comments_paras: List[str] = []
+            notes_xml_path, comment_paths = _resolve_slide_rel_targets(zf, slide_xml_path, namelist_set)
             if notes_xml_path:
                 notes_root = ET.fromstring(zf.read(notes_xml_path))
                 raw_notes, notes_emph = _extract_a_paragraphs(notes_root)
@@ -247,25 +524,40 @@ def extract_pptx(path: Path) -> Dict[str, Any]:
                     if item not in emph:
                         emph.append(item)
 
+            for cpath in comment_paths:
+                try:
+                    c_root = ET.fromstring(zf.read(cpath))
+                    for cm in c_root.iter(_tag(P_NS, "cm")):
+                        t_el = cm.find(_tag(P_NS, "text"))
+                        c_txt = (t_el.text or "").strip() if t_el is not None else ""
+                        if c_txt:
+                            comments_paras.append(c_txt)
+                except ET.ParseError:
+                    pass
+
             slide_block_lines = [f"[Slide {slide_num}]"]
             slide_block_lines.extend(paras)
             if notes_paras:
-                slide_block_lines.append(f"[讲师备注] " + " | ".join(notes_paras))
+                slide_block_lines.append("[讲师备注] " + " | ".join(notes_paras))
+            if comments_paras:
+                slide_block_lines.append("[幻灯片批注] " + " | ".join(comments_paras))
             slide_text = "\n".join(slide_block_lines)
             full_text_parts.append(slide_text)
 
             for item in emph:
                 if item not in emphasis_highlights:
                     emphasis_highlights.append(item)
-            for line in paras + notes_paras:
+            for line in paras + notes_paras + comments_paras:
                 if EMPHASIS_CUE_RE.search(line) and line not in cue_lines:
                     cue_lines.append(line)
 
             slides_output.append(
                 {
                     "slide_number": slide_num,
+                    "slide_file": slide_xml_path,
                     "paragraphs": paras,
                     "speaker_notes": notes_paras,
+                    "comments": comments_paras,
                     "emphasized_terms": emph,
                 }
             )
@@ -274,6 +566,7 @@ def extract_pptx(path: Path) -> Dict[str, Any]:
         "extraction_method": "pptx_xml",
         "needs_vision": False,
         "page_count": len(slides_output),
+        "table_count": total_tables,
         "text": "\n\n".join(full_text_parts),
         "slides": slides_output,
         "emphasis_highlights": emphasis_highlights,
@@ -297,8 +590,35 @@ def _docx_heading_level(p_el: ET.Element) -> Optional[int]:
     return None
 
 
+def _docx_rpr_is_emphasized(rpr: Optional[ET.Element]) -> bool:
+    """Return True if Word w:rPr has bold, underline, highlight, or chromatic font color."""
+    if rpr is None:
+        return False
+    b_el = rpr.find(_tag(W_NS, "b"))
+    if b_el is not None:
+        b_val = (b_el.attrib.get(_tag(W_NS, "val")) or "1").lower()
+        if b_val not in {"0", "false"}:
+            return True
+    u_el = rpr.find(_tag(W_NS, "u"))
+    if u_el is not None:
+        u_val = (u_el.attrib.get(_tag(W_NS, "val")) or "single").lower()
+        if u_val != "none":
+            return True
+    hl_el = rpr.find(_tag(W_NS, "highlight"))
+    if hl_el is not None:
+        hl_val = (hl_el.attrib.get(_tag(W_NS, "val")) or "yellow").lower()
+        if hl_val != "none":
+            return True
+    clr_el = rpr.find(_tag(W_NS, "color"))
+    if clr_el is not None:
+        clr_val = (clr_el.attrib.get(_tag(W_NS, "val")) or "").strip().lower()
+        if clr_val not in {"", "auto", "000000", "ffffff"} and _is_accent_rgb(clr_val):
+            return True
+    return False
+
+
 def _docx_paragraph_text(p_el: ET.Element) -> Tuple[str, List[str]]:
-    """Extract full paragraph text and bold segments from a Word w:p element."""
+    """Extract full paragraph text and emphasized segments from a Word w:p element."""
     parts: List[str] = []
     bold_segments: List[str] = []
 
@@ -318,12 +638,8 @@ def _docx_paragraph_text(p_el: ET.Element) -> Tuple[str, List[str]]:
             parts.append(run_str)
 
             rpr = node.find(_tag(W_NS, "rPr"))
-            if rpr is not None:
-                b_el = rpr.find(_tag(W_NS, "b"))
-                if b_el is not None:
-                    b_val = (b_el.attrib.get(_tag(W_NS, "val")) or "1").lower()
-                    if b_val not in {"0", "false"} and run_str.strip():
-                        bold_segments.append(run_str.strip())
+            if _docx_rpr_is_emphasized(rpr) and run_str.strip():
+                bold_segments.append(run_str.strip())
 
     return "".join(parts).strip(), bold_segments
 
@@ -359,11 +675,13 @@ def _docx_table_markdown(tbl_el: ET.Element) -> str:
 
 
 def extract_docx(path: Path) -> Dict[str, Any]:
-    """Extract ordered headings, paragraphs, Markdown tables, and footnotes from DOCX."""
+    """Extract headings, paragraphs, Markdown tables, footnotes, endnotes, and comments from DOCX."""
     lines: List[str] = []
     emphasis_highlights: List[str] = []
     cue_lines: List[str] = []
     footnotes: List[str] = []
+    endnotes: List[str] = []
+    comments: List[str] = []
     table_count = 0
 
     with zipfile.ZipFile(path, "r") as zf:
@@ -404,15 +722,67 @@ def extract_docx(path: Path) -> Dict[str, Any]:
                     continue
                 fn_parts: List[str] = []
                 for p in fn.findall(_tag(W_NS, "p")):
-                    txt, _ = _docx_paragraph_text(p)
+                    txt, bolds = _docx_paragraph_text(p)
                     if txt:
                         fn_parts.append(txt)
+                    for b in bolds:
+                        if b not in emphasis_highlights:
+                            emphasis_highlights.append(b)
                 if fn_parts:
-                    footnotes.append(f"[脚注 {fn_id}] " + " ".join(fn_parts))
+                    note_str = f"[脚注 {fn_id}] " + " ".join(fn_parts)
+                    footnotes.append(note_str)
+                    if EMPHASIS_CUE_RE.search(note_str) and note_str not in cue_lines:
+                        cue_lines.append(note_str)
+
+        if "word/endnotes.xml" in namelist_set:
+            en_root = ET.fromstring(zf.read("word/endnotes.xml"))
+            for en in en_root.findall(_tag(W_NS, "endnote")):
+                en_type = (en.attrib.get(_tag(W_NS, "type")) or "").strip()
+                en_id = (en.attrib.get(_tag(W_NS, "id")) or "").strip()
+                if en_type in {"separator", "continuationSeparator"} or en_id in {"-1", "0"}:
+                    continue
+                en_parts: List[str] = []
+                for p in en.findall(_tag(W_NS, "p")):
+                    txt, bolds = _docx_paragraph_text(p)
+                    if txt:
+                        en_parts.append(txt)
+                    for b in bolds:
+                        if b not in emphasis_highlights:
+                            emphasis_highlights.append(b)
+                if en_parts:
+                    en_str = f"[尾注 {en_id}] " + " ".join(en_parts)
+                    endnotes.append(en_str)
+                    if EMPHASIS_CUE_RE.search(en_str) and en_str not in cue_lines:
+                        cue_lines.append(en_str)
+
+        if "word/comments.xml" in namelist_set:
+            cm_root = ET.fromstring(zf.read("word/comments.xml"))
+            for cm in cm_root.findall(_tag(W_NS, "comment")):
+                cm_id = (cm.attrib.get(_tag(W_NS, "id")) or "").strip()
+                author = (cm.attrib.get(_tag(W_NS, "author")) or cm_id).strip()
+                cm_parts: List[str] = []
+                for p in cm.findall(_tag(W_NS, "p")):
+                    txt, bolds = _docx_paragraph_text(p)
+                    if txt:
+                        cm_parts.append(txt)
+                    for b in bolds:
+                        if b not in emphasis_highlights:
+                            emphasis_highlights.append(b)
+                if cm_parts:
+                    cm_str = f"[批注 {author}] " + " ".join(cm_parts)
+                    comments.append(cm_str)
+                    if EMPHASIS_CUE_RE.search(cm_str) and cm_str not in cue_lines:
+                        cue_lines.append(cm_str)
 
     if footnotes:
         lines.append("## 脚注引注")
         lines.extend(footnotes)
+    if endnotes:
+        lines.append("## 尾注引注")
+        lines.extend(endnotes)
+    if comments:
+        lines.append("## 批注内容")
+        lines.extend(comments)
 
     return {
         "extraction_method": "docx_xml",
@@ -420,6 +790,8 @@ def extract_docx(path: Path) -> Dict[str, Any]:
         "page_count": None,
         "table_count": table_count,
         "footnotes": footnotes,
+        "endnotes": endnotes,
+        "comments": comments,
         "text": "\n\n".join(lines),
         "emphasis_highlights": emphasis_highlights,
         "cue_lines": cue_lines,
@@ -572,6 +944,33 @@ def extract_image(path: Path) -> Dict[str, Any]:
     }
 
 
+def _extract_legacy_via_soffice(path: Path) -> Optional[Dict[str, Any]]:
+    """Attempt headless LibreOffice conversion for legacy .doc/.ppt files when soffice is installed."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice:
+        return None
+    ext = path.suffix.lower()
+    target_ext = "docx" if ext == ".doc" else "pptx"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        try:
+            proc = subprocess.run(
+                [soffice, "--headless", "--convert-to", target_ext, "--outdir", tmpdir, str(path)],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            converted = Path(tmpdir) / f"{path.stem}.{target_ext}"
+            if proc.returncode == 0 and converted.exists():
+                info = extract_docx(converted) if target_ext == "docx" else extract_pptx(converted)
+                info["converted_from"] = ext
+                info["extraction_method"] = f"{info.get('extraction_method', target_ext)}_via_soffice"
+                return info
+        except (OSError, subprocess.SubprocessError):
+            return None
+    return None
+
+
 def extract_single_file(path: Path, role: str) -> Dict[str, Any]:
     """Dispatch extraction by file extension while isolating per-file errors."""
     ext = path.suffix.lower()
@@ -595,15 +994,19 @@ def extract_single_file(path: Path, role: str) -> Dict[str, Any]:
         elif ext in IMAGE_EXTS:
             info = extract_image(path)
         elif ext in {".ppt", ".doc"}:
-            info = {
-                "extraction_method": "legacy_binary_unsupported",
-                "needs_vision": True,
-                "vision_reason": f"旧版二进制格式 ({ext}) 无法用纯标准库直接解析，请先转为 .pptx/.docx/.pdf 或截图后读取。",
-                "page_count": None,
-                "text": "",
-                "emphasis_highlights": [],
-                "cue_lines": [],
-            }
+            converted_info = _extract_legacy_via_soffice(path)
+            if converted_info is not None:
+                info = converted_info
+            else:
+                info = {
+                    "extraction_method": "legacy_binary_unsupported",
+                    "needs_vision": True,
+                    "vision_reason": f"旧版二进制格式 ({ext}) 无法用纯标准库直接解析，请先转为 .pptx/.docx/.pdf 或截图后读取。",
+                    "page_count": None,
+                    "text": "",
+                    "emphasis_highlights": [],
+                    "cue_lines": [],
+                }
         else:
             info = {
                 "extraction_method": "unsupported_extension",
@@ -627,8 +1030,10 @@ def extract_single_file(path: Path, role: str) -> Dict[str, Any]:
     base.update(info)
     txt = base.get("text", "")
     base["char_count"] = len(txt)
-    base["statutes_found"] = FULL_STATUTE_RE.findall(txt)
-    base["bare_articles_found"] = BARE_ARTICLE_RE.findall(txt)
+    full_cites, inferred_cites, unresolved_bare = extract_normalized_statutes(txt)
+    base["statutes_found"] = full_cites
+    base["inferred_statutes_found"] = inferred_cites
+    base["bare_articles_found"] = unresolved_bare
     return base
 
 
@@ -639,14 +1044,19 @@ def analyze_signals(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     exam_years: Counter[str] = Counter()
     qtype_counter: Counter[str] = Counter()
     point_hints: List[str] = []
+    inferred_count = 0
 
     for rec in records:
         txt = rec.get("text", "")
         for s in rec.get("statutes_found", []):
-            normalized = re.sub(r"\s+", "", s)
+            normalized = normalize_statute_citation(s)
             statute_counter[normalized] += 1
+        for inf in rec.get("inferred_statutes_found", []):
+            normalized = normalize_statute_citation(inf)
+            statute_counter[normalized] += 1
+            inferred_count += 1
         for b in rec.get("bare_articles_found", []):
-            bare_article_counter[b] += 1
+            bare_article_counter[normalize_statute_citation(b)] += 1
 
         if rec.get("role") == "past_exam" or PAST_EXAM_KEYWORDS.search(rec.get("file_name", "")):
             for yr in EXAM_YEAR_RE.findall(txt):
@@ -674,6 +1084,7 @@ def analyze_signals(records: List[Dict[str, Any]]) -> Dict[str, Any]:
         "top_bare_articles": [
             {"article": k, "count": v} for k, v in bare_article_counter.most_common(20)
         ],
+        "inferred_statute_mentions": inferred_count,
         "exam_years_detected": sorted(exam_years.keys()),
         "question_type_mentions": dict(qtype_counter.most_common()),
         "point_hints_detected": point_hints[:20],

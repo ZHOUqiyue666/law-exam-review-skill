@@ -1,52 +1,64 @@
-# 法学期末复习与押题预测 Skill (`law-exam-review`)
+# 法学期末复习与押题预测 Skill (`law-exam-review` v2.0)
 
-专为**中国高校法学本科及法硕期末考试**设计的开源 AI Agent Skill。把杂乱的**老师 PPT 课件、PDF/Word 教材讲义、课堂笔记、往年真题（含扫描件与照片）**交给 AI，自动完成法条与真题信号统计、对齐任课老师学术立场，端到端产出三件高含金量期末复习装备：
+[![CI Verification](https://github.com/ZHOUqiyue666/law-exam-review-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/ZHOUqiyue666/law-exam-review-skill/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v2.0.0-b8323e)](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/tag/v2.0.0)
+[![Live Demos](https://img.shields.io/badge/GitHub%20Pages-在线体验-162c4d)](https://zhouqiyue666.github.io/law-exam-review-skill/)
 
-1. **结构化复习手册 (`01_review_handbook.md`)**：含 `★★★/★★/★` 分级考点、核心法条白名单、**任课老师立场 vs 教材通说冲突预警表**、易混概念对比表、背诵口诀，以及开箱可渲染的 **Mermaid 全局思维导图**。
-2. **考试题型预测与押题库 (`02_exam_prediction.md`)**：基于「PPT 密度 40% + 真题高频与隔年轮动 40% + 教材法条核心度 20%」三维加权模型预测题型分布与押题热力榜，生成覆盖名词解释、简答、论述、案例分析的全真预测题与**逐条踩分点参考答案**，并附 3 天冲刺路线。
-3. **离线交互式 HTML 复习看板 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的编辑级响应式 Web 工作台；内置 **「外观工坊」全自由定制引擎（5 套预设皮肤 + 全颜色拾色器 + 6 种纸张/布纹/磨砂质感 + 浓淡滑块 + 字体/圆角微调）**、**「图形脑图 + 大纲精读」双模式思维导图**、**3D 翻转记忆闪卡**与**卷宗级踩分点自测**。
+专为**中国高校法学本科及法硕期末考试**设计的开源 AI Agent Skill。把杂乱的**老师 PPT 课件、PDF/Word 教材讲义、课堂笔记、往年真题（含扫描件与照片）**交给 AI，自动完成多源解析与法条/真题信号统计、对齐任课老师学术立场，端到端产出三件高含金量期末复习装备：
 
----
+> **在线零等待体验**：[**打开 GitHub Pages 演示门户**](https://zhouqiyue666.github.io/law-exam-review-skill/) ｜ [《民法总则与合同编》交互看板](https://zhouqiyue666.github.io/law-exam-review-skill/demo-civil.html) ｜ [《刑法总论》交互看板（徽墨横线版）](https://zhouqiyue666.github.io/law-exam-review-skill/demo-criminal.html) ｜ [下载 WorkBuddy / TRAE 安装包 (`law-exam-review.zip`)](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/latest/download/law-exam-review.zip)
 
-## 效果预览（外观工坊 × 全自由配色与质感实机截图）
-
-### 1. 【外观工坊 & 宣纸书页 (`classic + paper`)】全自由取色 + 质感滑块
-点击右上角「**外观工坊**」展开悬浮控制面板，可自由调节页面底色、卡片纸色、主题主色、强调预警、正文墨色及**脑图 4 支路颜色**，并实时调节质感浓淡（`0–100%`）与预览 **6 种纯离线质感**：
-
-![外观工坊与宣纸书页质感](docs/screenshots/01-studio-paper.png)
-
-### 2. 【古籍羊皮自定义配色 & 羊皮卷宗 (`custom + kraft`)】真 3D 翻转记忆闪卡
-自选**古籍羊皮**温暖配色与「**羊皮卷宗**」双线卷轴框质感，正反面 **3D 翻转记忆卡片**配 `ANS` 水印编号与四态进度条（绿=已掌握 / 琥珀=模糊 / 红=待强化 / 灰=未刷），状态实时存入 `localStorage`：
-
-![羊皮卷宗质感与自定义配色闪卡](docs/screenshots/02-custom-kraft-flashcards.png)
-
-### 3. 【书院墨韵 & 方格手账 (`forest + grid + sharp`)】工程方格押题自测
-温润青墨色调配合 **Hobonichi 风格方格手账格线** 与「利落直边」卡片形制，展开可见分值胶囊、`押题热度` 进度条、`【结论】/【论证】` 分区示范与逐条踩分点：
-
-![方格手账质感与押题自测](docs/screenshots/03-grid-forest-predictions.png)
-
-### 4. 【蔷薇手账 & 亚麻布纹 (`rose + linen + soft`)】装帧织纹双栏大纲精读
-柔雾粉樱配色配合 **亚麻布纹双线虚线装帧边框**与「柔雾大圆」圆角，支持「全部展开/收起」与右侧吸顶深度详情面板联动：
-
-![亚麻布纹质感与双栏大纲精读](docs/screenshots/04-linen-rose-outline.png)
-
-### 5. 【自选薰衣草紫 & 琉璃磨砂 (`custom + glass`)】深空半透明立场与冲刺
-暗夜模式下叠加 **琉璃磨砂毛玻璃材质（`backdrop-filter`）**与自选主色 `#A78BFA`，居中 `VS` 徽章直观对比「`师` 老师立场 vs `书` 教材通说」，下方 `DAY 01`–`DAY 03` 冲刺清单实时统计进度：
-
-![琉璃磨砂质感与暗夜立场冲刺](docs/screenshots/05-glass-dark-conflicts.png)
+1. **结构化复习手册 (`01_review_handbook.md`)**：含 `★★★/★★/★` 分级考点、核心法条白名单、**任课老师立场 vs 教材通说冲突预警表**、易混概念对比表、背诵口诀与开箱可渲染的 **Mermaid 全局思维导图**。
+2. **考试题型预测与押题库 (`02_exam_prediction.md`)**：基于「PPT 密度 40% + 真题高频与隔年轮动 40% + 教材法条核心度 20%」三维加权模型预测题型分布与押题热力榜，生成覆盖名词解释、简答、论述、案例分析的全真预测题、**逐条踩分点参考答案**与 3 天冲刺路线。
+3. **离线交互式 HTML 复习看板 v2.0 (`03_review_dashboard.html`)**：**零外部 CDN 依赖**、单文件双击即可打开的编辑级响应式学习工作台，集成 **「外观工坊 v2（8 套主题 × 8 种纸张质感 × 全自由取色 × 字号疏密 × 个人座右铭 × 方案收藏）」**、**脑图个人笔记与跨模块跳转**、**3D 闪卡乱序与薄弱优先**、**限时模考自评计分** 以及 **零依赖导出中心（Anki CSV / 2× 高清 PNG / SVG / 备份与浓缩打印）**。
 
 ---
 
-## 核心特色
+## v2.0 实机效果预览（Chromium 无头实测截图）
 
-- **「外观工坊」全自由配色 + 6 大离线材质质感**：
-  - **全自由拾色器**：支持自定义 **页面底色 (`bg`)、卡片纸色 (`surface`)、主题主色 (`primary`)、强调预警 (`accent`)、正文墨色 (`text`)** 与 **脑图四分支色 (`b0–b3`)**，并自动依据 WCAG 亮度对比度推导衍生色与深浅模式；另内置 5 套精选预设与 4 组灵感调色板。
-  - **6 种纯 CSS/内联 SVG 材质（零外链 CDN）**：`smooth`（丝滑釉面）、`paper`（宣纸书页）、`kraft`（羊皮卷宗）、`grid`（方格手账）、`linen`（亚麻布纹）、`glass`（琉璃磨砂），支持质感浓淡滑块、`书卷衬线 / 现代黑体 / 柔和圆体` 字体与 3 档卡片圆角，全部配置离线持久化且可一键导出 CLI 参数。
-- **双模式交互思维导图**：既可在「图形脑图」中以 MindNode 风格 SVG 平滑贝塞尔曲线树全局纵览、缩放 HUD、点击节点弹出右侧精读卡，也可无缝切回「大纲精读」双栏树逐条排查。
-- **任课老师立场优先（Instructor-First）**：针对中国高校法学自主命题特点（如刑法四要件 vs 三阶层、表见代理是否要求本人可归责性、无权处分区分原则），自动比对老师 PPT 与教材分歧，显著标红预警并将老师口径设为考场首选答案。
-- **法条零幻觉防线（Anti-Hallucination）**：所有从上传资料原文核验的法条均标注 `[资料明确]`；模型补充的关联制度若原文件未见条文号，强制标注 `[待核对条文号]` 或仅引用制度名称，杜绝考场误背错误条号。
-- **零第三方依赖、跨平台通用**：脚本 `extract_materials.py` 与 `render_dashboard.py` 仅使用 Python 3.9+ 标准库；原生解析 `.pptx`（含页序修正、演讲者备注、加粗标红重点）、`.docx`（含标题层级、Markdown 表格还原、脚注）与 GB18030/UTF-8 文本，并将扫描版 PDF 与真题/板书图片列入视觉队列交由 Agent 原生多模态读图转录。
-- **全平台兼容（国内 + 海外）**：严格遵循 WorkBuddy 开放平台、CodeBuddy、TRAE 及 Agent Skills 开放标准，同时内置「无 Python / 纯对话降级模式」，即使在无终端权限的客户端网页版也能照常生成完整三件套。
+### 1. 【徽墨宣纸 × 横线法学本 (`ink + ruled`)】外观工坊 v2 + 个人座右铭 + 脑图节点笔记
+全新 **8 套主题 × 8 种纸张质感**（2×4 紧凑宫格预览），支持调整正文字号、排版疏密、顶部铭牌座右铭，以及收藏最多 **3 组个人皮肤方案**；在脑图节点写下随堂笔记，节点即刻亮起绿色 `注` 徽章并显示 **「⚡ 关联闪卡 / 🎯 关联押题」** 一键直达按钮：
+
+![外观工坊 v2 与徽墨横线法学本](docs/screenshots/01-studio-v2-ink-ruled.png)
+
+### 2. 【古籍羊皮 × 羊皮卷宗 (`parchment + kraft`)】全真限时模考倒计时、草稿默写与踩分点计分
+押题库新增 **30/60/120 分钟模考倒计时**、每题可折叠 **本地实时保存草稿框**，以及 **逐条踩分点勾选框**，自动解析分值并实时汇总 `自评得分：3 / 72 分`：
+
+![限时模考与踩分点计分](docs/screenshots/02-mock-exam-kraft.png)
+
+### 3. 【莫兰迪雾蓝 × 点阵康奈尔 (`morandi + dotgrid`)】闪卡乱序抽考 + 零依赖导出中心
+支持**乱序抽考**与**薄弱优先排序**；右上角 **「导出 ▾」** 一键本地生成 **Anki 记忆闪卡（UTF-8 BOM CSV）**、**2× 高清导图 PNG**、**矢量导图 SVG**、**Markdown 个人笔记提纲**、**JSON 进度/配色全量备份与恢复** 以及 **A4 浓缩考前条省纸打印**：
+
+![莫兰迪点阵与零依赖导出中心](docs/screenshots/03-export-morandi-dotgrid.png)
+
+### 4. 【黑金典藏 × 琉璃磨砂 (`obsidian + glass`)】刑法立场冲突预警 (`VS`) 与 3 日冲刺
+在深色毛玻璃质感下对照**「任课老师首选口径（如刑法四要件 / 法定符合说 / 防卫意识不要说）VS 教材通说」**，下方 3 日冲刺清单打卡实时联动顶部进度条：
+
+![黑金典藏与刑法立场冲刺](docs/screenshots/04-obsidian-glass-criminal.png)
+
+### 5. 【GitHub Pages 在线门户 Showcase (`docs/index.html`)】开箱即览双科示范与安装直达
+仓库自带零外链展示门户，集成民法、刑法双科交互看板入口与实机截图画廊：
+
+![GitHub Pages 展示门户](docs/screenshots/05-pages-portal.png)
+
+---
+
+## v2.0 核心升级一览
+
+- **「外观工坊 v2」全自由视觉与个性化引擎**：
+  - **8 套自研零依赖主题**：`classic`（法典鎏金）、`minimal`（清岚极简）、`forest`（书院墨韵）、`rose`（蔷薇手账）、`dark`（暗夜星辰）、`ink`（徽墨宣纸）、`morandi`（莫兰迪雾蓝）、`obsidian`（黑金典藏）。
+  - **8 种纯 CSS / 内联 SVG 纸张质感**：`smooth`（丝滑釉面）、`paper`（宣纸书页）、`kraft`（羊皮卷宗）、`ruled`（横线法学本，带左侧红色装订竖线）、`dotgrid`（点阵康奈尔）、`grid`（方格手账）、`linen`（亚麻布纹）、`glass`（琉璃磨砂）。
+  - **全自由取色 + 排版个性化**：9 通道色板取色（含脑图 4 支路颜色）、质感浓淡滑块、3 档字体与圆角、**正文字号 (`sm/md/lg`)**、**卡片疏密 (`compact/balanced/spacious`)**、**个人考前座右铭**、**最多 3 组方案收藏** 与 **一键复制 / 粘贴导入 CLI 或 JSON 参数**。
+- **解析引擎升级 (`extract_materials.py`)**：
+  - **PPTX 深度解析**：依据 `ppt/presentation.xml` `p:sldIdLst` 按**真实幻灯片播放顺序**读取（即使内部重排过 `slideN.xml`），自动转换内嵌 `a:tbl` 对比表为 Markdown 表格、提取 `a:schemeClr` 主题重点/高亮/下划线与 `ppt/comments/` 幻灯片批注。
+  - **DOCX 深度解析**：除标题层级、Markdown 表格与 `footnotes.xml` 脚注外，新增识别高亮底纹 (`w:highlight`)、彩色标红 (`w:color`)、下划线 (`w:u`)、尾注 (`word/endnotes.xml`) 与批注 (`word/comments.xml`)。
+  - **法条中文数字归并 + 段落语境推断**：自动将 `《民法典》 第一百七十二条` / `《刑法》第二十条` 规范化为 `《民法典》第172条` / `《刑法》第20条` 合并统计频次，并根据段落主法典自动推断同段裸条文归属（如承接前文的 `第21条`）。
+  - **旧版 `.doc` / `.ppt` 转换兼容**：若系统安装了 LibreOffice (`soffice`)，自动无头转换后解析，否则优雅移交多模态视觉队列。
+- **备考学习闭环 + 零外链导出中心**：
+  - 脑图节点支持**个人笔记实时本地保存 (`注` 徽章)** 与 **关联闪卡 / 押题跨模块直达跳转**。
+  - 记忆闪卡支持**乱序抽考**与**薄弱优先排序**（待强化 > 模糊 > 未刷 > 已掌握）。
+  - 押题库内置 **限时模考倒计时 (30/60/120m)**、**默写草稿箱**与**踩分点勾选计分器**。
+  - 顶部 **导出中心** 纯本地导出 Anki CSV（UTF-8 BOM 兼容中文 Excel/Anki）、2× HiDPI 思维导图 PNG / 矢量 SVG、Markdown 提纲、JSON 进度全量备份恢复及 A4 省纸浓缩打印。
 
 ---
 
@@ -54,33 +66,35 @@
 
 ```text
 law-exam-review-skill/
-├── README.md                                  # 项目主文档与多平台安装指南
-├── LICENSE                                    # MIT License
-├── .gitignore
+├── .github/workflows/
+│   ├── ci.yml                                 # 自动化单元测试、Skill 打包与零 CDN 语法校验
+│   └── release.yml                            # 推送 v* Tag 自动打包并发布 Release ZIP
 ├── docs/
-│   └── screenshots/                           # 5 张外观工坊 × 质感实机效果截图
+│   ├── index.html                             # GitHub Pages 零外链在线门户
+│   ├── demo-civil.html                        # 《民法总则与合同编》在线交互体验版
+│   ├── demo-criminal.html                     # 《刑法总论》在线交互体验版
+│   └── screenshots/                           # 5 张 v2.0 Chromium 实机效果截图
 ├── packages/
 │   └── law-exam-review.zip                    # 开箱即用的干净 ZIP 技能包（WorkBuddy/TRAE 直接导入）
 ├── scripts/
-│   └── package_skill.py                       # 一键打包干净 Skill ZIP 的工具脚本
+│   └── package_skill.py                       # 一键打包干净 Skill ZIP 的脚本
 ├── skills/
-│   └── law-exam-review/                       # 独立标准化 Skill 包
+│   └── law-exam-review/                       # 独立标准化 Skill 包 (v2.0.0)
 │       ├── SKILL.md                           # 主工作流、多平台元数据与法学铁律
 │       ├── scripts/
-│       │   ├── extract_materials.py           # 多格式资料提取与法条/真题信号统计
-│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染（--theme/--texture/--palette）
+│       │   ├── extract_materials.py           # 多格式资料深度提取与法条/真题信号统计
+│       │   └── render_dashboard.py            # review_data.json 校验与离线看板渲染
 │       ├── references/
 │       │   ├── chinese-law-frameworks.md      # 民/刑/行政/诉讼/法理等部门法教义学框架
 │       │   ├── exam-prediction-rubric.md      # 三维押题加权模型与主观题踩分点模板
-│       │   └── output-templates.md            # Markdown 输出模板与 JSON Schema
+│       │   └── output-templates.md            # Markdown 输出模板与 JSON Schema v2
 │       └── templates/
-│           └── dashboard-template.html        # 无外链 CDN 的全自由配色与质感交互模板
+│           └── dashboard-template.html        # 8 主题 × 8 质感 × 导出中心离线交互模板
 ├── examples/
-│   └── civil-law-demo/                        # 《民法总则与合同编》端到端完整样例
-│       ├── input/                             # 真实 PPTX / DOCX / 近3年真题样例
-│       └── output/                            # 生成的手册、押题卷、JSON 与交互看板
+│   ├── civil-law-demo/                        # 《民法总则与合同编》端到端示范样例
+│   └── criminal-law-demo/                     # 《刑法总论（四要件 vs 三阶层）》端到端示范样例
 └── tests/
-    └── test_scripts.py                        # 自动化单元测试与端到端校验
+    └── test_scripts.py                        # 14 项自动化单元测试与端到端校验
 ```
 
 ---
@@ -89,73 +103,52 @@ law-exam-review-skill/
 
 | 平台 / 客户端 | 推荐安装方式 |
 | :--- | :--- |
-| **腾讯 WorkBuddy 客户端** | ① 下载 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)，在客户端左侧「**技能 → 添加技能 → 上传技能**」拖拽导入；<br>② 或将 `skills/law-exam-review/` 复制到 `~/.workbuddy/skills/law-exam-review/`（Windows：`%USERPROFILE%\.workbuddy\skills\law-exam-review\`）。 |
-| **WorkBuddy 开放平台** | 目录结构（`SKILL.md` + `references/` + `scripts/` + `templates/`）与 YAML 字段（`display_name` / `description_zh` / `version` / `author` / `examples_zh`）已按官方规范配置就绪，可直接上传 `packages/law-exam-review.zip`。 |
+| **腾讯 WorkBuddy 客户端** | ① 在 Releases 下载 [`law-exam-review.zip`](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/latest/download/law-exam-review.zip)（或使用仓库 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)），在客户端左侧「**技能 → 添加技能 → 上传技能**」拖拽导入；<br>② 或将 `skills/law-exam-review/` 复制到 `~/.workbuddy/skills/law-exam-review/`（Windows：`%USERPROFILE%\.workbuddy\skills\law-exam-review\`）。 |
+| **WorkBuddy 开放平台** | 目录结构与 YAML 字段（`display_name` / `description_zh` / `version: 2.0.0` / `author` / `examples_zh`）已按规范配置就绪，可直接上传 `packages/law-exam-review.zip`。 |
 | **腾讯云 CodeBuddy IDE / CLI** | 将 `skills/law-exam-review/` 复制到全局目录 `~/.codebuddy/skills/law-exam-review/` 或当前项目 `.codebuddy/skills/law-exam-review/`。 |
 | **字节跳动 TRAE / TraeWork** | ① 在「**设置 → 技能与命令**」上传 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)；<br>② 或复制到项目 `.trae/skills/law-exam-review/` / 全局 `~/.trae-cn/skills/law-exam-review/`，亦可启用 `.agents/skills/` 自动发现。 |
 | **阿里 Qoder / 通用 Agent Skills** | 将 `skills/law-exam-review/` 复制到项目 `.agents/skills/law-exam-review/` 目录即可自动加载。 |
 | **Antigravity / Claude Code / Cursor / Codex** | ```bash<br>npx skills add ZHOUqiyue666/law-exam-review-skill<br># 或复制到本地：<br>mkdir -p .agents/skills && cp -r skills/law-exam-review .agents/skills/law-exam-review<br># Claude Code 全局：<br>mkdir -p ~/.claude/skills && cp -r skills/law-exam-review ~/.claude/skills/law-exam-review<br>``` |
 
-> **无 Python / 纯网页端兼容说明**：若你使用的客户端未开启本地 Python/终端执行权限，`SKILL.md` 已内置降级指引，AI 会直接用内置文档/视觉能力读取资料，并直接基于 `templates/dashboard-template.html` 注入 JSON 输出可用的 `03_review_dashboard.html`。
-
 ---
 
-## 使用方法
-
-### 1. 整理你的课程资料文件夹
-推荐把同门课程的材料放在同一目录下（文件可混放，也可按子目录归类，脚本会根据路径与文件名关键词自动识别角色）：
-
-```text
-my-criminal-law/
-├── 第1-8讲课件.pptx
-├── 刑法总论教材重点节选.pdf
-├── 2023-2025期末真题.docx
-└── 考前划重点板书.jpg
-```
-
-### 2. 对话触发示例
-在支持 Agent Skills 的 AI 助手（WorkBuddy、TRAE、CodeBuddy、Antigravity、Claude Code 等）中直接发送：
-
-> 请使用 `law-exam-review` 帮我整理 `my-criminal-law/` 目录下的《刑法总论》期末复习资料。我下周二闭卷考试，题型大概是名解、简答、论述和案例分析，请帮我生成复习手册、题型预测押题和交互式复习看板。
-
----
-
-## CLI 工具独立运行说明
-
-如果你希望先在本地单独提取资料文本、指定视觉皮肤/质感/自定义色板渲染 HTML 看板或重新打包 ZIP，也可以直接调用内附脚本（Python 3.9+ 标准库即可运行）：
+## CLI 独立运行示例
 
 ```bash
-# 1. 批量提取多源资料与信号统计
+# 1. 批量提取多源资料（支持 PPTX 播放顺序/表格/批注、DOCX 高亮/尾注与条文中文数字归并）
 python3 skills/law-exam-review/scripts/extract_materials.py \
-  examples/civil-law-demo/input \
+  examples/criminal-law-demo/input \
   --out ./work
 
 # 2. 校验 review_data.json 结构合法性
 python3 skills/law-exam-review/scripts/render_dashboard.py \
-  examples/civil-law-demo/output/review_data.json --validate-only
+  examples/criminal-law-demo/output/review_data.json --validate-only
 
-# 3. 生成零外链离线交互看板 HTML（支持预设主题、6 种质感与自定义 Hex 色板）
+# 3. 渲染带自定义视觉与座右铭的离线交互看板 HTML
 python3 skills/law-exam-review/scripts/render_dashboard.py \
-  examples/civil-law-demo/output/review_data.json \
-  --theme forest \
-  --texture kraft \
-  --palette "bg=#f4ead5,primary=#6b2d1f,accent=#b45309" \
+  examples/criminal-law-demo/output/review_data.json \
+  --theme ink \
+  --texture ruled \
+  --font serif \
+  --font-size md \
+  --density balanced \
+  --motto "刑法总论 · 严格按四要件冲刺95+" \
   --out ./03_review_dashboard.html
 
-# 4. 重新打包干净的 ZIP 技能分发包
+# 4. 重新打包 WorkBuddy / TRAE 干净 ZIP 分发包
 python3 scripts/package_skill.py
 ```
 
 ---
 
-## 效果演示：`examples/civil-law-demo/`
+## 双部门法端到端演示样例
 
-仓库内置一套完整的《民法总则与合同编》端到端示范样例：
-- **输入资料 (`examples/civil-law-demo/input/`)**：含 8 讲真实 `.pptx`（带讲师备注与标红立场）、`.docx` 教材节选（含对比表与脚注）及 2023–2025 三年期末真题。
-- **生成产物 (`examples/civil-law-demo/output/`)**：
-  - [`01_review_handbook.md`](./examples/civil-law-demo/output/01_review_handbook.md) — 含「表见代理本人可归责性」「第597条无权处分合同有效」立场预警与 Mermaid 全局思维导图。
-  - [`02_exam_prediction.md`](./examples/civil-law-demo/output/02_exam_prediction.md) — 含近3年命题规律、三维押题榜、7道全真模拟踩分点答案与3天冲刺路线。
-  - [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html) — 内置「外观工坊」全自由配色与 6 种材质质感的离线交互看板。
+1. **《民法总则与合同编》(`examples/civil-law-demo/`)**
+   - 突出「表见代理本人可归责性（诱因说）」「无权处分合同有效」立场对比，内置 20 节点思维导图、12 张 3D 闪卡、7 道主观题与踩分点答案。
+   - 输出目录：[`01_review_handbook.md`](./examples/civil-law-demo/output/01_review_handbook.md) ｜ [`02_exam_prediction.md`](./examples/civil-law-demo/output/02_exam_prediction.md) ｜ [`03_review_dashboard.html`](./examples/civil-law-demo/output/03_review_dashboard.html)
+2. **《刑法总论》(`examples/criminal-law-demo/`)**
+   - 突出 **「四要件耦合体系（老师首选） vs 三阶层递进体系（教材参照）」**、**「打击错误：法定符合说 vs 具体符合说」** 与 **「偶然防卫：防卫意识不要说」** 三大典型学说分歧；输入包含真实错序 `p:sldIdLst` PPTX 与带批注/尾注/高亮 DOCX。
+   - 输出目录：[`01_review_handbook.md`](./examples/criminal-law-demo/output/01_review_handbook.md) ｜ [`02_exam_prediction.md`](./examples/criminal-law-demo/output/02_exam_prediction.md) ｜ [`03_review_dashboard.html`](./examples/criminal-law-demo/output/03_review_dashboard.html)
 
 ---
 
@@ -164,6 +157,8 @@ python3 scripts/package_skill.py
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+当前包含 **14 项全链路测试**（覆盖 PPTX 播放重排与表格批注、DOCX 高亮/彩字/尾注/批注、中文条文数字归并与语境推断、XSS 防注入、全部 8 主题 × 8 材质渲染、WorkBuddy ZIP 洁净校验、以及民法 & 刑法端到端样例）。
 
 ---
 

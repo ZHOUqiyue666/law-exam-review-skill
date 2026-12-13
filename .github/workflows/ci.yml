@@ -1,0 +1,53 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit & end-to-end tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate demo payloads & build WorkBuddy skill zip
+        run: |
+          python3 skills/law-exam-review/scripts/render_dashboard.py examples/civil-law-demo/output/review_data.json --validate-only
+          python3 skills/law-exam-review/scripts/render_dashboard.py examples/criminal-law-demo/output/review_data.json --validate-only
+          python3 scripts/package_skill.py
+
+      - name: Verify Zero-CDN & JS syntax on rendered demos
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          for p in [
+              pathlib.Path("docs/demo-civil.html"),
+              pathlib.Path("docs/demo-criminal.html"),
+              pathlib.Path("docs/index.html"),
+          ]:
+              html = p.read_text(encoding="utf-8")
+              assert not re.search(r"<(?:script|link)\b[^>]+https?://", html, re.I), f"External CDN found in {p}"
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S | re.I)
+              if scripts:
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as f:
+                      f.write(scripts[0])
+                      f.flush()
+                      subprocess.run(["node", "-e", f"new Function(require('fs').readFileSync({f.name!r}, 'utf8'))"], check=True)
+          print("All docs HTML files passed Zero-CDN and JS syntax checks.")
+          PY

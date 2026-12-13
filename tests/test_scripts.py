@@ -279,16 +279,27 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertNotRegex(rendered, r"<(?:script|link)\b[^>]+https?://")
         self.assertIn("\\u003c/script\\u003e", rendered)
 
-        # Verify all 5 themes, 6 textures, Appearance Studio drawer, mind map SVG, and 3D flipper exist in rendered template
-        for theme in ("classic", "minimal", "forest", "rose", "dark"):
+        # Verify all 8 themes, 8 textures, Studio v2, Export Hub, Mock Exam, mindmap SVG, and 3D flipper exist in rendered template
+        for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian"):
             self.assertIn(f'data-theme="{theme}"', rendered)
-        for tex in ("smooth", "paper", "kraft", "grid", "linen", "glass"):
+        for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass"):
             self.assertIn(f'data-texture="{tex}"', rendered)
-        self.assertIn('id="gmapSvg"', rendered)
-        self.assertIn("fc-flipper", rendered)
-        self.assertIn('id="appearanceDrawer"', rendered)
-        self.assertIn('data-color-key="bg"', rendered)
-        self.assertIn('id="texIntensityRange"', rendered)
+        for marker in (
+            'id="gmapSvg"',
+            "fc-flipper",
+            'id="appearanceDrawer"',
+            'data-color-key="bg"',
+            'id="texIntensityRange"',
+            'id="customMottoInput"',
+            'id="savePresetBtn"',
+            'id="applyImportBtn"',
+            'id="exportMenu"',
+            'data-export="anki"',
+            'data-export="mindmap-png"',
+            'id="mockTimerDisplay"',
+            'id="mockScorePill"',
+        ):
+            self.assertIn(marker, rendered)
 
         # Verify invalid meta.default_theme fails validation
         bad_theme_payload = json.loads(json.dumps(xss_payload))
@@ -296,19 +307,25 @@ class LawExamReviewTests(unittest.TestCase):
         bad_errs = render_dashboard.validate_review_data(bad_theme_payload)
         self.assertTrue(any("meta.default_theme" in e for e in bad_errs))
 
-        # Verify invalid meta.default_texture and invalid meta.custom_colors hex fail validation
+        # Verify invalid meta.default_texture, invalid font/density/motto, and invalid custom_colors hex fail validation
         bad_tex_payload = json.loads(json.dumps(xss_payload))
         bad_tex_payload["meta"]["default_texture"] = "marble"
+        bad_tex_payload["meta"]["default_font_size"] = "xxl"
+        bad_tex_payload["meta"]["default_density"] = "ultra"
+        bad_tex_payload["meta"]["study_motto"] = "长" * 85
         bad_tex_payload["meta"]["custom_colors"] = {"bg": "not-a-hex", "badkey": "#123456"}
         tex_errs = render_dashboard.validate_review_data(bad_tex_payload)
         self.assertTrue(any("meta.default_texture" in e for e in tex_errs))
+        self.assertTrue(any("meta.default_font_size" in e for e in tex_errs))
+        self.assertTrue(any("meta.default_density" in e for e in tex_errs))
+        self.assertTrue(any("meta.study_motto" in e for e in tex_errs))
         self.assertTrue(any("meta.custom_colors" in e for e in tex_errs))
 
-        # Verify --theme, --texture, and --palette CLI options work across all supported values
+        # Verify --theme, --texture, --palette, --font-size, --density, and --motto CLI options work across all supported values
         with tempfile.TemporaryDirectory() as tmp:
             json_path = Path(tmp) / "data.json"
             json_path.write_text(json.dumps(xss_payload, ensure_ascii=False), encoding="utf-8")
-            for theme in ("classic", "minimal", "forest", "rose", "dark"):
+            for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian"):
                 out_html = Path(tmp) / f"out_{theme}.html"
                 proc = subprocess.run(
                     [
@@ -328,7 +345,7 @@ class LawExamReviewTests(unittest.TestCase):
                 html_txt = out_html.read_text(encoding="utf-8")
                 self.assertIn(f'"default_theme": "{theme}"', html_txt)
 
-            for tex in ("smooth", "paper", "kraft", "grid", "linen", "glass"):
+            for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass"):
                 out_html = Path(tmp) / f"out_tex_{tex}.html"
                 proc = subprocess.run(
                     [
@@ -339,6 +356,12 @@ class LawExamReviewTests(unittest.TestCase):
                         tex,
                         "--palette",
                         "bg=#f4ead5,primary=#6b2d1f",
+                        "--font-size",
+                        "lg",
+                        "--density",
+                        "spacious",
+                        "--motto",
+                        "法学高分冲刺",
                         "--out",
                         str(out_html),
                     ],
@@ -349,6 +372,9 @@ class LawExamReviewTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, msg=proc.stderr)
                 html_txt = out_html.read_text(encoding="utf-8")
                 self.assertIn(f'"default_texture": "{tex}"', html_txt)
+                self.assertIn('"default_font_size": "lg"', html_txt)
+                self.assertIn('"default_density": "spacious"', html_txt)
+                self.assertIn('"study_motto": "法学高分冲刺"', html_txt)
                 self.assertIn('"custom_colors"', html_txt)
                 self.assertIn('"#f4ead5"', html_txt)
                 self.assertIn('"#6b2d1f"', html_txt)
@@ -471,6 +497,185 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertEqual(val_out["status"], "valid")
         self.assertGreaterEqual(val_out["flashcards"], 12)
         self.assertGreaterEqual(val_out["predictions"], 6)
+
+    def test_v2_pptx_playback_order_tables_scheme_comments(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "v2_slides.pptx"
+            pres_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                '<p:sldIdLst><p:sldId id="256" r:id="rId2"/><p:sldId id="257" r:id="rId1"/></p:sldIdLst>'
+                "</p:presentation>"
+            )
+            pres_rels = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>'
+                '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>'
+                "</Relationships>"
+            )
+            slide1_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+                'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+                "<p:cSld><p:spTree><p:sp><p:txBody><a:bodyPr/>"
+                '<a:p><a:r><a:rPr u="sng"/><a:t>第二顺序页面：下划线核心</a:t></a:r></a:p>'
+                "</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+            )
+            slide2_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+                'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+                "<p:cSld><p:spTree>"
+                "<p:sp><p:txBody><a:bodyPr/>"
+                '<a:p><a:r><a:rPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:rPr><a:t>第一顺序页面：主题色重点</a:t></a:r></a:p>'
+                "</p:txBody></p:sp>"
+                "<p:graphicFrame><a:tbl>"
+                "<a:tr><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>体系</a:t></a:r></a:p></a:txBody></a:tc>"
+                "<a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>结论</a:t></a:r></a:p></a:txBody></a:tc></a:tr>"
+                "<a:tr><a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>四要件</a:t></a:r></a:p></a:txBody></a:tc>"
+                "<a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:t>主口径</a:t></a:r></a:p></a:txBody></a:tc></a:tr>"
+                "</a:tbl></p:graphicFrame>"
+                "</p:spTree></p:cSld></p:sld>"
+            )
+            slide2_rels = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments/comment1.xml"/>'
+                "</Relationships>"
+            )
+            cm_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+                '<p:cm authorId="1"><p:text>必考批注：案例先定四要件</p:text></p:cm>'
+                "</p:cmLst>"
+            )
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("ppt/presentation.xml", pres_xml)
+                zf.writestr("ppt/_rels/presentation.xml.rels", pres_rels)
+                zf.writestr("ppt/slides/slide1.xml", slide1_xml)
+                zf.writestr("ppt/slides/slide2.xml", slide2_xml)
+                zf.writestr("ppt/slides/_rels/slide2.xml.rels", slide2_rels)
+                zf.writestr("ppt/comments/comment1.xml", cm_xml)
+
+            res = extract_materials.extract_pptx(p)
+            self.assertEqual([s["slide_file"] for s in res["slides"]], ["ppt/slides/slide2.xml", "ppt/slides/slide1.xml"])
+            self.assertEqual([s["slide_number"] for s in res["slides"]], [1, 2])
+            self.assertIn("| 体系 | 结论 |", res["text"])
+            self.assertIn("[幻灯片批注] 必考批注：案例先定四要件", res["text"])
+            self.assertIn("第一顺序页面：主题色重点", res["emphasis_highlights"])
+            self.assertIn("第二顺序页面：下划线核心", res["emphasis_highlights"])
+
+    def test_v2_docx_highlight_color_underline_endnotes_comments(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "v2_book.docx"
+            doc_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                "<w:body>"
+                '<w:p><w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>黄底高亮重点</w:t></w:r>'
+                '<w:r><w:rPr><w:color w:val="C00000"/></w:rPr><w:t>红字重点</w:t></w:r>'
+                '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t>下划线重点</w:t></w:r></w:p>'
+                "</w:body></w:document>"
+            )
+            en_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<w:endnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                '<w:endnote w:type="separator" w:id="0"><w:p><w:r><w:t>---</w:t></w:r></w:p></w:endnote>'
+                '<w:endnote w:id="1"><w:p><w:r><w:t>重点尾注：《刑法》第二十条指导意见</w:t></w:r></w:p></w:endnote>'
+                "</w:endnotes>"
+            )
+            cm_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                '<w:comment w:id="1" w:author="教授"><w:p><w:r><w:t>必考：采法定符合说</w:t></w:r></w:p></w:comment>'
+                "</w:comments>"
+            )
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("word/document.xml", doc_xml)
+                zf.writestr("word/endnotes.xml", en_xml)
+                zf.writestr("word/comments.xml", cm_xml)
+
+            res = extract_materials.extract_docx(p)
+            self.assertIn("黄底高亮重点", res["emphasis_highlights"])
+            self.assertIn("红字重点", res["emphasis_highlights"])
+            self.assertIn("下划线重点", res["emphasis_highlights"])
+            self.assertIn("[尾注 1] 重点尾注：《刑法》第二十条指导意见", res["endnotes"])
+            self.assertIn("[批注 教授] 必考：采法定符合说", res["comments"])
+            self.assertIn("## 尾注引注", res["text"])
+            self.assertIn("## 批注内容", res["text"])
+
+    def test_v2_chinese_numeral_statute_normalization_and_context(self) -> None:
+        sample = (
+            "依据《民法典》 第一百七十二条规定了表见代理，同时第171条涉及狭义无权代理。\n\n"
+            "在《刑法》第二十条中规定了正当防卫；此外第二十一条规范紧急避险。"
+        )
+        full_cites, inferred_cites, bare = extract_materials.extract_normalized_statutes(sample)
+        self.assertEqual(full_cites, ["《民法典》第172条", "《刑法》第20条"])
+        self.assertEqual(inferred_cites, ["《民法典》第171条", "《刑法》第21条"])
+        self.assertEqual(bare, [])
+
+        sig = extract_materials.analyze_signals([
+            {
+                "file_name": "note.md",
+                "role": "notes",
+                "text": sample,
+                "statutes_found": full_cites,
+                "inferred_statutes_found": inferred_cites,
+                "bare_articles_found": bare,
+            }
+        ])
+        top_map = {item["citation"]: item["count"] for item in sig["top_statutes"]}
+        self.assertEqual(top_map["《民法典》第172条"], 1)
+        self.assertEqual(top_map["《民法典》第171条"], 1)
+        self.assertEqual(top_map["《刑法》第20条"], 1)
+        self.assertEqual(top_map["《刑法》第21条"], 1)
+
+    def test_criminal_law_demo_end_to_end(self) -> None:
+        crim_dir = REPO_ROOT / "examples" / "criminal-law-demo"
+        with tempfile.TemporaryDirectory() as tmp:
+            proc1 = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "extract_materials.py"),
+                    str(crim_dir / "input"),
+                    "--out",
+                    tmp,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
+            corpus = json.loads((Path(tmp) / "extracted_corpus.json").read_text(encoding="utf-8"))
+            self.assertEqual(corpus["signals"]["total_files"], 3)
+            self.assertEqual(corpus["signals"]["exam_years_detected"], ["2023", "2024", "2025"])
+            top_citations = [x["citation"] for x in corpus["signals"]["top_statutes"]]
+            self.assertIn("《刑法》第20条", top_citations)
+
+        proc2 = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS_DIR / "render_dashboard.py"),
+                str(crim_dir / "output" / "review_data.json"),
+                "--validate-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+        val_out = json.loads(proc2.stdout)
+        self.assertEqual(val_out["status"], "valid")
+        self.assertEqual(val_out["course_name"], "刑法总论")
+
+        # Verify docs Showcase & Demo pages have zero external HTTP CDN tags
+        for doc_name in ("index.html", "demo-civil.html", "demo-criminal.html"):
+            doc_path = REPO_ROOT / "docs" / doc_name
+            self.assertTrue(doc_path.is_file(), f"Missing docs/{doc_name}")
+            doc_html = doc_path.read_text(encoding="utf-8")
+            self.assertNotRegex(doc_html, r"<(?:script|link)\b[^>]+https?://")
 
 
 if __name__ == "__main__":

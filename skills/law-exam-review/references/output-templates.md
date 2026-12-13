@@ -81,8 +81,13 @@
   - `exam_format` (string, optional, e.g. `"闭卷笔试 · 120分钟"`)
   - `sources_summary` (array of strings, optional)
   - `disclaimer` (string, optional)
-  - `default_theme` (string, optional, `"classic"` | `"minimal"` | `"forest"` | `"rose"` | `"dark"`)
-  - `default_texture` (string, optional, `"smooth"` | `"paper"` | `"kraft"` | `"grid"` | `"linen"` | `"glass"`)
+  - `default_theme` (string, optional, `"classic"` | `"minimal"` | `"forest"` | `"rose"` | `"dark"` | `"ink"` | `"morandi"` | `"obsidian"`)
+  - `default_texture` (string, optional, `"smooth"` | `"paper"` | `"kraft"` | `"ruled"` | `"dotgrid"` | `"grid"` | `"linen"` | `"glass"`)
+  - `default_font` (string, optional, `"serif"` | `"sans"` | `"rounded"`)
+  - `default_radius` (string, optional, `"sharp"` | `"balanced"` | `"soft"`)
+  - `default_font_size` (string, optional, `"sm"` | `"md"` | `"lg"`)
+  - `default_density` (string, optional, `"compact"` | `"balanced"` | `"spacious"`)
+  - `study_motto` (string, optional, 个人考前座右铭，最多 80 字)
   - `custom_colors` (object, optional, 允许键 `bg`/`surface`/`primary`/`accent`/`text`/`b0`/`b1`/`b2`/`b3`，值为 `#RRGGBB` 十六进制色值)
 - `stats` (object, **required**):
   - `question_types` (array of objects, **required**, non-empty):
