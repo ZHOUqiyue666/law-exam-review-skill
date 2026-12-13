@@ -1380,7 +1380,20 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _configure_stdio_utf8() -> None:
+    """Ensure stdout/stderr never crash on Windows GBK consoles when printing UTF-8."""
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    _configure_stdio_utf8()
     args = parse_args(argv)
     role_groups = {
         "slides": args.slides,

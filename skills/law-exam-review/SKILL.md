@@ -8,7 +8,7 @@ description: >-
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
 description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
 description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
-version: 2.3.0
+version: 2.3.1
 author: ZHOUqiyue666
 user-invocable: true
 examples_zh:
@@ -40,12 +40,12 @@ examples_en:
 2. **法条零幻觉防线（Anti-Hallucination Rule）**：
    - 上传资料（PPT、教材、笔记、真题）中明确出现的法条号，引用时标注 `[资料明确]`。
    - 若基于法学常识补充关联法条但当前上传资料原文未出现该条文号，**禁止编造具体数字条文号**；必须标注 `[待核对条文号]` 或仅引用制度名称（如“《民法典》关于情势变更的规定”）。
-   - 渲染时支持通过 `--corpus <extracted_corpus.json> --strict-legal` 自动进行**法条来源交叉核验 + 已废止旧法拦截**。
+   - 渲染时支持通过 `--corpus <extracted_corpus.json> [--vision-notes <vision_notes.md>] --strict-legal` 自动进行**法条来源交叉核验 + 已废止旧法拦截**。
 3. **跨载体无损读取**：扫描版 PDF 与真题/板书图片不得跳过，必须经视觉模型转录后再并入考点统计与预测。
 
 ---
 
-## 法律合规、版权与安全护栏（v2.3.0 新增硬防线）
+## 法律合规、版权与安全护栏（v2.3+ 硬防线）
 
 - **非法律意见声明**：本技能产出内容**仅供个人法学课程期末备考学习**，不构成正式法律意见、司法裁判依据或律师执业咨询；正式法律实务请以全国人大「国家法律法规数据库」现行有效文本为准。
 - **版权与学习边界**：用户上传的老师课件、教材与校内真题受著作权与教学纪律保护，生成产物**仅限个人自用复习**，不得公开转售或擅自对外传播商业盈利。
@@ -53,17 +53,21 @@ examples_en:
 - **全链路文档安全与隐私保护**：
   - `extract_materials.py` 内置 **ZIP 炸弹限额**（单 XML ≤ 10MB / 总解压 ≤ 100MB / ≤ 4000 条目）与 **`DOCTYPE`/`ENTITY` XXE 拒绝机制**；
   - 自动扫描身份证号、手机号、邮箱与学号/考号，传 `--redact-pii` 可在提取阶段直接脱敏；
-  - `render_dashboard.py` 输出看板默认写入强制学术免责声明，并注入严格 **`Content-Security-Policy`（禁止外连、仅允许内联交互与本地 PNG/SVG 导出）**，全部笔记与刷题记录均仅存本地 `localStorage`。
+  - `render_dashboard.py` 输出看板默认写入强制学术免责声明，并注入严格 **`Content-Security-Policy`（禁止外连、仅允许内联交互与本地 PNG/SVG 导出）**，全部笔记与刷题记录均仅存本地 `localStorage`；脚本已统一 UTF-8 标准输出保护，兼容 Windows 中文终端。
 
 ---
 
-## 多平台与无 Python 环境降级模式（适配 WorkBuddy / TRAE / 网页端）
+## 多平台运行前提、格式适配与无 Python 降级模式
 
-- **标准脚本模式**（推荐，适用于 Antigravity、WorkBuddy 本地工作台、CodeBuddy、TRAE、Claude Code、Cursor 等具备终端与 Python 3.9+ 环境的客户端）：按下方流水线运行 `./scripts/extract_materials.py` 与 `./scripts/render_dashboard.py`。
-- **无 Python / 纯对话降级模式**（适用于无终端权限或未安装 Python 的网页端/轻量客户端）：
-  1. 直接使用宿主 Agent 内置的文档读取与多模态视觉能力逐份解析上传的 PPT、PDF、DOCX、笔记及照片；
-  2. 严格按照 `./references/*.md` 规范写出 `01_review_handbook.md` 与 `02_exam_prediction.md`；
-  3. 直接读取 `./templates/dashboard-template.html`，将其中的 `__PAGE_TITLE__` 替换为 `《课程名》期末复习交互看板`，并将 `/*__REVIEW_DATA_JSON__*/null` 替换为符合 `./references/output-templates.md` Schema 的完整 JSON（注意转义 `</script>`），直接输出为 `03_review_dashboard.html`。
+- **标准完整模式（生成单文件交互看板必备）**：生成内置 270 KB 交互前端的完整 `03_review_dashboard.html` **需要具备本地终端与 Python 3.9+ 运行环境的客户端**（如 Antigravity、腾讯 WorkBuddy 本地工作台、腾讯云 CodeBuddy、字节跳动 TRAE、Claude Code、Cursor 等），按下方流水线运行 `./scripts/extract_materials.py` 与 `./scripts/render_dashboard.py`。
+- **格式读取前提与避坑提示**：
+  - `.pptx`、`.docx`、`.md`、`.txt` 均通过 Python 标准库**开箱即用零依赖提取**；
+  - 大体量文字版 `.pdf` 建议本机预装 `pypdf`（`pip install pypdf`）或 `pdftotext`，可避免退回多模态逐页读图导致耗时或上下文受限；
+  - 老式二进制 `.ppt` / `.doc` 若未安装 LibreOffice (`soffice`)，请先在 Office / WPS 中「另存为 `.pptx` / `.docx`」后再导入。
+- **无终端 / 纯网页对话降级模式**：由于 `./templates/dashboard-template.html` 体积约 270 KB，纯网页对话环境通常无法在单轮回复内无损输出完整 HTML 文件。若当前宿主没有终端或 Python 执行权限：
+  1. 直接使用宿主内置文档读取与视觉能力解析上传资料；
+  2. 严格按 `./references/*.md` 规范交付 `01_review_handbook.md`（含 Mermaid 全局导图）、`02_exam_prediction.md`（含踩分点答案）以及完整结构化的 `review_data.json`；
+  3. 明确告知用户在本地安装 Python 3.9+ 后，执行一行 `python3 <skill_dir>/scripts/render_dashboard.py review_data.json --out 03_review_dashboard.html` 即可一键生成完整交互看板。
 
 ---
 
@@ -84,7 +88,7 @@ examples_en:
    - PPTX 真实播放顺序（`p:sldIdLst`）、内嵌对比表格、演讲者备注、批注与加粗/主题色/下划线/高亮重点；
    - DOCX 标题层级、Markdown 表格、高亮/彩色/下划线、脚注、尾注与批注；
    - 中文条文数字归一化（如 `第一百七十二条` -> `第172条`）、段落语境裸条文归属推断与真题年份/题型统计。
-3. **处理视觉队列 (`vision_queue`)**：若 `extracted_corpus.json` 的 `vision_queue` 中存在 `needs_vision: true` 的文件（如扫描版 PDF、手写笔记照片、真题图片），使用原生多模态读图工具（如 `view_file` 或客户端内置读图能力）逐页转录题干、板书、红笔批注与重点标识，并将转录内容纳入后续第 3–6 步分析。
+3. **处理视觉队列 (`vision_queue`) 并保留转录核验稿**：若 `extracted_corpus.json` 的 `vision_queue` 中存在 `needs_vision: true` 的文件（如扫描版 PDF、手写笔记照片、真题图片），使用原生多模态读图工具（如 `view_file` 或客户端内置读图能力）逐页转录题干、板书、红笔批注与引用的法条，**将全部视觉转录结果整理保存为 `<work_dir>/vision_notes.md`**，以便后续并入考点统计并在第 6 步通过 `--vision-notes` 参加严格法条核验。
 
 ### 第 3 步：部门法框架映射与立场对齐
 1. 读取 [chinese-law-frameworks.md](./references/chinese-law-frameworks.md)，匹配本课程所属部门法的骨架逻辑（如民法请求权基础检索、刑法犯罪论/分则对比、行政法合法性六维度、诉讼法程序救济链）。
@@ -120,10 +124,10 @@ examples_en:
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；导图内置「只看章节 / 考点骨架 / 展开细点」逐层控制与节点 `subpoints` 小点开关；渲染阶段自动执行法条来源、废止旧法与 `--corpus` 交叉校验并注入严格 CSP 与学术免责声明）：
+2. 校验并渲染离线交互看板（支持 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto`；若存在视觉转录文件请传入 `--vision-notes <work_dir>/vision_notes.md` 避免图片中的合法法条被误拦；**校验时须检查输出中的 `mindmap_quality.quality_warnings`，若为空列表方可进入最终渲染，否则请先把导图细化至 ≥4 层并补齐 `subpoints`**）：
    ```bash
-   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only --corpus <work_dir>/extracted_corpus.json --strict-legal
-   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --corpus <work_dir>/extracted_corpus.json --strict-legal --theme classic --texture paper --out <out_dir>/03_review_dashboard.html
+   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only --corpus <work_dir>/extracted_corpus.json [--vision-notes <work_dir>/vision_notes.md] --strict-legal
+   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --corpus <work_dir>/extracted_corpus.json [--vision-notes <work_dir>/vision_notes.md] --strict-legal --theme classic --texture paper --out <out_dir>/03_review_dashboard.html
    ```
 
 ---
@@ -131,9 +135,9 @@ examples_en:
 ## 交付前自检清单
 
 在向用户交付产物前，确认以下事项全部通过：
-- [ ] 所有视觉队列中的扫描件/图片均已读取并融入笔记与押题；
+- [ ] 所有视觉队列中的扫描件/图片均已读取写入 `<work_dir>/vision_notes.md` 并融入笔记、押题与 `--vision-notes` 核验；
 - [ ] `01_review_handbook.md` 中的 Mermaid 代码块节点全部使用双引号包裹特殊字符，无 HTML 标签；
 - [ ] 凡存在「老师 PPT vs 教材」分歧的知识点，均已在手册、押题答案和看板中保持**老师立场优先**；
 - [ ] 所有法条引用均有 `[资料明确]` 或 `[待核对条文号]` 标识，已废止旧法仅在历史对照上下文出现，无无依据编造条文号；
 - [ ] 若原资料含敏感个人隐私且需向外分享，已运行 `--redact-pii` 脱敏；
-- [ ] `render_dashboard.py --validate-only --corpus ... --strict-legal` 返回 `status: "pass"`，`03_review_dashboard.html` 成功生成且具备严格 `Content-Security-Policy` 元标签与零外部 CDN 依赖。
+- [ ] `render_dashboard.py --validate-only --corpus ... --strict-legal` 返回 `legal_audit.status == "pass"` 且 `mindmap_quality.quality_warnings == []`，`03_review_dashboard.html` 成功生成且具备严格 `Content-Security-Policy` 元标签与零外部 CDN 依赖。

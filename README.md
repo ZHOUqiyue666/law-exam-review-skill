@@ -1,7 +1,7 @@
 # 法学期末复习与押题预测 Skill (`law-exam-review` v2.3)
 
 [![CI Verification](https://github.com/ZHOUqiyue666/law-exam-review-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/ZHOUqiyue666/law-exam-review-skill/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v2.3.0-b8323e)](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/tag/v2.3.0)
+[![Release](https://img.shields.io/badge/release-v2.3.1-b8323e)](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/tag/v2.3.1)
 [![Live Demos](https://img.shields.io/badge/GitHub%20Pages-在线体验-162c4d)](https://zhouqiyue666.github.io/law-exam-review-skill/)
 
 专为**中国高校法学本科及法硕期末考试**设计的开源 AI Agent Skill。把杂乱的**老师 PPT 课件、PDF/Word 教材讲义、课堂笔记、往年真题（含扫描件与照片）**交给 AI，自动完成多源解析与法条/真题信号统计、对齐任课老师学术立场，内置**六重法律合规与本地安全护盾**，端到端产出三件高含金量期末复习装备：
@@ -45,6 +45,10 @@
 
 ## v2.3 核心升级一览
 
+- **v2.3.1 稳定性与跨平台复现增强**：
+  1. **Windows 中文终端 UTF-8 安全输出**：统一对 `stdout`/`stderr` 做 `utf-8` (`errors="replace"`) 重配置并使用跨终端安全告警前缀，消除默认 GBK 控制台编码报错。
+  2. **`--vision-notes` 视觉转录法条并入核验**：支持把图片/扫描件的视觉转录文本并入 `--corpus --strict-legal` 交叉比对，避免图片中出现的真实法条被误拦截，并在未传入时主动提示。
+  3. **导图深度与小点丰度提示 (`mindmap_quality`)**：`--validate-only` 新增导图层级、节点数与 `subpoints` 统计与 `[TIP]` 提醒，引导弱模型扩写完整 4–5 层细化导图。
 - **六重法律合规与安全护盾 (v2.3.0)**：
   1. **法条原文交叉硬核验 (`--corpus --strict-legal`)**：强制检查所有 `statutes` 是否标注 `[资料明确]` / `[待核对条文号]`，并与原资料提取语料 `extracted_corpus.json` 交叉比对（含中文数字与连续/顿号条文归并），拦截凭空编造的虚假条文号。
   2. **已废止旧法自动预警**：内置《合同法》《物权法》《侵权责任法》《婚姻法》《继承法》《担保法》《收养法》《民法总则》《民法通则》《治安管理处罚条例》等已废止法律拦截清单（仅放行带 `原《` / `旧法` / `历史对比` 等语境的对比条目），同步在 `Ctrl+K` 法条白名单标红提示 `已废止旧法提醒`。
@@ -76,7 +80,7 @@ law-exam-review-skill/
 ├── scripts/
 │   └── package_skill.py                       # 一键打包干净 Skill ZIP 的脚本
 ├── skills/
-│   └── law-exam-review/                       # 独立标准化 Skill 包 (v2.3.0)
+│   └── law-exam-review/                       # 独立标准化 Skill 包 (v2.3.1)
 │       ├── SKILL.md                           # 主工作流、六重安全护栏与法学铁律
 │       ├── scripts/
 │       │   ├── extract_materials.py           # 多格式资料安全提取（ZIP/XXE 防护 & PII 脱敏）
@@ -91,7 +95,7 @@ law-exam-review-skill/
 │   ├── civil-law-demo/                        # 《民法总则与合同编》端到端示范样例 (69节点 · 5层)
 │   └── criminal-law-demo/                     # 《刑法总论（四要件 vs 三阶层）》端到端示范样例 (47节点 · 4层)
 └── tests/
-    └── test_scripts.py                        # 17 项自动化单元测试与端到端安全/合规校验
+    └── test_scripts.py                        # 19 项自动化单元测试与端到端安全/合规校验
 ```
 
 ---
@@ -101,11 +105,16 @@ law-exam-review-skill/
 | 平台 / 客户端 | 推荐安装方式 |
 | :--- | :--- |
 | **腾讯 WorkBuddy 客户端** | ① 在 Releases 下载 [`law-exam-review.zip`](https://github.com/ZHOUqiyue666/law-exam-review-skill/releases/latest/download/law-exam-review.zip)（或使用仓库 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)），在客户端左侧「**技能 → 添加技能 → 上传技能**」拖拽导入；<br>② 或将 `skills/law-exam-review/` 复制到 `~/.workbuddy/skills/law-exam-review/`（Windows：`%USERPROFILE%\.workbuddy\skills\law-exam-review\`）。 |
-| **WorkBuddy 开放平台** | 目录结构与 YAML 字段（`display_name` / `description_zh` / `version: 2.3.0` / `author` / `examples_zh`）已按规范配置就绪，可直接上传 `packages/law-exam-review.zip`。 |
+| **WorkBuddy 开放平台** | 目录结构与 YAML 字段（`display_name` / `description_zh` / `version: 2.3.1` / `author` / `examples_zh`）已按规范配置就绪，可直接上传 `packages/law-exam-review.zip`。 |
 | **腾讯云 CodeBuddy IDE / CLI** | 将 `skills/law-exam-review/` 复制到全局目录 `~/.codebuddy/skills/law-exam-review/` 或当前项目 `.codebuddy/skills/law-exam-review/`。 |
 | **字节跳动 TRAE / TraeWork** | ① 在「**设置 → 技能与命令**」上传 [`packages/law-exam-review.zip`](./packages/law-exam-review.zip)；<br>② 或复制到项目 `.trae/skills/law-exam-review/` / 全局 `~/.trae-cn/skills/law-exam-review/`，亦可启用 `.agents/skills/` 自动发现。 |
 | **阿里 Qoder / 通用 Agent Skills** | 将 `skills/law-exam-review/` 复制到项目 `.agents/skills/law-exam-review/` 目录即可自动加载。 |
 | **Antigravity / Claude Code / Cursor / Codex** | ```bash<br>npx skills add ZHOUqiyue666/law-exam-review-skill<br># 或复制到本地：<br>mkdir -p .agents/skills && cp -r skills/law-exam-review .agents/skills/law-exam-review<br># Claude Code 全局：<br>mkdir -p ~/.claude/skills && cp -r skills/law-exam-review ~/.claude/skills/law-exam-review<br>``` |
+
+> **运行前提与格式避坑指南**：
+> 1. **终端 + Python 3.9+**：生成完整的 270 KB 单文件 `03_review_dashboard.html` 需要客户端具备本地终端与 Python 3.9+；若使用纯网页无终端对话环境，Agent 会交付手册、押题与 `review_data.json`，你在本地执行一行 `render_dashboard.py` 即可渲染。
+> 2. **PDF 与旧格式文件**：`.pptx`/`.docx`/`.md`/`.txt` 开箱即用零依赖；超长文字版 `.pdf` 建议本机运行 `pip install pypdf`（或装 `pdftotext`）提速；老式 `.ppt`/`.doc` 请先在 Office/WPS 中另存为 `.pptx`/`.docx`。
+> 3. **图片/扫描件法条核验**：配合 `--vision-notes vision_notes.md` 可将视觉转录法条并入 `--strict-legal` 核验。
 
 ---
 
@@ -118,10 +127,11 @@ python3 skills/law-exam-review/scripts/extract_materials.py \
   --redact-pii \
   --out ./work
 
-# 2. 校验 review_data.json 并对照原始语料执行严格法律合规审查
+# 2. 校验 review_data.json 并对照原始语料执行严格法律合规审查（含可选视觉转录稿）
 python3 skills/law-exam-review/scripts/render_dashboard.py \
   examples/criminal-law-demo/output/review_data.json \
   --corpus ./work/extracted_corpus.json \
+  [--vision-notes ./work/vision_notes.md] \
   --strict-legal \
   --validate-only
 
@@ -160,7 +170,7 @@ python3 scripts/package_skill.py
 python3 -m unittest discover -s tests -v
 ```
 
-当前包含 **17 项全链路测试**（覆盖 PPTX 播放重排与表格批注、DOCX 高亮/彩字/尾注/批注、中文条文数字归并与语境推断、ZIP 炸弹/XXE 防注入、PII 隐私扫描与脱敏、法条原文交叉核验/废止旧法拦截/默认免责与严格 CSP 注入、XSS 防注入、4–5 层导图 `subpoints`、全部 **10 主题 × 10 材质** 渲染、WorkBuddy ZIP 洁净校验以及民法/刑法严格合规端到端样例）。
+当前包含 **19 项全链路测试**（覆盖 PPTX 播放重排与表格批注、DOCX 高亮/彩字/尾注/批注、中文条文数字归并与语境推断、ZIP 炸弹/XXE 防注入、PII 隐私扫描与脱敏、法条原文交叉核验/`--vision-notes` 扫描件并入核验/废止旧法拦截/默认免责与严格 CSP 注入、Windows GBK 安全输出与导图丰度提示 `mindmap_quality`、XSS 防注入、4–5 层导图 `subpoints`、全部 **10 主题 × 10 材质** 渲染、WorkBuddy ZIP 洁净校验以及民法/刑法严格合规端到端样例）。
 
 ---
 

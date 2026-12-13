@@ -162,46 +162,63 @@ def _collect_all_statutes(data: Dict[str, Any]) -> List[str]:
     return collected
 
 
-def _build_corpus_citation_index(corpus: Dict[str, Any]) -> tuple[Set[str], Set[str]]:
+def _index_text_citations(txt: str, cites: Set[str], laws: Set[str]) -> None:
+    """Extract direct and paragraph-context normalized citations from raw text."""
+    if not txt:
+        return
+    cites.update(_extract_norm_citations(txt))
+    laws.update(_LAW_TITLE_RE.findall(txt))
+    heading_law: Optional[str] = None
+    for block in re.split(r"\n\s*\n", txt):
+        bs = block.strip()
+        if not bs:
+            continue
+        found_laws = _LAW_TITLE_RE.findall(bs)
+        if found_laws:
+            active_law: Optional[str] = found_laws[-1]
+            if re.match(r"^(?:#{1,6}\s+|\[Slide\s+\d+\])", bs):
+                heading_law = found_laws[0]
+        else:
+            active_law = heading_law
+        if active_law:
+            for bm in _BARE_CITE_SPEC_RE.finditer(bs):
+                cites.update(_expand_art_spec(active_law, bm.group(1)))
+
+
+def _build_corpus_citation_index(
+    corpus: Optional[Dict[str, Any]],
+    extra_texts: Optional[List[str]] = None,
+) -> tuple[Set[str], Set[str]]:
     cites: Set[str] = set()
     laws: Set[str] = set()
-    signals = corpus.get("signals") or {}
-    for item in signals.get("top_statutes") or []:
-        if isinstance(item, dict) and isinstance(item.get("citation"), str):
-            cites.update(_extract_norm_citations(item["citation"]))
-            laws.update(_LAW_TITLE_RE.findall(item["citation"]))
-    for rec in corpus.get("files") or []:
-        if not isinstance(rec, dict):
-            continue
-        for key in ("statutes_found", "inferred_statutes_found"):
-            for s in rec.get(key) or []:
-                if isinstance(s, str):
-                    cites.update(_extract_norm_citations(s))
-                    laws.update(_LAW_TITLE_RE.findall(s))
-        txt = rec.get("text")
-        if isinstance(txt, str) and txt:
-            cites.update(_extract_norm_citations(txt))
-            laws.update(_LAW_TITLE_RE.findall(txt))
-            heading_law: Optional[str] = None
-            for block in re.split(r"\n\s*\n", txt):
-                bs = block.strip()
-                if not bs:
-                    continue
-                found_laws = _LAW_TITLE_RE.findall(bs)
-                if found_laws:
-                    active_law: Optional[str] = found_laws[-1]
-                    if re.match(r"^(?:#{1,6}\s+|\[Slide\s+\d+\])", bs):
-                        heading_law = found_laws[0]
-                else:
-                    active_law = heading_law
-                if active_law:
-                    for bm in _BARE_CITE_SPEC_RE.finditer(bs):
-                        cites.update(_expand_art_spec(active_law, bm.group(1)))
+    if isinstance(corpus, dict):
+        signals = corpus.get("signals") or {}
+        for item in signals.get("top_statutes") or []:
+            if isinstance(item, dict) and isinstance(item.get("citation"), str):
+                cites.update(_extract_norm_citations(item["citation"]))
+                laws.update(_LAW_TITLE_RE.findall(item["citation"]))
+        for rec in corpus.get("files") or []:
+            if not isinstance(rec, dict):
+                continue
+            for key in ("statutes_found", "inferred_statutes_found"):
+                for s in rec.get(key) or []:
+                    if isinstance(s, str):
+                        cites.update(_extract_norm_citations(s))
+                        laws.update(_LAW_TITLE_RE.findall(s))
+            txt = rec.get("text")
+            if isinstance(txt, str) and txt:
+                _index_text_citations(txt, cites, laws)
+    if extra_texts:
+        for extra_txt in extra_texts:
+            if isinstance(extra_txt, str) and extra_txt.strip():
+                _index_text_citations(extra_txt, cites, laws)
     return cites, laws
 
 
 def audit_legal_compliance(
-    data: Dict[str, Any], corpus: Optional[Dict[str, Any]] = None
+    data: Dict[str, Any],
+    corpus: Optional[Dict[str, Any]] = None,
+    extra_texts: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Audit statute provenance tags, abolished-law usage, and optional corpus cross-verification."""
     all_statutes = _collect_all_statutes(data)
@@ -213,10 +230,11 @@ def audit_legal_compliance(
     seen_repealed: Set[str] = set()
     seen_unverified: Set[str] = set()
 
+    has_corpus_scope = (corpus is not None and isinstance(corpus, dict)) or bool(extra_texts)
     corpus_cites: Set[str] = set()
     corpus_laws: Set[str] = set()
-    if corpus is not None and isinstance(corpus, dict):
-        corpus_cites, corpus_laws = _build_corpus_citation_index(corpus)
+    if has_corpus_scope:
+        corpus_cites, corpus_laws = _build_corpus_citation_index(corpus, extra_texts=extra_texts)
 
     verified_count = 0
     check_needed_count = 0
@@ -243,7 +261,7 @@ def audit_legal_compliance(
                         repealed.append(msg)
                     break
 
-        if corpus is not None and has_verified:
+        if has_corpus_scope and has_verified:
             entry_cites = _extract_norm_citations(entry)
             if entry_cites:
                 if not entry_cites.issubset(corpus_cites):
@@ -257,6 +275,10 @@ def audit_legal_compliance(
                         seen_unverified.add(entry)
                         unverified_in_corpus.append(entry)
 
+    vision_queue_count = len(corpus.get("vision_queue") or []) if isinstance(corpus, dict) else 0
+    has_merged_vision = bool(extra_texts and any(isinstance(t, str) and t.strip() for t in extra_texts))
+    vision_queue_unmerged = bool(vision_queue_count > 0 and not has_merged_vision and unverified_in_corpus)
+
     status = "pass" if not (untagged or repealed or unverified_in_corpus) else "warning"
     return {
         "status": status,
@@ -266,6 +288,8 @@ def audit_legal_compliance(
         "untagged_statutes": untagged,
         "repealed_statutes": repealed,
         "unverified_in_corpus": unverified_in_corpus,
+        "vision_queue_count": vision_queue_count,
+        "vision_queue_unmerged": vision_queue_unmerged,
     }
 
 
@@ -351,6 +375,48 @@ def _mindmap_stats(node: Any) -> tuple[int, int]:
             max_child_depth = ch_depth
         total_nodes += ch_count
     return 1 + max_child_depth, total_nodes
+
+
+def _mindmap_quality_audit(node: Any) -> Dict[str, Any]:
+    """Collect advisory richness metrics (depth, node count, subpoints coverage) for mindmap."""
+    max_depth, total_nodes = _mindmap_stats(node)
+    nodes_with_subpoints = 0
+    subpoints_total = 0
+
+    def walk(n: Any) -> None:
+        nonlocal nodes_with_subpoints, subpoints_total
+        if not isinstance(n, dict):
+            return
+        sp = n.get("subpoints")
+        if isinstance(sp, list):
+            valid_sp = [item for item in sp if _is_non_empty_str(item)]
+            if valid_sp:
+                nodes_with_subpoints += 1
+                subpoints_total += len(valid_sp)
+        for ch in n.get("children") or []:
+            walk(ch)
+
+    walk(node)
+    quality_warnings: List[str] = []
+    if max_depth < 4:
+        quality_warnings.append(
+            f"思维导图深度仅 {max_depth} 层（建议细化至 4–5 层：总纲 → 编章 → 核心考点 → 要件/情形/例外子分支）"
+        )
+    if total_nodes < 12:
+        quality_warnings.append(
+            f"思维导图节点总数偏少（仅 {total_nodes} 个，建议覆盖全课核心章节与细分要件）"
+        )
+    if nodes_with_subpoints == 0:
+        quality_warnings.append(
+            "尚未填写任何节点 subpoints 小点数组（建议为关键考点补充 2–4 条可直接背诵的要件/期限/例外小点）"
+        )
+    return {
+        "max_depth": max_depth,
+        "total_nodes": total_nodes,
+        "nodes_with_subpoints": nodes_with_subpoints,
+        "subpoints_total": subpoints_total,
+        "quality_warnings": quality_warnings,
+    }
 
 
 def validate_review_data(data: Any) -> List[str]:
@@ -685,6 +751,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="extracted_corpus.json 路径（启用后自动交叉核验 [资料明确] 法条是否出自原资料）",
     )
     parser.add_argument(
+        "--vision-notes",
+        dest="vision_notes",
+        action="append",
+        default=[],
+        help="多模态视觉转录文本路径（.md/.txt，可重复传入）；自动并入 --corpus 法条交叉核验，避免图片/扫描件法条被 --strict-legal 误拦",
+    )
+    parser.add_argument(
         "--strict-legal",
         dest="strict_legal",
         action="store_true",
@@ -698,7 +771,20 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _configure_stdio_utf8() -> None:
+    """Ensure stdout/stderr never crash on Windows GBK consoles when printing UTF-8."""
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    _configure_stdio_utf8()
     args = parse_args(argv)
     data_path = Path(args.data_json).expanduser().resolve()
     if not data_path.is_file():
@@ -722,6 +808,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         except json.JSONDecodeError as exc:
             print(f"错误：extracted_corpus.json 解析失败: {exc}", file=sys.stderr)
             return 1
+
+    vision_texts: List[str] = []
+    for vp in args.vision_notes:
+        vpath = Path(vp).expanduser().resolve()
+        if not vpath.is_file():
+            print(f"错误：找不到视觉转录文件: {vpath}", file=sys.stderr)
+            return 1
+        vision_texts.append(vpath.read_text(encoding="utf-8"))
 
     if isinstance(data, dict):
         meta = data.get("meta")
@@ -766,21 +860,35 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    legal_audit = audit_legal_compliance(data, corpus=corpus_obj)
+    legal_audit = audit_legal_compliance(
+        data,
+        corpus=corpus_obj,
+        extra_texts=vision_texts or None,
+    )
     if legal_audit["status"] != "pass":
-        print("⚠️ 法律合规审查发现需核实项：", file=sys.stderr)
+        print("[WARN] 法律合规审查发现需核实项：", file=sys.stderr)
         for item in legal_audit["untagged_statutes"]:
             print(f"  - [缺少来源标签] {item}", file=sys.stderr)
         for item in legal_audit["repealed_statutes"]:
             print(f"  - [疑似已废止旧法未标历史对比] {item}", file=sys.stderr)
         for item in legal_audit["unverified_in_corpus"]:
             print(f"  - [语料交叉核验未命中] {item}", file=sys.stderr)
+        if legal_audit.get("vision_queue_unmerged"):
+            vq_cnt = legal_audit.get("vision_queue_count", 0)
+            print(
+                f"  [TIP] extracted_corpus.json 包含 {vq_cnt} 份待视觉转录的图片/扫描件；若未命中法条来自图片转录，请将转录文本保存后通过 --vision-notes <file> 传入核验。",
+                file=sys.stderr,
+            )
         if args.strict_legal:
-            print("❌ --strict-legal 严格模式已拦截：请先修正上述法条标注或核对原文后重试。", file=sys.stderr)
+            print("[ERROR] --strict-legal 严格模式已拦截：请先修正上述法条标注或核对原文后重试。", file=sys.stderr)
             return 1
 
+    mindmap_quality = _mindmap_quality_audit(data.get("mindmap"))
+    for tip in mindmap_quality["quality_warnings"]:
+        print(f"[TIP] {tip}", file=sys.stderr)
+
     if args.validate_only:
-        mm_depth, mm_count = _mindmap_stats(data["mindmap"])
+        mm_depth, mm_count = mindmap_quality["max_depth"], mindmap_quality["total_nodes"]
         print(
             json.dumps(
                 {
@@ -789,6 +897,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "priority_counts": data["stats"].get("priority_counts"),
                     "mindmap_max_depth": mm_depth,
                     "mindmap_nodes": mm_count,
+                    "mindmap_quality": mindmap_quality,
                     "flashcards": len(data["flashcards"]),
                     "predictions": len(data["predictions"]),
                     "legal_audit": legal_audit,

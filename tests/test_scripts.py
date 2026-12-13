@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -920,6 +921,198 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertIn(render_dashboard.DEFAULT_LEGAL_DISCLAIMER, rendered)
         self.assertIn('http-equiv="Content-Security-Policy"', rendered)
         self.assertIn('class="legal-footer"', rendered)
+
+    def test_v231_vision_notes_merges_into_strict_legal_audit(self) -> None:
+        payload = {
+            "meta": {"course_name": "民法视觉转录测试"},
+            "stats": {"question_types": [{"type": "简答题", "weight_pct": 100}]},
+            "mindmap": {
+                "id": "r",
+                "title": "诉讼时效",
+                "priority": "high",
+                "statutes": ["《民法典》第188条 [资料明确]"],
+            },
+            "flashcards": [
+                {
+                    "id": "fc1",
+                    "chapter": "第一章",
+                    "question_type": "简答题",
+                    "priority": "high",
+                    "front": "普通诉讼时效期间？",
+                    "back_points": ["3年"],
+                }
+            ],
+            "predictions": [
+                {
+                    "id": "p1",
+                    "question_type": "简答题",
+                    "title": "押题",
+                    "priority": "high",
+                    "rationale": "板书重点",
+                    "question": "简述普通诉讼时效期间",
+                    "scoring_points": ["3年"],
+                    "model_answer": "《民法典》第188条规定普通诉讼时效为3年。",
+                }
+            ],
+        }
+        vision_corpus = {
+            "signals": {"top_statutes": []},
+            "vision_queue": [
+                {
+                    "file_path": "/tmp/board.jpg",
+                    "file_name": "board.jpg",
+                    "role": "notes",
+                    "extraction_method": "delegate_to_agent_vision",
+                    "vision_reason": "图片文件",
+                }
+            ],
+            "files": [
+                {
+                    "file_name": "board.jpg",
+                    "role": "notes",
+                    "text": "",
+                    "statutes_found": [],
+                    "inferred_statutes_found": [],
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            data_path = tmp_dir / "review.json"
+            corpus_path = tmp_dir / "corpus.json"
+            vision_path = tmp_dir / "vision_notes.md"
+            data_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            corpus_path.write_text(json.dumps(vision_corpus, ensure_ascii=False), encoding="utf-8")
+            vision_path.write_text(
+                "## board.jpg 板书转录\n老师红笔强调《民法典》第188条：普通诉讼时效三年。\n",
+                encoding="utf-8",
+            )
+
+            proc_no_vision = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(data_path),
+                    "--corpus",
+                    str(corpus_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_no_vision.returncode, 0)
+            self.assertIn("--vision-notes", proc_no_vision.stderr)
+
+            proc_with_vision = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(data_path),
+                    "--corpus",
+                    str(corpus_path),
+                    "--vision-notes",
+                    str(vision_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_with_vision.returncode, 0, msg=proc_with_vision.stderr)
+            out_json = json.loads(proc_with_vision.stdout)
+            self.assertEqual(out_json["legal_audit"]["status"], "pass")
+
+    def test_v231_mindmap_quality_audit_and_gbk_safe_stderr(self) -> None:
+        shallow_payload = {
+            "meta": {"course_name": "浅层导图测试"},
+            "stats": {"question_types": [{"type": "简答题", "weight_pct": 100}]},
+            "mindmap": {
+                "id": "r",
+                "title": "浅层总纲",
+                "priority": "high",
+                "statutes": ["《民法典》第172条"],
+            },
+            "flashcards": [
+                {
+                    "id": "fc1",
+                    "chapter": "一",
+                    "question_type": "简答题",
+                    "priority": "high",
+                    "front": "问",
+                    "back_points": ["答"],
+                }
+            ],
+            "predictions": [
+                {
+                    "id": "p1",
+                    "question_type": "简答题",
+                    "title": "押",
+                    "priority": "high",
+                    "rationale": "依",
+                    "question": "题",
+                    "scoring_points": ["点"],
+                    "model_answer": "答",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = Path(tmp) / "shallow.json"
+            data_path.write_text(json.dumps(shallow_payload, ensure_ascii=False), encoding="utf-8")
+
+            proc_shallow = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(data_path),
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_shallow.returncode, 0, msg=proc_shallow.stderr)
+            shallow_res = json.loads(proc_shallow.stdout)
+            self.assertGreaterEqual(len(shallow_res["mindmap_quality"]["quality_warnings"]), 3)
+            self.assertIn("[TIP]", proc_shallow.stderr)
+
+            gbk_env = {**os.environ, "PYTHONIOENCODING": "gbk"}
+            proc_gbk = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(data_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                env=gbk_env,
+                check=False,
+            )
+            self.assertEqual(proc_gbk.returncode, 1)
+            stderr_txt = proc_gbk.stderr.decode("utf-8", errors="replace")
+            self.assertNotIn("UnicodeEncodeError", stderr_txt)
+            self.assertIn("[ERROR]", stderr_txt)
+
+        civil_json = DEMO_DIR / "output" / "review_data.json"
+        proc_civil = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS_DIR / "render_dashboard.py"),
+                str(civil_json),
+                "--validate-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_civil.returncode, 0, msg=proc_civil.stderr)
+        civil_res = json.loads(proc_civil.stdout)
+        self.assertEqual(civil_res["mindmap_quality"]["quality_warnings"], [])
+        self.assertGreaterEqual(civil_res["mindmap_quality"]["max_depth"], 4)
+        self.assertGreater(civil_res["mindmap_quality"]["nodes_with_subpoints"], 0)
 
 
 if __name__ == "__main__":
