@@ -8,7 +8,7 @@ description: >-
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
 description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
 description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
-version: 2.1.0
+version: 2.2.0
 author: ZHOUqiyue666
 user-invocable: true
 examples_zh:
@@ -84,8 +84,8 @@ examples_en:
 1. **课程概况与资料覆盖审计**：列明分析的文件、字数、缺漏/已视觉转录项。
 2. **任课老师立场 vs 教材通说冲突预警表**（核心高亮区）。
 3. **全局知识体系思维导图（Mermaid）**：
-   - 使用 `flowchart LR` 或 `flowchart TD`；
-   - **语法铁律**：所有含中文括号 `（）`、英文括号 `()`、冒号 `:`、斜杠 `/` 或星号 `★` 的节点文字必须使用双引号包裹，例如 `A1["法律行为效力阶梯（★★★）"]`；严禁在节点标签内写 HTML 标签（如 `<br>`）。
+   - 使用 `flowchart LR` 或 `flowchart TD`，建议组织为 **3–4 层精细结构**（课程总纲 → 章/编 → 核心考点 → 要件/情形/例外小点）；
+   - **语法铁律**：所有含中文括号 `（）`、英文括号 `()`、冒号 `:`、星号 `★`、顿号/斜杠 `/` 的节点文字必须使用双引号包裹，例如 `A1["法律行为效力阶梯（★★★）"]`；严禁在节点标签内写 HTML 标签（如 `<br>`）。
 4. **分章分级高频考点精讲**：
    - 按 `★★★ 必背` / `★★ 重点` / `★ 了解` 标注；
    - 每个核心考点包含：概念定义、构成要件/法律特征、关联法条（附来源标签）、历年真题考情、记忆口诀。
@@ -103,11 +103,11 @@ examples_en:
 
 ### 第 6 步：生成 `review_data.json` 并渲染 `03_review_dashboard.html`
 1. 依据 [output-templates.md](./references/output-templates.md) 的 JSON Schema 生成 `review_data.json`，确保覆盖：
-   - 完整的层级 `mindmap` 树（每节点含摘要、法条、老师立场提醒、真题年份、口诀）；
+   - **至少 4 层细颗粒度 `mindmap` 树**（课程根节点 → 章/编 → 核心考点 → **细分要件/期限/例外子分支 `children`**，必要时延展第 5 层），并为关键节点配备精炼的 `subpoints` 小点数组、摘要、法条、老师立场提醒、真题年份与口诀，确保思维导图可直接背诵；
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；用户也可随时在看板右上角点击 **「外观工坊」** 自选 10 套主题配色、10 种纸张纹理、护眼暖光滤镜、WCAG 对比度守护、字号疏密、考试倒计时、座右铭及方案收藏，点击 **「🔍 速查」(Ctrl+K)** 检索全站考点与核心法条，在 **「导出中心」** 导出 Anki CSV / 导图 PNG & SVG / 模考错题复盘单 / 复习备份）：
+2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；导图内置「只看章节 / 考点骨架 / 展开细点」逐层控制与节点 `subpoints` 小点开关；用户也可随时在看板右上角点击 **「外观工坊」** 自选 10 套主题配色、10 种纸张纹理、护眼暖光滤镜、WCAG 对比度守护、字号疏密、考试倒计时、座右铭及方案收藏，点击 **「🔍 速查」(Ctrl+K)** 检索全站考点与核心法条，在 **「导出中心」** 导出 Anki CSV / 含小点的 2× 导图 PNG & SVG / 模考错题复盘单 / 复习备份）：
    ```bash
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --theme classic --texture paper --out <out_dir>/03_review_dashboard.html

@@ -1003,7 +1003,9 @@
       border-radius: var(--radius-lg);
       padding: 26px 22px;
       box-shadow: var(--shadow);
-      overflow-x: auto;
+      max-height: 68vh;
+      min-height: 480px;
+      overflow: auto;
     }
 
     .gmap-scale-wrap {
@@ -1038,8 +1040,13 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-left: 48px;
+      margin-left: 44px;
     }
+
+    .gmap-branch[data-depth="1"] > .gmap-children { gap: 8px; margin-left: 40px; }
+    .gmap-branch[data-depth="2"] > .gmap-children { gap: 6px; margin-left: 34px; }
+    .gmap-branch[data-depth="3"] > .gmap-children,
+    .gmap-branch[data-depth="4"] > .gmap-children { gap: 5px; margin-left: 28px; }
 
     .gmap-node {
       display: inline-flex;
@@ -1054,6 +1061,19 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       flex-shrink: 0;
+    }
+
+    .gmap-node.has-subpoints {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .gmap-node-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .gmap-node:hover {
@@ -1102,6 +1122,62 @@
       padding: 7.5px 12px;
       max-width: 345px;
       text-wrap: balance;
+    }
+
+    .gmap-node.depth-3 {
+      font-size: 12.2px;
+      font-weight: 500;
+      border-left-width: 2px;
+      padding: 6px 11px;
+      max-width: 315px;
+      background: var(--surface-alt);
+      text-wrap: balance;
+    }
+
+    .gmap-node.depth-4 {
+      font-size: 11.5px;
+      font-weight: 400;
+      border-left-width: 2px;
+      border-left-style: dashed;
+      padding: 5px 10px;
+      max-width: 295px;
+      color: var(--muted);
+      background: var(--surface);
+      text-wrap: balance;
+    }
+
+    .gmap-subpoints {
+      list-style: none;
+      margin: 0;
+      padding: 5px 0 0 8px;
+      border-top: 1px dashed var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+      line-height: 1.44;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .gmap-node.depth-0 .gmap-subpoints {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .gmap-subpoint-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .gmap-sp-bullet {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+      opacity: 0.78;
     }
 
     .gmap-title {
@@ -1178,6 +1254,8 @@
 
     .tree-list { list-style: none; margin: 0; padding: 0; }
     .tree-children { list-style: none; margin: 4px 0 4px 16px; padding-left: 14px; border-left: 2px solid var(--tree-line); }
+    .tree-subpoints { list-style: disc; margin: 2px 0 6px 26px; padding-left: 16px; border-left: 1.5px dashed var(--border); color: var(--muted); font-size: 12px; line-height: 1.52; }
+    .tree-subpoints li { margin: 2px 0; }
     .tree-item { margin: 5px 0; }
 
     .tree-row {
@@ -1224,6 +1302,8 @@
     mark.hl { background: var(--mark-bg); color: var(--mark-fg); padding: 0 2px; border-radius: 3px; }
     .detail-section { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
     .detail-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
+    .detail-subpoints-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.65; color: var(--text); }
+    .detail-subpoints-list li { margin-bottom: 4px; }
 
     .instructor-box {
       padding: 11px 14px;
@@ -2612,6 +2692,7 @@
       body::before, body::after { display: none !important; }
       .tab-panel { display: block !important; margin-bottom: 24px; }
       .answer-panel { display: block !important; }
+      .gmap-viewport { max-height: none !important; overflow: visible !important; }
       body { background: #ffffff; color: #000000; }
       html[data-print-compact="true"] body { font-size: 10.5pt; line-height: 1.4; }
       html[data-print-compact="true"] .container { max-width: 100%; padding: 4px; }
@@ -2744,8 +2825,12 @@
             <button type="button" class="seg-btn active" data-mm-view="graph">图形脑图</button>
             <button type="button" class="seg-btn" data-mm-view="outline">大纲精读</button>
           </div>
-          <button id="expandAllBtn" type="button" class="btn">全部展开</button>
-          <button id="collapseAllBtn" type="button" class="btn">全部收起</button>
+          <label class="btn" style="cursor:pointer;">
+            <input id="mmSubpointsToggle" type="checkbox" checked style="margin-right:4px;" /> 显示小点
+          </label>
+          <button id="collapseAllBtn" type="button" class="btn">只看章节</button>
+          <button id="expandTopicsBtn" type="button" class="btn">考点骨架</button>
+          <button id="expandAllBtn" type="button" class="btn">展开细点</button>
         </div>
       </div>
 
@@ -3131,9 +3216,9 @@
       }
     ],
     "priority_counts": {
-      "high": 15,
-      "medium": 4,
-      "low": 1
+      "high": 48,
+      "medium": 17,
+      "low": 4
     }
   },
   "mindmap": {
@@ -3173,6 +3258,58 @@
             "question_types": [
               "名词解释",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch1_1_1",
+                "title": "一般成立要件（事实判断）",
+                "priority": "high",
+                "summary": "民事法律行为存在的前提条件，聚焦主体、表示与标的三大构成事实。",
+                "subpoints": [
+                  "当事人：具备至少一名或双方独立民事主体",
+                  "意思表示：发生私法效果之内在意图外化",
+                  "标的：行为所指向的具体给付或权利变动对象"
+                ],
+                "question_types": [
+                  "名词解释",
+                  "简答题"
+                ]
+              },
+              {
+                "id": "ch1_1_2",
+                "title": "第143条有效三要件",
+                "priority": "high",
+                "summary": "国家对已成立行为作出的肯定性价值评判标准。",
+                "statutes": [
+                  "《民法典》第143条 [资料明确]"
+                ],
+                "subpoints": [
+                  "行为人具有相应的民事行为能力",
+                  "意思表示真实（无欺诈、胁迫或重大误解）",
+                  "不违反强制性规定且不违背公序良俗"
+                ],
+                "question_types": [
+                  "简答题",
+                  "案例分析"
+                ]
+              },
+              {
+                "id": "ch1_1_3",
+                "title": "未成立 vs 无效的案例检索顺序",
+                "priority": "medium",
+                "summary": "严格遵守“先成立、后生效”两阶递进分析次序。",
+                "statutes": [
+                  "《民法典》第143条 [资料明确]"
+                ],
+                "subpoints": [
+                  "欠缺成立要件：不产生效力瑕疵讨论空间（可查缔约过失[待核对条文号]）",
+                  "已成立但违背第143条：转入无效/撤销/待定分类",
+                  "考试禁忌：切勿跳过成立检验直接写“合同无效”"
+                ],
+                "question_types": [
+                  "案例分析"
+                ]
+              }
             ]
           },
           {
@@ -3191,6 +3328,60 @@
             "question_types": [
               "名词解释",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch1_2_1",
+                "title": "无行为能力人独立实施（第144条）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第144条 [资料明确]"
+                ],
+                "subpoints": [
+                  "主体范围：不满8周岁未成年人及不能辨认自己行为的成年人",
+                  "法律效力：自始当然绝对无效，法定代理人追认亦不生有效后果",
+                  "实施路径：原则上由法定代理人代理实施纯获利益或其他行为"
+                ]
+              },
+              {
+                "id": "ch1_2_2",
+                "title": "通谋虚假表示与隐藏行为（第146条）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第146条 [资料明确]"
+                ],
+                "subpoints": [
+                  "表面虚假意思表示：双方通谋无真意→确定无效",
+                  "被隐藏真实行为：依照有关法律规定单独判定效力",
+                  "高频场景：阴阳合同避税、名股实债、借买卖掩盖借贷担保"
+                ]
+              },
+              {
+                "id": "ch1_2_3",
+                "title": "违法强规与违背公序良俗（第153条）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第153条 [资料明确]"
+                ],
+                "subpoints": [
+                  "违反法律、行政法规“效力性”强制规定无效（管理性规定一般有效）",
+                  "地方性法规与部门规章一般不直接作为判定合同无效依据",
+                  "公序良俗兜底：涉代孕、有偿婚姻协议、高利转贷或巨额赌债"
+                ]
+              },
+              {
+                "id": "ch1_2_4",
+                "title": "恶意串通损害他人（第154条）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第154条 [资料明确]"
+                ],
+                "subpoints": [
+                  "主观要件：双方通谋且具有损害他人利益的共同恶意",
+                  "客观后果：损害国家、集体或者第三人合法权益",
+                  "严格后果：绝对无效，不适用善意取得且须返还或追缴利益"
+                ]
+              }
             ]
           },
           {
@@ -3210,6 +3401,61 @@
             "question_types": [
               "名词解释",
               "论述题"
+            ],
+            "children": [
+              {
+                "id": "ch1_3_1",
+                "title": "重大误解（第147条）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第147条 [资料明确]"
+                ],
+                "subpoints": [
+                  "系表意人自发陷入认识错误，致表示与真意实质不符",
+                  "经典场景：标的物核心性质认错、小数点或价位误标",
+                  "救济特点：除斥期间最短，仅90日（防交易关系长期悬而未决）"
+                ]
+              },
+              {
+                "id": "ch1_3_2",
+                "title": "当事人欺诈与第三人欺诈（第148–149条）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第148条 [资料明确]",
+                  "《民法典》第149条 [资料明确]"
+                ],
+                "subpoints": [
+                  "构成：故意告知虚假情况或隐瞒真实情况诱使对方违背真意",
+                  "第三人欺诈规则：相对人“知道或应当知道”欺诈事实时方可撤销",
+                  "区分于虚假表示：受欺诈方有真实交易外观但形成动机遭扭曲"
+                ]
+              },
+              {
+                "id": "ch1_3_3",
+                "title": "胁迫（第150条）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第150条 [资料明确]"
+                ],
+                "subpoints": [
+                  "以给自然人生命健康荣誉财产或法人名誉财产造成损害相威胁",
+                  "第三人胁迫保护更严：无论相对人是否知情，受胁迫方一律可撤销",
+                  "须违背真实意思表示且胁迫行为与订立行为之间具因果关系"
+                ]
+              },
+              {
+                "id": "ch1_3_4",
+                "title": "显失公平（第151条）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第151条 [资料明确]"
+                ],
+                "subpoints": [
+                  "双重要件兼备：主观“乘人之危/利用缺乏判断能力”+客观严重失衡",
+                  "审查时点：以民事法律行为“成立时”是否明显失衡为准",
+                  "正常市场价格大幅涨跌不属于成立时显失公平"
+                ]
+              }
             ]
           },
           {
@@ -3227,6 +3473,47 @@
               "名词解释",
               "简答题",
               "案例分析"
+            ],
+            "children": [
+              {
+                "id": "ch1_4_1",
+                "title": "90日短期间：重大误解（第152条第1款）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第152条 [资料明确]"
+                ],
+                "subpoints": [
+                  "起算点：自知道或者应当知道撤销事由之日起计算90日",
+                  "性质：不变期间（除斥期间），不适用中止、中断或延长",
+                  "行使途径：须向人民法院或者仲裁机构请求撤销，不可仅私下通知"
+                ]
+              },
+              {
+                "id": "ch1_4_2",
+                "title": "1年期间：欺诈、胁迫与显失公平",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第152条 [资料明确]"
+                ],
+                "subpoints": [
+                  "欺诈与显失公平：自知道或者应当知道撤销事由之日起算1年",
+                  "胁迫特殊起算：自“胁迫行为终止之日”起算1年（保障脱离控制）",
+                  "除斥期间内明知事由仍继续履行的，视为放弃撤销权"
+                ]
+              },
+              {
+                "id": "ch1_4_3",
+                "title": "5年最长封顶期间（客观除斥期间）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第152条 [资料明确]"
+                ],
+                "subpoints": [
+                  "起算点：自民事法律行为“发生之日”起算，满5年一律消灭",
+                  "独立适用：不论当事人是否实际发现瑕疵，均不突破5年红线",
+                  "易混辨析：切勿将5年除斥期间误答为“3年普通诉讼时效”"
+                ]
+              }
             ]
           },
           {
@@ -3243,6 +3530,34 @@
             "question_types": [
               "案例分析",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch1_5_1",
+                "title": "限制行为能力人超限行为（第145条）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第145条 [资料明确]"
+                ],
+                "subpoints": [
+                  "纯获利益或与年龄智力精神健康状况相适应行为→直接有效",
+                  "超限行为效力待定，需法定代理人追认后生效（催告30日默示拒绝）",
+                  "善意相对人在追认前可通知撤销，使行为确定归于无效"
+                ]
+              },
+              {
+                "id": "ch1_5_2",
+                "title": "第157条返还财产与折价补偿",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第157条 [资料明确]"
+                ],
+                "subpoints": [
+                  "原则返还原物；不能返还或者没有必要返还的，应当折价补偿",
+                  "有过错方赔偿对方所受信赖利益损失；双方有过错各自承担相应责任",
+                  "合同仲裁条款与清理结算条款具有独立性，不因主合同无效而失灵"
+                ]
+              }
             ]
           }
         ]
@@ -3270,6 +3585,47 @@
             "question_types": [
               "名词解释",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch2_1_1",
+                "title": "被代理人追认权",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第171条 [资料明确]"
+                ],
+                "subpoints": [
+                  "性质：形成权，追认意思须到达相对人时方才发生效果",
+                  "追认生效：代理行为溯及自始对被代理人产生有权代理效果",
+                  "明确拒绝：行为确定对本人不生效，转由善意相对人向代理人索赔"
+                ]
+              },
+              {
+                "id": "ch2_1_2",
+                "title": "相对人30日催告权",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第171条 [资料明确]"
+                ],
+                "subpoints": [
+                  "主体广泛：不论相对人是否善意，均享有催告被代理人的权利",
+                  "催告期限：被代理人应当自收到通知之日起30日内作出是否追认答复",
+                  "关键效果：被代理人未作表示（沉默）的，“视为拒绝追认”"
+                ]
+              },
+              {
+                "id": "ch2_1_3",
+                "title": "善意相对人撤销权",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第171条 [资料明确]"
+                ],
+                "subpoints": [
+                  "主体严格限定：仅限“善意”相对人（知情之恶意相对人无权撤销）",
+                  "时间界限：须在被代理人作出追认之前以通知方式行使",
+                  "行使后果：无权代理行为确定归于消灭，阻断本人后续追认可能"
+                ]
+              }
             ]
           },
           {
@@ -3287,6 +3643,80 @@
               "简答题",
               "案例分析",
               "名词解释"
+            ],
+            "children": [
+              {
+                "id": "ch2_2_1",
+                "title": "前提要件：构成无权代理",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第172条 [资料明确]"
+                ],
+                "subpoints": [
+                  "行为人以被代理人名义独立向第三人作出意思表示",
+                  "客观存在自始无代理权、超越授权范围或代理权已终止事实",
+                  "排除以自己名义签约或纯属冒名欺诈的职务外个人犯罪"
+                ]
+              },
+              {
+                "id": "ch2_2_2",
+                "title": "客观要件：存在授权权利外观",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第172条 [资料明确]"
+                ],
+                "subpoints": [
+                  "外观须在客观上足以令一般理性第三人相信行为人有代理权",
+                  "不能仅凭行为人口头声称有授权而缺乏物理或交易凭证支撑"
+                ],
+                "children": [
+                  {
+                    "id": "ch2_2_2_1",
+                    "title": "文书公章类外观凭证",
+                    "priority": "high",
+                    "subpoints": [
+                      "持有盖有真实公章之空白合同书、介绍信或授权委托书",
+                      "离职业务员持未收回之有效工牌或历史加盖公章授权文件"
+                    ]
+                  },
+                  {
+                    "id": "ch2_2_2_2",
+                    "title": "容忍与持续交易外观",
+                    "priority": "medium",
+                    "subpoints": [
+                      "本人明知他人以自己名义从事交易而未作否认表示",
+                      "过去长期认可代理下单，撤权后未及时通知老客户"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "ch2_2_3",
+                "title": "主观要件：相对人善意且无过失",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第172条 [资料明确]"
+                ],
+                "subpoints": [
+                  "善意：缔约时不知且不应当知道行为人欠缺真实代理权",
+                  "无过失：已尽商业往来应有的合理形式审查或核验义务",
+                  "举证分配：通常由被代理人举证反驳相对人存在恶意或重大过失"
+                ]
+              },
+              {
+                "id": "ch2_2_4",
+                "title": "冲突核心：被代理人可归责性（诱因说）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第172条 [资料明确]"
+                ],
+                "instructor_note": "本课老师PPT第3讲及备注重点锁定：必须检验“本人可归责性”第四要件！",
+                "subpoints": [
+                  "本人自身管理疏失或外观提供行为促成了权利外观之形成或存续",
+                  "抗辩出路：公章被盗且本人保管妥当并在合理时间报案公示→不构表见代理",
+                  "成立效果：直接发生有权代理效果，本人对相对人承担合同履行或违约责任"
+                ]
+              }
             ]
           }
         ]
@@ -3318,6 +3748,48 @@
               "案例分析",
               "名词解释",
               "论述题"
+            ],
+            "children": [
+              {
+                "id": "ch3_1_1",
+                "title": "负担行为（债权合同）有效定性",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第597条 [资料明确]"
+                ],
+                "subpoints": [
+                  "彻废原《合同法》第51条旧规：无权处分他人之物所订买卖合同“有效”",
+                  "只要满足第143条一般生效要件，合同效力不受无处分权影响",
+                  "不管买受人是善意还是恶意，原则均承认双方债权合同有效"
+                ]
+              },
+              {
+                "id": "ch3_1_2",
+                "title": "处分行为（物权变动）待定与转归",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]",
+                  "《民法典》第597条 [资料明确]"
+                ],
+                "subpoints": [
+                  "交付或登记时欠缺处分权的，所有权不能依常规合意直接转移",
+                  "治愈路径一：事后经真正权利人追认，或无权处分人后来取得处分权",
+                  "治愈路径二：符合《民法典》第311条善意取得要件→直接原始取得物权"
+                ]
+              },
+              {
+                "id": "ch3_1_3",
+                "title": "所有权未能转移的买受人违约救济",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第597条 [资料明确]"
+                ],
+                "subpoints": [
+                  "因出卖人未取得处分权致使标的物所有权不能转移→构成履行违约",
+                  "买受人有权依第597条直接请求解除合同，并追究违约损害赔偿",
+                  "对比优势：得主张高额可得履行利益赔偿，而非低额缔约过失赔偿"
+                ]
+              }
             ]
           },
           {
@@ -3334,6 +3806,59 @@
               "案例分析",
               "论述题",
               "名词解释"
+            ],
+            "children": [
+              {
+                "id": "ch3_2_1",
+                "title": "要件一：受让人受让时为善意",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]"
+                ],
+                "subpoints": [
+                  "判断标准：受让人不知转让人无权处分且在受让时没有重大过失",
+                  "判定时间：以动产“完成交付时”或者不动产“申请/完成登记时”为准",
+                  "阻却情景：不动产登记簿存在有效异议登记或预告登记的，通常否定善意"
+                ]
+              },
+              {
+                "id": "ch3_2_2",
+                "title": "要件二：以合理的价格转让",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]"
+                ],
+                "subpoints": [
+                  "本质在于限制为有偿交易：赠与、继承等无偿取得行为彻底排除在外",
+                  "价格高低参照转让当时当地市场交易价格、双方交易方式和习惯",
+                  "明显不合理低价（如远低于市价且无正当理由）视为欠缺合理对价要件"
+                ]
+              },
+              {
+                "id": "ch3_2_3",
+                "title": "要件三：依法已完成登记或交付公示",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]"
+                ],
+                "subpoints": [
+                  "不动产：必须已完成不动产权属转移登记（仅交房未过户不构成）",
+                  "动产交付：现实交付、简易交付、指示交付均属合法有效的交付形态",
+                  "重要限制：仅以“占有改定”方式交付动产原则上不支持善意取得[待核对条文号]"
+                ]
+              },
+              {
+                "id": "ch3_2_4",
+                "title": "善意取得法律后果（原始取得与追偿）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]"
+                ],
+                "subpoints": [
+                  "受让人基于法律直接规定取得所有权（属原始取得），原担保物权原则消灭",
+                  "原所有权人权利消灭，仅有权向实施无权处分的出卖人请求赔偿损失"
+                ]
+              }
             ]
           },
           {
@@ -3349,6 +3874,48 @@
             "mnemonic": "遗失原则不善取，两年追回；拍卖经营者买得需付对价",
             "question_types": [
               "案例分析"
+            ],
+            "children": [
+              {
+                "id": "ch3_3_1",
+                "title": "委托物 vs 脱手物前置界分（案例分水岭）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第311条 [资料明确]",
+                  "《民法典》第312条 [资料明确]"
+                ],
+                "subpoints": [
+                  "委托物（借用/租赁/保管）：因原权利人自己交付风险所致→可适用善意取得",
+                  "脱手物（遗失/被盗/被抢夺）：非基于原权利人意愿脱离占有→原则不适用善取",
+                  "解题第一步：必须先定性财产因“借出”还是“丢失/被偷”流落他人手中"
+                ]
+              },
+              {
+                "id": "ch3_3_2",
+                "title": "2年追回除斥期间与起算规则",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第312条 [资料明确]"
+                ],
+                "subpoints": [
+                  "起算点：自权利人“知道或者应当知道受让人”之日起算2年内主张",
+                  "不是从物品遗失当日起算，且2年期间性质属除斥期间（无中断）",
+                  "超过2年未请求返还的，受让人最终保有所有权，失主仅向处分人索赔"
+                ]
+              },
+              {
+                "id": "ch3_3_3",
+                "title": "拍卖或经营者处购得之有偿回复例外",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第312条 [资料明确]"
+                ],
+                "subpoints": [
+                  "适用情景：受让人通过正规拍卖或向具有经营资格的经营者购买",
+                  "偿还前提：权利人请求返还原物时，必须先支付受让人所付的购买费用",
+                  "二次追偿：权利人向善意买受人支付费用后，有权向无权处分人全额追偿"
+                ]
+              }
             ]
           }
         ]
@@ -3381,6 +3948,46 @@
               "简答题",
               "名词解释",
               "案例分析"
+            ],
+            "children": [
+              {
+                "id": "ch4_1_1",
+                "title": "情势变更实体成立条件",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第533条 [资料明确]"
+                ],
+                "subpoints": [
+                  "时间要求：发生在合同成立之后、履行完毕之前",
+                  "原因限定：合同基础发生订约时无法预见且“不属于商业风险”的重大变化",
+                  "结果阈值：继续履行虽并非绝对不能，但对一方当事人“明显不公平”"
+                ]
+              },
+              {
+                "id": "ch4_1_2",
+                "title": "第533条“再协商”必经前置程序",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第533条 [资料明确]"
+                ],
+                "subpoints": [
+                  "受损一方不得直接发函单方宣布解除或拒绝履行合同",
+                  "必须先请求对方在合理期限内基于诚实信用原则“重新协商”",
+                  "只有在合理期限内协商不成的，方可诉请人民法院或仲裁机构裁判"
+                ]
+              },
+              {
+                "id": "ch4_1_3",
+                "title": "法律效果：变更合同优先于解除",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第533条 [资料明确]"
+                ],
+                "subpoints": [
+                  "法院或仲裁机构根据案件实际情况综合权衡，优先考量调价或展期变更",
+                  "仅在变更仍无法实现合同目的或恢复公平时，方才判决解除合同"
+                ]
+              }
             ]
           },
           {
@@ -3397,6 +4004,35 @@
             "mnemonic": "不可抗力不能履直接免，情势变更还能履显不公",
             "question_types": [
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch4_2_1",
+                "title": "不可抗力三性与迟延履行例外（第590条）",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第590条 [资料明确]"
+                ],
+                "subpoints": [
+                  "三性认定：不能预见、不能避免且不能克服的客观情况（自然灾害/战乱等）",
+                  "程序义务：须及时通知对方减少损失并在合理期限内提供证明",
+                  "⚠️ 刚性例外：当事人“迟延履行后”发生不可抗力的，不免除违约责任"
+                ]
+              },
+              {
+                "id": "ch4_2_2",
+                "title": "不可抗力 vs 情势变更四大维度对比",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第533条 [资料明确]",
+                  "《民法典》第590条 [资料明确]"
+                ],
+                "subpoints": [
+                  "履行可能：不可抗力常导致全部/部分不能履行；情势变更尚可履行但显不公",
+                  "权利属性：不可抗力属法定免责及可单方解约；情势变更须经协商→司法裁判",
+                  "风险界线：不可抗力亦可能转化为情势变更（如履行虽可行但成本暴涨百倍）"
+                ]
+              }
             ]
           },
           {
@@ -3414,6 +4050,34 @@
             "question_types": [
               "简答题",
               "名词解释"
+            ],
+            "children": [
+              {
+                "id": "ch4_3_1",
+                "title": "第577条严格责任（无过错归责）",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第577条 [资料明确]"
+                ],
+                "subpoints": [
+                  "不履行或不合约定履行即承担违约责任，不问违约方主观是否有过错",
+                  "违约救济体系：继续履行、采取补救措施（修理重作换货）或者赔偿损失",
+                  "特别合同（如无偿保管、赠与等）分则另有过错归责规定的从其规定"
+                ]
+              },
+              {
+                "id": "ch4_3_2",
+                "title": "第585条违约金性质与酌减标准",
+                "priority": "medium",
+                "statutes": [
+                  "《民法典》第585条 [资料明确]"
+                ],
+                "subpoints": [
+                  "性质定位：以“补偿性为主、惩罚性为辅”，预定赔偿损失总额",
+                  "增减规则：约定低于损失的请求增加；过分高于损失（常参考超30%）请求酌减",
+                  "程序要点：法院一般不主动越权调低违约金，须由违约方提出减少请求"
+                ]
+              }
             ]
           },
           {
@@ -3432,6 +4096,54 @@
             "question_types": [
               "案例分析",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch4_4_1",
+                "title": "第586条定金20%上限与实践性",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第586条 [资料明确]"
+                ],
+                "subpoints": [
+                  "实践合同属性：自“实际交付定金时”成立并按实交数额发生效力",
+                  "法定封顶红线：约定定金数额不得超过主合同标的额的20%",
+                  "超额部分效力：超过20%部分不产生定金效力，作预付款退回"
+                ]
+              },
+              {
+                "id": "ch4_4_2",
+                "title": "第587条定金罚则与第588条择一竞合",
+                "priority": "high",
+                "statutes": [
+                  "《民法典》第587条 [资料明确]",
+                  "《民法典》第588条 [资料明确]"
+                ],
+                "subpoints": [
+                  "第587条罚则：给付方违约不退定金；收受方违约“双倍返还定金”",
+                  "第588条第1款：违约金与定金并存时，守约方“只能选择适用其一”"
+                ],
+                "children": [
+                  {
+                    "id": "ch4_4_2_1",
+                    "title": "计算陷阱1：超20%基数剥离后再乘2",
+                    "priority": "high",
+                    "subpoints": [
+                      "100万合同约交30万定金：仅20万生定金效力，超额10万退本金",
+                      "卖方违约退还总额=20万×2（定金罚则）+10万（退超额）=50万元"
+                    ]
+                  },
+                  {
+                    "id": "ch4_4_2_2",
+                    "title": "计算陷阱2：选违约金退定金 / 选定金补差额",
+                    "priority": "high",
+                    "subpoints": [
+                      "选违约金时：定金应原数返还（不得再双倍罚），仅收违约金+本金",
+                      "第588条第2款补差：适用定金不足以弥补实际损失的，可另索赔偿差额"
+                    ]
+                  }
+                ]
+              }
             ]
           },
           {
@@ -3446,6 +4158,46 @@
             "question_types": [
               "名词解释",
               "简答题"
+            ],
+            "children": [
+              {
+                "id": "ch4_5_1",
+                "title": "缔约过失责任与信赖利益",
+                "priority": "low",
+                "statutes": [
+                  "《民法典》第500条 [待核对条文号]"
+                ],
+                "subpoints": [
+                  "适用阶段：合同未成立、无效或被撤销（赔偿实际损失等信赖利益）",
+                  "法定类型：假借订立恶意磋商、故意隐瞒重要事实、泄露商业秘密"
+                ]
+              },
+              {
+                "id": "ch4_5_2",
+                "title": "同时履行抗辩权与不安抗辩",
+                "priority": "low",
+                "statutes": [
+                  "《民法典》第525条 [待核对条文号]",
+                  "《民法典》第527条 [待核对条文号]"
+                ],
+                "subpoints": [
+                  "同时履行：互负债务无先后顺序，一方在对方未履行前有权拒绝其履行请求",
+                  "不安抗辩：先履行方有确切证据证明对方经营恶化或丧失信誉时得中止履行"
+                ]
+              },
+              {
+                "id": "ch4_5_3",
+                "title": "无因管理与债权人代位权",
+                "priority": "low",
+                "statutes": [
+                  "《民法典》第979条 [待核对条文号]",
+                  "《民法典》第535条 [待核对条文号]"
+                ],
+                "subpoints": [
+                  "无因管理：无合法/约定义务为避免他人利益受损而管理→可索必要费用",
+                  "代位权：债务人怠于行使到期债权影响债权人实现→以自己名义直接主张"
+                ]
+              }
             ]
           }
         ]
@@ -4780,17 +5532,22 @@
       const allNodes = [];
       const nodeParentMap = {};
       const nodeBranchColor = {};
-      function indexTree(node, branchIdx, parentNode) {
+      const nodeDepthMap = {};
+      let maxMindmapDepth = 0;
+      function indexTree(node, branchIdx, parentNode, depth) {
+        const d = Number(depth || 0);
         allNodes.push(node);
+        nodeDepthMap[node.id] = d;
+        if (d > maxMindmapDepth) maxMindmapDepth = d;
         if (parentNode) nodeParentMap[node.id] = parentNode;
         nodeBranchColor[node.id] = branchIdx >= 0 ? BRANCH_COLORS[branchIdx % BRANCH_COLORS.length] : "var(--primary)";
         if (Array.isArray(node.children)) {
           node.children.forEach(function (ch, idx) {
-            indexTree(ch, branchIdx === -1 ? idx : branchIdx, node);
+            indexTree(ch, branchIdx === -1 ? idx : branchIdx, node, d + 1);
           });
         }
       }
-      indexTree(REVIEW_DATA.mindmap, -1, null);
+      indexTree(REVIEW_DATA.mindmap, -1, null, 0);
 
       const pCounts = (REVIEW_DATA.stats && REVIEW_DATA.stats.priority_counts) || {
         high: allNodes.filter(function (n) { return n.priority === "high"; }).length,
@@ -4802,7 +5559,7 @@
         '<span class="kpi-dot-stat"><span class="kpi-dot high"></span>' + pCounts.high + " 必背</span>" +
         '<span class="kpi-dot-stat"><span class="kpi-dot medium"></span>' + pCounts.medium + " 重点</span>" +
         '<span class="kpi-dot-stat"><span class="kpi-dot low"></span>' + pCounts.low + " 了解</span>" +
-        '<span style="color:var(--muted);font-size:12px;">共 ' + allNodes.length + " 个知识节点</span>";
+        '<span style="color:var(--muted);font-size:12px;">共 ' + allNodes.length + " 个知识节点 · " + (maxMindmapDepth + 1) + " 层细化</span>";
 
       const qtypes = (REVIEW_DATA.stats && REVIEW_DATA.stats.question_types) || [];
       const totalPct = qtypes.reduce(function (acc, item) { return acc + Number(item.weight_pct || 0); }, 0) || 100;
@@ -4854,13 +5611,24 @@
       let nodeNotes = safeGetStorage(NODE_NOTES_KEY, {});
       if (!nodeNotes || typeof nodeNotes !== "object") nodeNotes = {};
 
-      const expandedIds = new Set([REVIEW_DATA.mindmap.id]);
+      const expandedIds = new Set();
+      allNodes.forEach(function (n) {
+        if ((nodeDepthMap[n.id] || 0) <= 1) expandedIds.add(n.id);
+      });
       if (Array.isArray(REVIEW_DATA.mindmap.children)) {
-        REVIEW_DATA.mindmap.children.forEach(function (c) { expandedIds.add(c.id); });
+        REVIEW_DATA.mindmap.children.forEach(function (ch) {
+          if (Array.isArray(ch.children)) {
+            const firstTopic = ch.children.find(function (t) {
+              return Array.isArray(t.children) && t.children.length > 0;
+            });
+            if (firstTopic) expandedIds.add(firstTopic.id);
+          }
+        });
       }
       let selectedNodeId = REVIEW_DATA.mindmap.id;
       let mmPrioFilter = "all";
       let mmSearchQuery = "";
+      let mmShowSubpoints = true;
 
       function nodeMatchesSearch(node, q) {
         if (!q) return true;
@@ -4868,6 +5636,7 @@
         return [
           node.title || "",
           node.summary || "",
+          (node.subpoints || []).join(" "),
           node.instructor_note || "",
           node.mnemonic || "",
           (node.statutes || []).join(" "),
@@ -4951,6 +5720,11 @@
         const summaryBlock = node.summary
           ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>"
           : "";
+        const subpointsBlock = (Array.isArray(node.subpoints) && node.subpoints.length)
+          ? '<div class="detail-section"><span class="detail-label">细分要点拆解</span><ul class="detail-subpoints-list">' +
+            node.subpoints.map(function (sp) { return "<li>" + escapeHtml(sp) + "</li>"; }).join("") +
+            "</ul></div>"
+          : "";
 
         const xrefs = findCrossLinks(node);
         const xrefChips = [];
@@ -4978,12 +5752,12 @@
           "</div>";
 
         if (!wideLayout) {
-          return headerBlock + summaryBlock + instructorHtml + statutesHtml + mnemonicHtml + xrefBlock + noteBlock;
+          return headerBlock + summaryBlock + subpointsBlock + instructorHtml + statutesHtml + mnemonicHtml + xrefBlock + noteBlock;
         }
         return (
           headerBlock +
           '<div class="gmap-detail-grid">' +
-            "<div>" + summaryBlock + instructorHtml + xrefBlock + "</div>" +
+            "<div>" + summaryBlock + subpointsBlock + instructorHtml + xrefBlock + "</div>" +
             "<div>" + statutesHtml + mnemonicHtml + noteBlock + "</div>" +
           "</div>"
         );
@@ -5003,13 +5777,16 @@
         const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
         const isSelected = selectedNodeId === node.id;
         const branchColor = nodeBranchColor[node.id] || "var(--primary)";
-        const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : "depth-2";
+        const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : depth === 2 ? "depth-2" : depth === 3 ? "depth-3" : "depth-4";
         const borderStyle = depth > 0 ? ' style="border-left-color:' + escapeHtml(branchColor) + ';"' : "";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
         const isMastered = isNodeMastered(node);
+        const subpoints = (mmShowSubpoints && Array.isArray(node.subpoints)) ? node.subpoints : [];
+        const hasSubpointsCls = subpoints.length ? " has-subpoints" : "";
 
         let htmlStr = '<div class="gmap-branch" data-depth="' + depth + '" data-branch-color="' + escapeHtml(branchColor) + '">';
-        htmlStr += '<div class="gmap-node ' + depthCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
+        htmlStr += '<div class="gmap-node ' + depthCls + hasSubpointsCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
+        htmlStr += '<div class="gmap-node-head">';
         htmlStr += '<span class="prio-dot-node ' + escapeHtml(node.priority) + '"></span>';
         htmlStr += '<span class="gmap-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
         if (node.instructor_note && depth > 0) {
@@ -5024,6 +5801,14 @@
         if (hasChildren) {
           htmlStr += '<button type="button" class="gmap-toggle" data-toggle-id="' + escapeHtml(node.id) + '" title="展开/收起">' +
             (isExpanded ? "−" : "+" + visibleChildren.length) + "</button>";
+        }
+        htmlStr += "</div>";
+        if (subpoints.length) {
+          htmlStr += '<ul class="gmap-subpoints">' +
+            subpoints.map(function (sp) {
+              return '<li class="gmap-subpoint-item"><span class="gmap-sp-bullet" style="background:' + escapeHtml(branchColor) + ';"></span><span>' + highlightText(sp, mmSearchQuery) + "</span></li>";
+            }).join("") +
+            "</ul>";
         }
         htmlStr += "</div>";
 
@@ -5066,8 +5851,9 @@
             const y2 = (cRect.top + cRect.height / 2 - canvasRect.top) / scale;
             const mx = (x1 + x2) / 2;
             const strokeColor = childBranch.getAttribute("data-branch-color") || branch.getAttribute("data-branch-color") || "var(--primary)";
-            const strokeW = depth === 0 ? "2.4" : "1.8";
-            const strokeOp = depth === 0 ? "0.62" : "0.48";
+            const strokeW = depth === 0 ? "2.4" : depth === 1 ? "1.8" : depth === 2 ? "1.4" : "1.15";
+            const strokeOp = depth === 0 ? "0.66" : depth === 1 ? "0.52" : "0.42";
+            const dotR = depth >= 2 ? "2.1" : "2.8";
 
             svgItems.push(
               '<path d="M ' + x1.toFixed(1) + " " + y1.toFixed(1) +
@@ -5078,11 +5864,22 @@
               '" stroke-width="' + strokeW + '" stroke-linecap="round" stroke-opacity="' + strokeOp + '" />'
             );
             svgItems.push(
-              '<circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="2.8" fill="' + escapeHtml(strokeColor) + '" fill-opacity="0.72" />'
+              '<circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="' + dotR + '" fill="' + escapeHtml(strokeColor) + '" fill-opacity="0.72" />'
             );
           });
         });
         svg.innerHTML = svgItems.join("");
+      }
+
+      let gmapCenteredOnce = false;
+      function centerGmapViewport() {
+        const vp = document.getElementById("gmapViewport");
+        const rootEl = vp ? vp.querySelector(".gmap-node.depth-0") : null;
+        if (!vp || !rootEl) return;
+        const vpRect = vp.getBoundingClientRect();
+        const rRect = rootEl.getBoundingClientRect();
+        const targetTop = vp.scrollTop + (rRect.top + rRect.height / 2 - vpRect.top) - vp.clientHeight / 2;
+        vp.scrollTop = Math.max(0, Math.round(targetTop));
       }
 
       function applyZoom() {
@@ -5097,7 +5894,7 @@
         applyZoom();
       });
       document.getElementById("zoomOutBtn").addEventListener("click", function () {
-        gmapZoom = Math.max(0.65, Math.round((gmapZoom - 0.1) * 10) / 10);
+        gmapZoom = Math.max(0.50, Math.round((gmapZoom - 0.1) * 10) / 10);
         applyZoom();
       });
       document.getElementById("zoomResetBtn").addEventListener("click", function () {
@@ -5112,9 +5909,10 @@
           if (!vp || !canvas) return;
           const avail = Math.max(320, vp.clientWidth - 48);
           const naturalW = Math.max(1, canvas.scrollWidth);
-          gmapZoom = Math.min(1.0, Math.max(0.65, Math.floor((avail / naturalW) * 20) / 20));
+          gmapZoom = Math.min(1.0, Math.max(0.50, Math.floor((avail / naturalW) * 20) / 20));
           applyZoom();
           vp.scrollLeft = 0;
+          window.requestAnimationFrame(centerGmapViewport);
         });
       }
 
@@ -5125,24 +5923,30 @@
         let active = false;
         let dragged = false;
         let startX = 0;
-        let startScroll = 0;
+        let startY = 0;
+        let startScrollLeft = 0;
+        let startScrollTop = 0;
         vp.addEventListener("mousedown", function (e) {
           if (e.button !== 0) return;
           if (e.target.closest("button, a, input, textarea, select")) return;
           active = true;
           dragged = false;
           startX = e.clientX;
-          startScroll = vp.scrollLeft;
+          startY = e.clientY;
+          startScrollLeft = vp.scrollLeft;
+          startScrollTop = vp.scrollTop;
         });
         window.addEventListener("mousemove", function (e) {
           if (!active) return;
           const dx = e.clientX - startX;
-          if (!dragged && Math.abs(dx) > 5) {
+          const dy = e.clientY - startY;
+          if (!dragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
             dragged = true;
             vp.classList.add("dragging");
           }
           if (dragged) {
-            vp.scrollLeft = startScroll - dx;
+            vp.scrollLeft = startScrollLeft - dx;
+            vp.scrollTop = startScrollTop - dy;
           }
         });
         function finishDrag() {
@@ -5165,6 +5969,7 @@
         const bColor = nodeBranchColor[node.id] || "var(--primary)";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
         const isMastered = isNodeMastered(node);
+        const subpoints = (mmShowSubpoints && Array.isArray(node.subpoints)) ? node.subpoints : [];
 
         let htmlStr = '<li class="tree-item">';
         htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
@@ -5179,6 +5984,13 @@
         if (isMastered) htmlStr += '<span class="mastered-flag" title="关联闪卡已全部掌握">✓</span>';
         htmlStr += prioBadge(node.priority);
         htmlStr += "</span></div>";
+        if (subpoints.length) {
+          htmlStr += '<ul class="tree-subpoints">' +
+            subpoints.map(function (sp) {
+              return '<li>' + highlightText(sp, mmSearchQuery) + "</li>";
+            }).join("") +
+            "</ul>";
+        }
         if (hasChildren && isExpanded) {
           htmlStr += '<ul class="tree-children">' + visibleChildren.map(renderTreeNode).join("") + "</ul>";
         }
@@ -5196,7 +6008,13 @@
           if (!skipDetailRebuild) {
             document.getElementById("gmapDetailCard").innerHTML = buildNodeDetailHtml(selectedNode, true);
           }
-          window.requestAnimationFrame(drawGmapLinks);
+          window.requestAnimationFrame(function () {
+            drawGmapLinks();
+            if (!gmapCenteredOnce) {
+              gmapCenteredOnce = true;
+              centerGmapViewport();
+            }
+          });
         } else {
           const treeHtml = renderTreeNode(REVIEW_DATA.mindmap);
           document.getElementById("mindmapTree").innerHTML = treeHtml
@@ -5287,12 +6105,32 @@
       document.getElementById("expandAllBtn").addEventListener("click", function () {
         allNodes.forEach(function (n) { expandedIds.add(n.id); });
         renderMindmap();
+        window.requestAnimationFrame(centerGmapViewport);
       });
+      const expandTopicsBtnEl = document.getElementById("expandTopicsBtn");
+      if (expandTopicsBtnEl) {
+        expandTopicsBtnEl.addEventListener("click", function () {
+          expandedIds.clear();
+          allNodes.forEach(function (n) {
+            if ((nodeDepthMap[n.id] || 0) <= 1) expandedIds.add(n.id);
+          });
+          renderMindmap();
+          window.requestAnimationFrame(centerGmapViewport);
+        });
+      }
       document.getElementById("collapseAllBtn").addEventListener("click", function () {
         expandedIds.clear();
         expandedIds.add(REVIEW_DATA.mindmap.id);
         renderMindmap();
+        window.requestAnimationFrame(centerGmapViewport);
       });
+      const mmSubpointsToggleEl = document.getElementById("mmSubpointsToggle");
+      if (mmSubpointsToggleEl) {
+        mmSubpointsToggleEl.addEventListener("change", function (e) {
+          mmShowSubpoints = Boolean(e.target.checked);
+          renderMindmap();
+        });
+      }
       document.querySelectorAll(".mm-prio-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           mmPrioFilter = btn.getAttribute("data-prio");
@@ -6099,12 +6937,15 @@
           low: cs.getPropertyValue("--low-fg").trim() || "#162c4d"
         };
 
-        const rowH = 44;
-        const colStep = 268;
-        const boxW = 218;
+        const rowH = 40;
+        const spRowH = 30;
+        const colStep = 278;
+        const boxW = 232;
         const boxH = 30;
+        const spBoxH = 23;
         const topPad = 68;
         const leftPad = 34;
+        const showSpInSvg = (typeof mmShowSubpoints === "undefined" || mmShowSubpoints);
         let leafY = topPad;
         let maxDepth = 0;
         const laidNodes = [];
@@ -6112,31 +6953,44 @@
 
         function layoutNode(node, depth, bIdx) {
           if (depth > maxDepth) maxDepth = depth;
-          const children = Array.isArray(node.children) ? node.children : [];
+          const realChildren = Array.isArray(node.children) ? node.children.slice() : [];
+          if (showSpInSvg && !node._isSubpoint && Array.isArray(node.subpoints) && node.subpoints.length) {
+            node.subpoints.forEach(function (sp, idx) {
+              realChildren.push({
+                id: (node.id || "n") + "_sp_" + idx,
+                title: sp,
+                priority: node.priority || "medium",
+                _isSubpoint: true,
+                children: []
+              });
+            });
+          }
+          const curBoxH = node._isSubpoint ? spBoxH : boxH;
+          const curRowH = node._isSubpoint ? spRowH : rowH;
           let y;
           let childCoords = [];
-          if (!children.length) {
-            y = leafY + boxH / 2;
-            leafY += rowH;
+          if (!realChildren.length) {
+            y = leafY + curBoxH / 2;
+            leafY += curRowH;
           } else {
-            childCoords = children.map(function (ch, idx) {
+            childCoords = realChildren.map(function (ch, idx) {
               return layoutNode(ch, depth + 1, depth === 0 ? idx : bIdx);
             });
             y = (childCoords[0].y + childCoords[childCoords.length - 1].y) / 2;
           }
           const x = leftPad + depth * colStep;
           const color = bIdx >= 0 ? bCols[bIdx % bCols.length] : primaryCol;
-          const item = { node: node, depth: depth, x: x, y: y, color: color };
+          const item = { node: node, depth: depth, x: x, y: y, h: curBoxH, color: color };
           laidNodes.push(item);
           childCoords.forEach(function (chItem) {
-            laidLinks.push({ from: item, to: chItem, color: chItem.color });
+            laidLinks.push({ from: item, to: chItem, color: chItem.color, isSubpoint: Boolean(chItem.node._isSubpoint), depth: item.depth });
           });
           return item;
         }
 
         layoutNode(REVIEW_DATA.mindmap, 0, -1);
         const totalW = Math.max(760, leftPad * 2 + (maxDepth + 1) * colStep);
-        const totalH = Math.max(420, leafY + 34);
+        const totalH = Math.max(420, leafY + 36);
         const svgEsc = function (s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         };
@@ -6148,8 +7002,8 @@
         const parts = [];
         parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW + '" height="' + totalH + '" viewBox="0 0 ' + totalW + " " + totalH + '">');
         parts.push('<rect width="100%" height="100%" fill="' + svgEsc(bgCol) + '" />');
-        parts.push('<text x="' + leftPad + '" y="34" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="' + svgEsc(primaryCol) + '">' + svgEsc((meta.course_name || "法学") + " — 知识体系思维导图") + "</text>");
-        parts.push('<text x="' + leftPad + '" y="52" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="' + svgEsc(mutedCol) + '">' + svgEsc((meta.semester || "") + (appearance.motto ? " · ✦ " + appearance.motto : "")) + "</text>");
+        parts.push('<text x="' + leftPad + '" y="34" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="' + svgEsc(primaryCol) + '">' + svgEsc((meta.course_name || "法学") + " — 多层级细分知识导图") + "</text>");
+        parts.push('<text x="' + leftPad + '" y="52" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="' + svgEsc(mutedCol) + '">' + svgEsc((meta.semester || "") + " · " + (maxDepth + 1) + " 层结构" + (appearance.motto ? " · ✦ " + appearance.motto : "")) + "</text>");
 
         laidLinks.forEach(function (lnk) {
           const x1 = lnk.from.x + boxW;
@@ -6157,22 +7011,34 @@
           const x2 = lnk.to.x;
           const y2 = lnk.to.y;
           const mx = (x1 + x2) / 2;
-          parts.push('<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke="' + svgEsc(lnk.color) + '" stroke-width="2" stroke-opacity="0.72" />');
+          const sw = lnk.isSubpoint ? "1.15" : lnk.depth === 0 ? "2.1" : lnk.depth === 1 ? "1.7" : "1.35";
+          const sop = lnk.isSubpoint ? "0.52" : lnk.depth >= 2 ? "0.60" : "0.75";
+          const dashAttr = lnk.isSubpoint ? ' stroke-dasharray="3 2.5"' : "";
+          parts.push('<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke="' + svgEsc(lnk.color) + '" stroke-width="' + sw + '" stroke-opacity="' + sop + '"' + dashAttr + " />");
         });
 
         laidNodes.forEach(function (it) {
-          const ry = it.y - boxH / 2;
+          const curH = it.h;
+          const ry = it.y - curH / 2;
           const isRoot = it.depth === 0;
-          const fillCol = isRoot ? primaryCol : surfaceCol;
-          const labelCol = isRoot ? "#ffffff" : textCol;
+          const isSub = Boolean(it.node._isSubpoint);
+          const isDeep = it.depth >= 3 && !isSub;
+          const fillCol = isRoot ? primaryCol : isSub ? bgCol : surfaceCol;
+          const labelCol = isRoot ? "#ffffff" : isSub ? mutedCol : textCol;
           const strokeCol = isRoot ? primaryCol : borderCol;
           const dotCol = prioCols[it.node.priority] || it.color;
-          parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + boxW + '" height="' + boxH + '" rx="9" fill="' + svgEsc(fillCol) + '" stroke="' + svgEsc(strokeCol) + '" stroke-width="1.2" />');
-          if (!isRoot) {
-            parts.push('<rect x="' + it.x + '" y="' + ry + '" width="4" height="' + boxH + '" rx="2" fill="' + svgEsc(it.color) + '" />');
+          const dashRect = isSub ? ' stroke-dasharray="3 2"' : "";
+          parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + boxW + '" height="' + curH + '" rx="' + (isSub ? "7" : "9") + '" fill="' + svgEsc(fillCol) + '" stroke="' + svgEsc(strokeCol) + '" stroke-width="' + (isSub ? "0.9" : "1.2") + '"' + dashRect + " />");
+          if (!isRoot && !isSub) {
+            parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + (isDeep ? "2.5" : "4") + '" height="' + curH + '" rx="2" fill="' + svgEsc(it.color) + '"' + (isDeep ? ' fill-opacity="0.7"' : "") + " />");
           }
-          parts.push('<circle cx="' + (it.x + 15) + '" cy="' + it.y + '" r="3.6" fill="' + svgEsc(isRoot ? "#ffffff" : dotCol) + '" />');
-          parts.push('<text x="' + (it.x + 25) + '" y="' + (it.y + 4) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="' + (it.depth <= 1 ? "700" : "500") + '" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 15)) + "</text>");
+          if (isSub) {
+            parts.push('<circle cx="' + (it.x + 12) + '" cy="' + it.y + '" r="2.2" fill="' + svgEsc(it.color) + '" fill-opacity="0.75" />');
+            parts.push('<text x="' + (it.x + 20) + '" y="' + (it.y + 3.5) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="10.8" font-weight="400" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 20)) + "</text>");
+          } else {
+            parts.push('<circle cx="' + (it.x + 15) + '" cy="' + it.y + '" r="' + (isDeep ? "2.8" : "3.6") + '" fill="' + svgEsc(isRoot ? "#ffffff" : dotCol) + '" />');
+            parts.push('<text x="' + (it.x + 25) + '" y="' + (it.y + 4) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="' + (isDeep ? "11.3" : "12") + '" font-weight="' + (it.depth <= 1 ? "700" : isDeep ? "400" : "500") + '" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 17)) + "</text>");
+          }
         });
 
         parts.push("</svg>");
@@ -6231,6 +7097,12 @@
           const prefix = "#".repeat(Math.min(6, depth + 2));
           md.push(prefix + " " + node.title + "（" + (PRIO_LABELS[node.priority] || node.priority) + "）");
           if (node.summary) md.push("- **核心精要**：" + node.summary);
+          if (Array.isArray(node.subpoints) && node.subpoints.length) {
+            md.push("- **细分要点**：");
+            node.subpoints.forEach(function (sp) {
+              md.push("  - " + sp);
+            });
+          }
           if (node.statutes && node.statutes.length) md.push("- **关联法条**：" + node.statutes.join("；"));
           if (node.instructor_note) md.push("- **老师立场**：" + node.instructor_note);
           if (node.mnemonic) md.push("- **背诵口诀**：" + node.mnemonic);
@@ -6383,14 +7255,15 @@
       function buildSearchCorpus() {
         const items = [];
         allNodes.forEach(function (n) {
+          const spText = Array.isArray(n.subpoints) ? n.subpoints.join("；") : "";
           items.push({
             kind: "mindmap",
             id: n.id,
             badge: "导图",
             title: n.title || "",
-            sub: n.summary || n.mnemonic || n.instructor_note || "",
+            sub: n.summary || spText || n.mnemonic || n.instructor_note || "",
             prio: n.priority || "medium",
-            haystack: [n.title, n.summary, n.instructor_note, n.mnemonic, (n.statutes || []).join(" "), nodeNotes[n.id] || ""].join(" ")
+            haystack: [n.title, n.summary, spText, n.instructor_note, n.mnemonic, (n.statutes || []).join(" "), nodeNotes[n.id] || ""].join(" ")
           });
         });
         (REVIEW_DATA.flashcards || []).forEach(function (c) {

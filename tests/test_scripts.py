@@ -308,6 +308,13 @@ class LawExamReviewTests(unittest.TestCase):
             'data-export="mindmap-png"',
             'id="mockTimerDisplay"',
             'id="mockScorePill"',
+            "depth-3",
+            "depth-4",
+            'id="mmSubpointsToggle"',
+            'id="expandTopicsBtn"',
+            "gmap-subpoints",
+            "tree-subpoints",
+            "detail-subpoints-list",
         ):
             self.assertIn(marker, rendered)
 
@@ -347,11 +354,20 @@ class LawExamReviewTests(unittest.TestCase):
         bad_neg_warmth["meta"]["default_warmth"] = -1
         self.assertTrue(any("meta.default_warmth" in e for e in render_dashboard.validate_review_data(bad_neg_warmth)))
 
-        # Verify valid warmth & exam_date pass validation
+        # Verify valid warmth, exam_date & v2.2 granular subpoints pass validation, while invalid subpoints fail
         good_v21_payload = json.loads(json.dumps(xss_payload))
         good_v21_payload["meta"]["default_warmth"] = 18
         good_v21_payload["meta"]["exam_date"] = "2027-01-12"
+        good_v21_payload["mindmap"]["children"] = [
+            {"id": "c1", "title": "章1", "priority": "high", "subpoints": ["细点1", "细点2"]}
+        ]
         self.assertEqual(render_dashboard.validate_review_data(good_v21_payload), [])
+
+        for bad_sp in ("not-a-list", [123], [""]):
+            bad_sp_payload = json.loads(json.dumps(xss_payload))
+            bad_sp_payload["mindmap"]["subpoints"] = bad_sp
+            sp_errs = render_dashboard.validate_review_data(bad_sp_payload)
+            self.assertTrue(any("subpoints" in e for e in sp_errs), msg=f"Expected subpoints error for {bad_sp!r}")
 
         # Verify --theme, --texture, --palette, --font-size, --density, --warmth, --exam-date, and --motto CLI options work across all supported values
         with tempfile.TemporaryDirectory() as tmp:
@@ -533,6 +549,8 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
         val_out = json.loads(proc2.stdout)
         self.assertEqual(val_out["status"], "valid")
+        self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
+        self.assertGreaterEqual(val_out["mindmap_nodes"], 60)
         self.assertGreaterEqual(val_out["flashcards"], 12)
         self.assertGreaterEqual(val_out["predictions"], 6)
 
@@ -707,6 +725,8 @@ class LawExamReviewTests(unittest.TestCase):
         val_out = json.loads(proc2.stdout)
         self.assertEqual(val_out["status"], "valid")
         self.assertEqual(val_out["course_name"], "刑法总论")
+        self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
+        self.assertGreaterEqual(val_out["mindmap_nodes"], 42)
 
         # Verify docs Showcase & Demo pages have zero external HTTP CDN tags
         for doc_name in ("index.html", "demo-civil.html", "demo-criminal.html"):

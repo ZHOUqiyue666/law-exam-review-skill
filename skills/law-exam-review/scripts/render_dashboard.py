@@ -97,7 +97,7 @@ def _validate_mindmap_node(
     else:
         priority_counts[prio] += 1
 
-    for opt_list in ("statutes", "question_types"):
+    for opt_list in ("statutes", "question_types", "subpoints"):
         if opt_list in node and node[opt_list] is not None:
             _validate_str_list(node[opt_list], f"{path}.{opt_list}", errors, required_non_empty=False)
 
@@ -114,6 +114,23 @@ def _validate_mindmap_node(
                     priority_counts,
                     errors,
                 )
+
+
+def _mindmap_stats(node: Any) -> tuple[int, int]:
+    """Return (max_depth, total_node_count) for a validated mindmap tree."""
+    if not isinstance(node, dict):
+        return 0, 0
+    children = node.get("children") or []
+    if not isinstance(children, list) or not children:
+        return 1, 1
+    max_child_depth = 0
+    total_nodes = 1
+    for ch in children:
+        ch_depth, ch_count = _mindmap_stats(ch)
+        if ch_depth > max_child_depth:
+            max_child_depth = ch_depth
+        total_nodes += ch_count
+    return 1 + max_child_depth, total_nodes
 
 
 def validate_review_data(data: Any) -> List[str]:
@@ -501,12 +518,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     if args.validate_only:
+        mm_depth, mm_count = _mindmap_stats(data["mindmap"])
         print(
             json.dumps(
                 {
                     "status": "valid",
                     "course_name": data["meta"]["course_name"],
                     "priority_counts": data["stats"].get("priority_counts"),
+                    "mindmap_max_depth": mm_depth,
+                    "mindmap_nodes": mm_count,
                     "flashcards": len(data["flashcards"]),
                     "predictions": len(data["predictions"]),
                 },

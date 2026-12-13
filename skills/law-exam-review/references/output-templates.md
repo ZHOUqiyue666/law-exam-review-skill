@@ -98,11 +98,12 @@
     - `weight_pct` (number, **required**, 0–100)
     - `points_each` (number/string, optional)
   - `priority_counts` (object, optional — 若省略，渲染脚本将按 `mindmap` 节点自动统计 `high`/`medium`/`low`)
-- `mindmap` (object, **required**, 递归树节点):
+- `mindmap` (object, **required**, 递归树节点，支持 4–5 层细化结构):
   - `id` (string, **required**, 全树唯一)
   - `title` (string, **required**)
   - `priority` (string, **required**, 枚举值仅限 `"high"` | `"medium"` | `"low"`)
   - `summary` (string, optional)
+  - `subpoints` (array of strings, optional — 节点内细化背诵小点列表，建议每条 1 句核心要件/数字期限/例外规则)
   - `statutes` (array of strings, optional, 含 `[资料明确]` / `[待核对条文号]` 标识)
   - `instructor_note` (string, optional, 老师立场提示)
   - `exam_history` (string, optional, 如 `"2023简答 / 2025案例"`)
@@ -176,11 +177,29 @@
             "title": "表见代理",
             "priority": "high",
             "summary": "无权代理人具有代理权外观且相对人善意无过失时，发生有权代理效果。",
+            "subpoints": [
+              "前提：行为人客观上无代理权（无权/越权/代理权终止后）",
+              "核心分歧：老师PPT第3讲明采本人可归责性（诱因说）为必备要件"
+            ],
             "statutes": ["《民法典》第172条 [资料明确]"],
             "instructor_note": "老师PPT明确采「本人可归责性（诱因说）」为必备要件，答题务必写出此点。",
             "exam_history": "2023简答 / 2025案例",
             "mnemonic": "外观+善意无过失+本人可归责=有效代理",
-            "question_types": ["简答题", "案例分析"]
+            "question_types": ["简答题", "案例分析"],
+            "children": [
+              {
+                "id": "ch1_1_1",
+                "title": "客观要件：权利外观与本人可归责性",
+                "priority": "high",
+                "summary": "需具备公章、空白介绍信或未收回授权等可归责于本人的授权表征。"
+              },
+              {
+                "id": "ch1_1_2",
+                "title": "主观要件：相对人善意且无过失",
+                "priority": "high",
+                "summary": "相对人不知且不应知无权，已尽合理交易审查注意义务。"
+              }
+            ]
           }
         ]
       }

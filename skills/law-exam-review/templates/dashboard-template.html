@@ -1003,7 +1003,9 @@
       border-radius: var(--radius-lg);
       padding: 26px 22px;
       box-shadow: var(--shadow);
-      overflow-x: auto;
+      max-height: 68vh;
+      min-height: 480px;
+      overflow: auto;
     }
 
     .gmap-scale-wrap {
@@ -1038,8 +1040,13 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-left: 48px;
+      margin-left: 44px;
     }
+
+    .gmap-branch[data-depth="1"] > .gmap-children { gap: 8px; margin-left: 40px; }
+    .gmap-branch[data-depth="2"] > .gmap-children { gap: 6px; margin-left: 34px; }
+    .gmap-branch[data-depth="3"] > .gmap-children,
+    .gmap-branch[data-depth="4"] > .gmap-children { gap: 5px; margin-left: 28px; }
 
     .gmap-node {
       display: inline-flex;
@@ -1054,6 +1061,19 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       flex-shrink: 0;
+    }
+
+    .gmap-node.has-subpoints {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .gmap-node-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .gmap-node:hover {
@@ -1102,6 +1122,62 @@
       padding: 7.5px 12px;
       max-width: 345px;
       text-wrap: balance;
+    }
+
+    .gmap-node.depth-3 {
+      font-size: 12.2px;
+      font-weight: 500;
+      border-left-width: 2px;
+      padding: 6px 11px;
+      max-width: 315px;
+      background: var(--surface-alt);
+      text-wrap: balance;
+    }
+
+    .gmap-node.depth-4 {
+      font-size: 11.5px;
+      font-weight: 400;
+      border-left-width: 2px;
+      border-left-style: dashed;
+      padding: 5px 10px;
+      max-width: 295px;
+      color: var(--muted);
+      background: var(--surface);
+      text-wrap: balance;
+    }
+
+    .gmap-subpoints {
+      list-style: none;
+      margin: 0;
+      padding: 5px 0 0 8px;
+      border-top: 1px dashed var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+      line-height: 1.44;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .gmap-node.depth-0 .gmap-subpoints {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .gmap-subpoint-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .gmap-sp-bullet {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+      opacity: 0.78;
     }
 
     .gmap-title {
@@ -1178,6 +1254,8 @@
 
     .tree-list { list-style: none; margin: 0; padding: 0; }
     .tree-children { list-style: none; margin: 4px 0 4px 16px; padding-left: 14px; border-left: 2px solid var(--tree-line); }
+    .tree-subpoints { list-style: disc; margin: 2px 0 6px 26px; padding-left: 16px; border-left: 1.5px dashed var(--border); color: var(--muted); font-size: 12px; line-height: 1.52; }
+    .tree-subpoints li { margin: 2px 0; }
     .tree-item { margin: 5px 0; }
 
     .tree-row {
@@ -1224,6 +1302,8 @@
     mark.hl { background: var(--mark-bg); color: var(--mark-fg); padding: 0 2px; border-radius: 3px; }
     .detail-section { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
     .detail-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
+    .detail-subpoints-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.65; color: var(--text); }
+    .detail-subpoints-list li { margin-bottom: 4px; }
 
     .instructor-box {
       padding: 11px 14px;
@@ -2612,6 +2692,7 @@
       body::before, body::after { display: none !important; }
       .tab-panel { display: block !important; margin-bottom: 24px; }
       .answer-panel { display: block !important; }
+      .gmap-viewport { max-height: none !important; overflow: visible !important; }
       body { background: #ffffff; color: #000000; }
       html[data-print-compact="true"] body { font-size: 10.5pt; line-height: 1.4; }
       html[data-print-compact="true"] .container { max-width: 100%; padding: 4px; }
@@ -2744,8 +2825,12 @@
             <button type="button" class="seg-btn active" data-mm-view="graph">图形脑图</button>
             <button type="button" class="seg-btn" data-mm-view="outline">大纲精读</button>
           </div>
-          <button id="expandAllBtn" type="button" class="btn">全部展开</button>
-          <button id="collapseAllBtn" type="button" class="btn">全部收起</button>
+          <label class="btn" style="cursor:pointer;">
+            <input id="mmSubpointsToggle" type="checkbox" checked style="margin-right:4px;" /> 显示小点
+          </label>
+          <button id="collapseAllBtn" type="button" class="btn">只看章节</button>
+          <button id="expandTopicsBtn" type="button" class="btn">考点骨架</button>
+          <button id="expandAllBtn" type="button" class="btn">展开细点</button>
         </div>
       </div>
 
@@ -4025,17 +4110,22 @@
       const allNodes = [];
       const nodeParentMap = {};
       const nodeBranchColor = {};
-      function indexTree(node, branchIdx, parentNode) {
+      const nodeDepthMap = {};
+      let maxMindmapDepth = 0;
+      function indexTree(node, branchIdx, parentNode, depth) {
+        const d = Number(depth || 0);
         allNodes.push(node);
+        nodeDepthMap[node.id] = d;
+        if (d > maxMindmapDepth) maxMindmapDepth = d;
         if (parentNode) nodeParentMap[node.id] = parentNode;
         nodeBranchColor[node.id] = branchIdx >= 0 ? BRANCH_COLORS[branchIdx % BRANCH_COLORS.length] : "var(--primary)";
         if (Array.isArray(node.children)) {
           node.children.forEach(function (ch, idx) {
-            indexTree(ch, branchIdx === -1 ? idx : branchIdx, node);
+            indexTree(ch, branchIdx === -1 ? idx : branchIdx, node, d + 1);
           });
         }
       }
-      indexTree(REVIEW_DATA.mindmap, -1, null);
+      indexTree(REVIEW_DATA.mindmap, -1, null, 0);
 
       const pCounts = (REVIEW_DATA.stats && REVIEW_DATA.stats.priority_counts) || {
         high: allNodes.filter(function (n) { return n.priority === "high"; }).length,
@@ -4047,7 +4137,7 @@
         '<span class="kpi-dot-stat"><span class="kpi-dot high"></span>' + pCounts.high + " 必背</span>" +
         '<span class="kpi-dot-stat"><span class="kpi-dot medium"></span>' + pCounts.medium + " 重点</span>" +
         '<span class="kpi-dot-stat"><span class="kpi-dot low"></span>' + pCounts.low + " 了解</span>" +
-        '<span style="color:var(--muted);font-size:12px;">共 ' + allNodes.length + " 个知识节点</span>";
+        '<span style="color:var(--muted);font-size:12px;">共 ' + allNodes.length + " 个知识节点 · " + (maxMindmapDepth + 1) + " 层细化</span>";
 
       const qtypes = (REVIEW_DATA.stats && REVIEW_DATA.stats.question_types) || [];
       const totalPct = qtypes.reduce(function (acc, item) { return acc + Number(item.weight_pct || 0); }, 0) || 100;
@@ -4099,13 +4189,24 @@
       let nodeNotes = safeGetStorage(NODE_NOTES_KEY, {});
       if (!nodeNotes || typeof nodeNotes !== "object") nodeNotes = {};
 
-      const expandedIds = new Set([REVIEW_DATA.mindmap.id]);
+      const expandedIds = new Set();
+      allNodes.forEach(function (n) {
+        if ((nodeDepthMap[n.id] || 0) <= 1) expandedIds.add(n.id);
+      });
       if (Array.isArray(REVIEW_DATA.mindmap.children)) {
-        REVIEW_DATA.mindmap.children.forEach(function (c) { expandedIds.add(c.id); });
+        REVIEW_DATA.mindmap.children.forEach(function (ch) {
+          if (Array.isArray(ch.children)) {
+            const firstTopic = ch.children.find(function (t) {
+              return Array.isArray(t.children) && t.children.length > 0;
+            });
+            if (firstTopic) expandedIds.add(firstTopic.id);
+          }
+        });
       }
       let selectedNodeId = REVIEW_DATA.mindmap.id;
       let mmPrioFilter = "all";
       let mmSearchQuery = "";
+      let mmShowSubpoints = true;
 
       function nodeMatchesSearch(node, q) {
         if (!q) return true;
@@ -4113,6 +4214,7 @@
         return [
           node.title || "",
           node.summary || "",
+          (node.subpoints || []).join(" "),
           node.instructor_note || "",
           node.mnemonic || "",
           (node.statutes || []).join(" "),
@@ -4196,6 +4298,11 @@
         const summaryBlock = node.summary
           ? '<div class="detail-section"><span class="detail-label">核心精要</span><div>' + escapeHtml(node.summary) + "</div></div>"
           : "";
+        const subpointsBlock = (Array.isArray(node.subpoints) && node.subpoints.length)
+          ? '<div class="detail-section"><span class="detail-label">细分要点拆解</span><ul class="detail-subpoints-list">' +
+            node.subpoints.map(function (sp) { return "<li>" + escapeHtml(sp) + "</li>"; }).join("") +
+            "</ul></div>"
+          : "";
 
         const xrefs = findCrossLinks(node);
         const xrefChips = [];
@@ -4223,12 +4330,12 @@
           "</div>";
 
         if (!wideLayout) {
-          return headerBlock + summaryBlock + instructorHtml + statutesHtml + mnemonicHtml + xrefBlock + noteBlock;
+          return headerBlock + summaryBlock + subpointsBlock + instructorHtml + statutesHtml + mnemonicHtml + xrefBlock + noteBlock;
         }
         return (
           headerBlock +
           '<div class="gmap-detail-grid">' +
-            "<div>" + summaryBlock + instructorHtml + xrefBlock + "</div>" +
+            "<div>" + summaryBlock + subpointsBlock + instructorHtml + xrefBlock + "</div>" +
             "<div>" + statutesHtml + mnemonicHtml + noteBlock + "</div>" +
           "</div>"
         );
@@ -4248,13 +4355,16 @@
         const isExpanded = mmSearchQuery ? true : expandedIds.has(node.id);
         const isSelected = selectedNodeId === node.id;
         const branchColor = nodeBranchColor[node.id] || "var(--primary)";
-        const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : "depth-2";
+        const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : depth === 2 ? "depth-2" : depth === 3 ? "depth-3" : "depth-4";
         const borderStyle = depth > 0 ? ' style="border-left-color:' + escapeHtml(branchColor) + ';"' : "";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
         const isMastered = isNodeMastered(node);
+        const subpoints = (mmShowSubpoints && Array.isArray(node.subpoints)) ? node.subpoints : [];
+        const hasSubpointsCls = subpoints.length ? " has-subpoints" : "";
 
         let htmlStr = '<div class="gmap-branch" data-depth="' + depth + '" data-branch-color="' + escapeHtml(branchColor) + '">';
-        htmlStr += '<div class="gmap-node ' + depthCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
+        htmlStr += '<div class="gmap-node ' + depthCls + hasSubpointsCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
+        htmlStr += '<div class="gmap-node-head">';
         htmlStr += '<span class="prio-dot-node ' + escapeHtml(node.priority) + '"></span>';
         htmlStr += '<span class="gmap-title">' + highlightText(node.title, mmSearchQuery) + "</span>";
         if (node.instructor_note && depth > 0) {
@@ -4269,6 +4379,14 @@
         if (hasChildren) {
           htmlStr += '<button type="button" class="gmap-toggle" data-toggle-id="' + escapeHtml(node.id) + '" title="展开/收起">' +
             (isExpanded ? "−" : "+" + visibleChildren.length) + "</button>";
+        }
+        htmlStr += "</div>";
+        if (subpoints.length) {
+          htmlStr += '<ul class="gmap-subpoints">' +
+            subpoints.map(function (sp) {
+              return '<li class="gmap-subpoint-item"><span class="gmap-sp-bullet" style="background:' + escapeHtml(branchColor) + ';"></span><span>' + highlightText(sp, mmSearchQuery) + "</span></li>";
+            }).join("") +
+            "</ul>";
         }
         htmlStr += "</div>";
 
@@ -4311,8 +4429,9 @@
             const y2 = (cRect.top + cRect.height / 2 - canvasRect.top) / scale;
             const mx = (x1 + x2) / 2;
             const strokeColor = childBranch.getAttribute("data-branch-color") || branch.getAttribute("data-branch-color") || "var(--primary)";
-            const strokeW = depth === 0 ? "2.4" : "1.8";
-            const strokeOp = depth === 0 ? "0.62" : "0.48";
+            const strokeW = depth === 0 ? "2.4" : depth === 1 ? "1.8" : depth === 2 ? "1.4" : "1.15";
+            const strokeOp = depth === 0 ? "0.66" : depth === 1 ? "0.52" : "0.42";
+            const dotR = depth >= 2 ? "2.1" : "2.8";
 
             svgItems.push(
               '<path d="M ' + x1.toFixed(1) + " " + y1.toFixed(1) +
@@ -4323,11 +4442,22 @@
               '" stroke-width="' + strokeW + '" stroke-linecap="round" stroke-opacity="' + strokeOp + '" />'
             );
             svgItems.push(
-              '<circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="2.8" fill="' + escapeHtml(strokeColor) + '" fill-opacity="0.72" />'
+              '<circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="' + dotR + '" fill="' + escapeHtml(strokeColor) + '" fill-opacity="0.72" />'
             );
           });
         });
         svg.innerHTML = svgItems.join("");
+      }
+
+      let gmapCenteredOnce = false;
+      function centerGmapViewport() {
+        const vp = document.getElementById("gmapViewport");
+        const rootEl = vp ? vp.querySelector(".gmap-node.depth-0") : null;
+        if (!vp || !rootEl) return;
+        const vpRect = vp.getBoundingClientRect();
+        const rRect = rootEl.getBoundingClientRect();
+        const targetTop = vp.scrollTop + (rRect.top + rRect.height / 2 - vpRect.top) - vp.clientHeight / 2;
+        vp.scrollTop = Math.max(0, Math.round(targetTop));
       }
 
       function applyZoom() {
@@ -4342,7 +4472,7 @@
         applyZoom();
       });
       document.getElementById("zoomOutBtn").addEventListener("click", function () {
-        gmapZoom = Math.max(0.65, Math.round((gmapZoom - 0.1) * 10) / 10);
+        gmapZoom = Math.max(0.50, Math.round((gmapZoom - 0.1) * 10) / 10);
         applyZoom();
       });
       document.getElementById("zoomResetBtn").addEventListener("click", function () {
@@ -4357,9 +4487,10 @@
           if (!vp || !canvas) return;
           const avail = Math.max(320, vp.clientWidth - 48);
           const naturalW = Math.max(1, canvas.scrollWidth);
-          gmapZoom = Math.min(1.0, Math.max(0.65, Math.floor((avail / naturalW) * 20) / 20));
+          gmapZoom = Math.min(1.0, Math.max(0.50, Math.floor((avail / naturalW) * 20) / 20));
           applyZoom();
           vp.scrollLeft = 0;
+          window.requestAnimationFrame(centerGmapViewport);
         });
       }
 
@@ -4370,24 +4501,30 @@
         let active = false;
         let dragged = false;
         let startX = 0;
-        let startScroll = 0;
+        let startY = 0;
+        let startScrollLeft = 0;
+        let startScrollTop = 0;
         vp.addEventListener("mousedown", function (e) {
           if (e.button !== 0) return;
           if (e.target.closest("button, a, input, textarea, select")) return;
           active = true;
           dragged = false;
           startX = e.clientX;
-          startScroll = vp.scrollLeft;
+          startY = e.clientY;
+          startScrollLeft = vp.scrollLeft;
+          startScrollTop = vp.scrollTop;
         });
         window.addEventListener("mousemove", function (e) {
           if (!active) return;
           const dx = e.clientX - startX;
-          if (!dragged && Math.abs(dx) > 5) {
+          const dy = e.clientY - startY;
+          if (!dragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
             dragged = true;
             vp.classList.add("dragging");
           }
           if (dragged) {
-            vp.scrollLeft = startScroll - dx;
+            vp.scrollLeft = startScrollLeft - dx;
+            vp.scrollTop = startScrollTop - dy;
           }
         });
         function finishDrag() {
@@ -4410,6 +4547,7 @@
         const bColor = nodeBranchColor[node.id] || "var(--primary)";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
         const isMastered = isNodeMastered(node);
+        const subpoints = (mmShowSubpoints && Array.isArray(node.subpoints)) ? node.subpoints : [];
 
         let htmlStr = '<li class="tree-item">';
         htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
@@ -4424,6 +4562,13 @@
         if (isMastered) htmlStr += '<span class="mastered-flag" title="关联闪卡已全部掌握">✓</span>';
         htmlStr += prioBadge(node.priority);
         htmlStr += "</span></div>";
+        if (subpoints.length) {
+          htmlStr += '<ul class="tree-subpoints">' +
+            subpoints.map(function (sp) {
+              return '<li>' + highlightText(sp, mmSearchQuery) + "</li>";
+            }).join("") +
+            "</ul>";
+        }
         if (hasChildren && isExpanded) {
           htmlStr += '<ul class="tree-children">' + visibleChildren.map(renderTreeNode).join("") + "</ul>";
         }
@@ -4441,7 +4586,13 @@
           if (!skipDetailRebuild) {
             document.getElementById("gmapDetailCard").innerHTML = buildNodeDetailHtml(selectedNode, true);
           }
-          window.requestAnimationFrame(drawGmapLinks);
+          window.requestAnimationFrame(function () {
+            drawGmapLinks();
+            if (!gmapCenteredOnce) {
+              gmapCenteredOnce = true;
+              centerGmapViewport();
+            }
+          });
         } else {
           const treeHtml = renderTreeNode(REVIEW_DATA.mindmap);
           document.getElementById("mindmapTree").innerHTML = treeHtml
@@ -4532,12 +4683,32 @@
       document.getElementById("expandAllBtn").addEventListener("click", function () {
         allNodes.forEach(function (n) { expandedIds.add(n.id); });
         renderMindmap();
+        window.requestAnimationFrame(centerGmapViewport);
       });
+      const expandTopicsBtnEl = document.getElementById("expandTopicsBtn");
+      if (expandTopicsBtnEl) {
+        expandTopicsBtnEl.addEventListener("click", function () {
+          expandedIds.clear();
+          allNodes.forEach(function (n) {
+            if ((nodeDepthMap[n.id] || 0) <= 1) expandedIds.add(n.id);
+          });
+          renderMindmap();
+          window.requestAnimationFrame(centerGmapViewport);
+        });
+      }
       document.getElementById("collapseAllBtn").addEventListener("click", function () {
         expandedIds.clear();
         expandedIds.add(REVIEW_DATA.mindmap.id);
         renderMindmap();
+        window.requestAnimationFrame(centerGmapViewport);
       });
+      const mmSubpointsToggleEl = document.getElementById("mmSubpointsToggle");
+      if (mmSubpointsToggleEl) {
+        mmSubpointsToggleEl.addEventListener("change", function (e) {
+          mmShowSubpoints = Boolean(e.target.checked);
+          renderMindmap();
+        });
+      }
       document.querySelectorAll(".mm-prio-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           mmPrioFilter = btn.getAttribute("data-prio");
@@ -5344,12 +5515,15 @@
           low: cs.getPropertyValue("--low-fg").trim() || "#162c4d"
         };
 
-        const rowH = 44;
-        const colStep = 268;
-        const boxW = 218;
+        const rowH = 40;
+        const spRowH = 30;
+        const colStep = 278;
+        const boxW = 232;
         const boxH = 30;
+        const spBoxH = 23;
         const topPad = 68;
         const leftPad = 34;
+        const showSpInSvg = (typeof mmShowSubpoints === "undefined" || mmShowSubpoints);
         let leafY = topPad;
         let maxDepth = 0;
         const laidNodes = [];
@@ -5357,31 +5531,44 @@
 
         function layoutNode(node, depth, bIdx) {
           if (depth > maxDepth) maxDepth = depth;
-          const children = Array.isArray(node.children) ? node.children : [];
+          const realChildren = Array.isArray(node.children) ? node.children.slice() : [];
+          if (showSpInSvg && !node._isSubpoint && Array.isArray(node.subpoints) && node.subpoints.length) {
+            node.subpoints.forEach(function (sp, idx) {
+              realChildren.push({
+                id: (node.id || "n") + "_sp_" + idx,
+                title: sp,
+                priority: node.priority || "medium",
+                _isSubpoint: true,
+                children: []
+              });
+            });
+          }
+          const curBoxH = node._isSubpoint ? spBoxH : boxH;
+          const curRowH = node._isSubpoint ? spRowH : rowH;
           let y;
           let childCoords = [];
-          if (!children.length) {
-            y = leafY + boxH / 2;
-            leafY += rowH;
+          if (!realChildren.length) {
+            y = leafY + curBoxH / 2;
+            leafY += curRowH;
           } else {
-            childCoords = children.map(function (ch, idx) {
+            childCoords = realChildren.map(function (ch, idx) {
               return layoutNode(ch, depth + 1, depth === 0 ? idx : bIdx);
             });
             y = (childCoords[0].y + childCoords[childCoords.length - 1].y) / 2;
           }
           const x = leftPad + depth * colStep;
           const color = bIdx >= 0 ? bCols[bIdx % bCols.length] : primaryCol;
-          const item = { node: node, depth: depth, x: x, y: y, color: color };
+          const item = { node: node, depth: depth, x: x, y: y, h: curBoxH, color: color };
           laidNodes.push(item);
           childCoords.forEach(function (chItem) {
-            laidLinks.push({ from: item, to: chItem, color: chItem.color });
+            laidLinks.push({ from: item, to: chItem, color: chItem.color, isSubpoint: Boolean(chItem.node._isSubpoint), depth: item.depth });
           });
           return item;
         }
 
         layoutNode(REVIEW_DATA.mindmap, 0, -1);
         const totalW = Math.max(760, leftPad * 2 + (maxDepth + 1) * colStep);
-        const totalH = Math.max(420, leafY + 34);
+        const totalH = Math.max(420, leafY + 36);
         const svgEsc = function (s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         };
@@ -5393,8 +5580,8 @@
         const parts = [];
         parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW + '" height="' + totalH + '" viewBox="0 0 ' + totalW + " " + totalH + '">');
         parts.push('<rect width="100%" height="100%" fill="' + svgEsc(bgCol) + '" />');
-        parts.push('<text x="' + leftPad + '" y="34" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="' + svgEsc(primaryCol) + '">' + svgEsc((meta.course_name || "法学") + " — 知识体系思维导图") + "</text>");
-        parts.push('<text x="' + leftPad + '" y="52" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="' + svgEsc(mutedCol) + '">' + svgEsc((meta.semester || "") + (appearance.motto ? " · ✦ " + appearance.motto : "")) + "</text>");
+        parts.push('<text x="' + leftPad + '" y="34" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="' + svgEsc(primaryCol) + '">' + svgEsc((meta.course_name || "法学") + " — 多层级细分知识导图") + "</text>");
+        parts.push('<text x="' + leftPad + '" y="52" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="' + svgEsc(mutedCol) + '">' + svgEsc((meta.semester || "") + " · " + (maxDepth + 1) + " 层结构" + (appearance.motto ? " · ✦ " + appearance.motto : "")) + "</text>");
 
         laidLinks.forEach(function (lnk) {
           const x1 = lnk.from.x + boxW;
@@ -5402,22 +5589,34 @@
           const x2 = lnk.to.x;
           const y2 = lnk.to.y;
           const mx = (x1 + x2) / 2;
-          parts.push('<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke="' + svgEsc(lnk.color) + '" stroke-width="2" stroke-opacity="0.72" />');
+          const sw = lnk.isSubpoint ? "1.15" : lnk.depth === 0 ? "2.1" : lnk.depth === 1 ? "1.7" : "1.35";
+          const sop = lnk.isSubpoint ? "0.52" : lnk.depth >= 2 ? "0.60" : "0.75";
+          const dashAttr = lnk.isSubpoint ? ' stroke-dasharray="3 2.5"' : "";
+          parts.push('<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke="' + svgEsc(lnk.color) + '" stroke-width="' + sw + '" stroke-opacity="' + sop + '"' + dashAttr + " />");
         });
 
         laidNodes.forEach(function (it) {
-          const ry = it.y - boxH / 2;
+          const curH = it.h;
+          const ry = it.y - curH / 2;
           const isRoot = it.depth === 0;
-          const fillCol = isRoot ? primaryCol : surfaceCol;
-          const labelCol = isRoot ? "#ffffff" : textCol;
+          const isSub = Boolean(it.node._isSubpoint);
+          const isDeep = it.depth >= 3 && !isSub;
+          const fillCol = isRoot ? primaryCol : isSub ? bgCol : surfaceCol;
+          const labelCol = isRoot ? "#ffffff" : isSub ? mutedCol : textCol;
           const strokeCol = isRoot ? primaryCol : borderCol;
           const dotCol = prioCols[it.node.priority] || it.color;
-          parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + boxW + '" height="' + boxH + '" rx="9" fill="' + svgEsc(fillCol) + '" stroke="' + svgEsc(strokeCol) + '" stroke-width="1.2" />');
-          if (!isRoot) {
-            parts.push('<rect x="' + it.x + '" y="' + ry + '" width="4" height="' + boxH + '" rx="2" fill="' + svgEsc(it.color) + '" />');
+          const dashRect = isSub ? ' stroke-dasharray="3 2"' : "";
+          parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + boxW + '" height="' + curH + '" rx="' + (isSub ? "7" : "9") + '" fill="' + svgEsc(fillCol) + '" stroke="' + svgEsc(strokeCol) + '" stroke-width="' + (isSub ? "0.9" : "1.2") + '"' + dashRect + " />");
+          if (!isRoot && !isSub) {
+            parts.push('<rect x="' + it.x + '" y="' + ry + '" width="' + (isDeep ? "2.5" : "4") + '" height="' + curH + '" rx="2" fill="' + svgEsc(it.color) + '"' + (isDeep ? ' fill-opacity="0.7"' : "") + " />");
           }
-          parts.push('<circle cx="' + (it.x + 15) + '" cy="' + it.y + '" r="3.6" fill="' + svgEsc(isRoot ? "#ffffff" : dotCol) + '" />');
-          parts.push('<text x="' + (it.x + 25) + '" y="' + (it.y + 4) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="' + (it.depth <= 1 ? "700" : "500") + '" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 15)) + "</text>");
+          if (isSub) {
+            parts.push('<circle cx="' + (it.x + 12) + '" cy="' + it.y + '" r="2.2" fill="' + svgEsc(it.color) + '" fill-opacity="0.75" />');
+            parts.push('<text x="' + (it.x + 20) + '" y="' + (it.y + 3.5) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="10.8" font-weight="400" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 20)) + "</text>");
+          } else {
+            parts.push('<circle cx="' + (it.x + 15) + '" cy="' + it.y + '" r="' + (isDeep ? "2.8" : "3.6") + '" fill="' + svgEsc(isRoot ? "#ffffff" : dotCol) + '" />');
+            parts.push('<text x="' + (it.x + 25) + '" y="' + (it.y + 4) + '" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="' + (isDeep ? "11.3" : "12") + '" font-weight="' + (it.depth <= 1 ? "700" : isDeep ? "400" : "500") + '" fill="' + svgEsc(labelCol) + '">' + svgEsc(clipLabel(it.node.title, 17)) + "</text>");
+          }
         });
 
         parts.push("</svg>");
@@ -5476,6 +5675,12 @@
           const prefix = "#".repeat(Math.min(6, depth + 2));
           md.push(prefix + " " + node.title + "（" + (PRIO_LABELS[node.priority] || node.priority) + "）");
           if (node.summary) md.push("- **核心精要**：" + node.summary);
+          if (Array.isArray(node.subpoints) && node.subpoints.length) {
+            md.push("- **细分要点**：");
+            node.subpoints.forEach(function (sp) {
+              md.push("  - " + sp);
+            });
+          }
           if (node.statutes && node.statutes.length) md.push("- **关联法条**：" + node.statutes.join("；"));
           if (node.instructor_note) md.push("- **老师立场**：" + node.instructor_note);
           if (node.mnemonic) md.push("- **背诵口诀**：" + node.mnemonic);
@@ -5628,14 +5833,15 @@
       function buildSearchCorpus() {
         const items = [];
         allNodes.forEach(function (n) {
+          const spText = Array.isArray(n.subpoints) ? n.subpoints.join("；") : "";
           items.push({
             kind: "mindmap",
             id: n.id,
             badge: "导图",
             title: n.title || "",
-            sub: n.summary || n.mnemonic || n.instructor_note || "",
+            sub: n.summary || spText || n.mnemonic || n.instructor_note || "",
             prio: n.priority || "medium",
-            haystack: [n.title, n.summary, n.instructor_note, n.mnemonic, (n.statutes || []).join(" "), nodeNotes[n.id] || ""].join(" ")
+            haystack: [n.title, n.summary, spText, n.instructor_note, n.mnemonic, (n.statutes || []).join(" "), nodeNotes[n.id] || ""].join(" ")
           });
         });
         (REVIEW_DATA.flashcards || []).forEach(function (c) {
