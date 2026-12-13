@@ -14,7 +14,9 @@
       --tex-grid-alpha: 0.08;
       --tex-grid-major-alpha: 0.16;
       --tex-card-tint: rgba(255, 255, 255, 0.55);
+      --warmth-alpha: 0;
       --paper-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+      --vellum-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23v)' opacity='0.14'/%3E%3C/svg%3E");
       --kraft-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52 0.74' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23k)' opacity='0.38'/%3E%3C/svg%3E");
       --linen-weave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='none'/%3E%3Cpath d='M0 3h12M0 9h12' stroke='%23888888' stroke-width='1' stroke-opacity='0.18'/%3E%3Cpath d='M3 0v12M9 0v12' stroke='%23666666' stroke-width='1' stroke-opacity='0.15'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23888888' fill-opacity='0.10'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%23888888' fill-opacity='0.10'/%3E%3C/svg%3E");
     }
@@ -412,6 +414,104 @@
       --b-3: #9d8cf2;
     }
 
+    html[data-theme="celadon"] {
+      --bg: #eef4f2;
+      --bg-glow: radial-gradient(circle at 14% 0%, rgba(38, 92, 86, 0.10), transparent 46%), radial-gradient(circle at 86% 10%, rgba(184, 93, 67, 0.08), transparent 44%);
+      --nav-bg: rgba(251, 254, 253, 0.87);
+      --surface: #fbfefd;
+      --surface-alt: #e3ece9;
+      --surface-soft: #f3f8f6;
+      --border: #cde0da;
+      --border-soft: rgba(38, 92, 86, 0.09);
+      --text: #172725;
+      --muted: #526a67;
+      --primary: #265c56;
+      --primary-2: #357a72;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(38, 92, 86, 0.10);
+      --accent: #b85d43;
+      --accent-gold: #a67c33;
+      --accent-soft: rgba(184, 93, 67, 0.10);
+      --high-bg: rgba(184, 93, 67, 0.12);
+      --high-fg: #9c442c;
+      --med-bg: rgba(166, 124, 51, 0.15);
+      --med-fg: #7f5b1d;
+      --low-bg: rgba(59, 110, 140, 0.12);
+      --low-fg: #2c5a75;
+      --ok-bg: rgba(38, 92, 86, 0.12);
+      --ok-fg: #1d4d48;
+      --warn-bg: rgba(166, 124, 51, 0.15);
+      --warn-fg: #7f5b1d;
+      --shadow: 0 10px 28px -12px rgba(23, 39, 37, 0.10), 0 2px 8px -2px rgba(23, 39, 37, 0.05);
+      --shadow-sm: 0 2px 8px -2px rgba(23, 39, 37, 0.06);
+      --tree-line: #b8d0c9;
+      --dot-grid: rgba(38, 92, 86, 0.09);
+      --mark-bg: #fde68a;
+      --mark-fg: #172725;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --heading-font: "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", Georgia, serif;
+      --chart-1: #265c56;
+      --chart-2: #b85d43;
+      --chart-3: #3b6e8c;
+      --chart-4: #a67c33;
+      --chart-5: #5e7463;
+      --chart-6: #7c6278;
+      --b-0: #265c56;
+      --b-1: #b85d43;
+      --b-2: #3b6e8c;
+      --b-3: #a67c33;
+    }
+
+    html[data-theme="espresso"] {
+      --bg: #15110e;
+      --bg-glow: radial-gradient(circle at 14% 0%, rgba(224, 169, 104, 0.13), transparent 46%), radial-gradient(circle at 86% 10%, rgba(224, 109, 83, 0.10), transparent 44%);
+      --nav-bg: rgba(24, 19, 15, 0.88);
+      --surface: #201a15;
+      --surface-alt: #2b231c;
+      --surface-soft: #1a1511;
+      --border: rgba(224, 169, 104, 0.22);
+      --border-soft: rgba(224, 169, 104, 0.11);
+      --text: #f4ebe1;
+      --muted: #b6a695;
+      --primary: #e0a968;
+      --primary-2: #c58c4b;
+      --primary-fg: #15110e;
+      --primary-soft: rgba(224, 169, 104, 0.16);
+      --accent: #e06d53;
+      --accent-gold: #e7c083;
+      --accent-soft: rgba(224, 109, 83, 0.16);
+      --high-bg: rgba(224, 109, 83, 0.19);
+      --high-fg: #f49b87;
+      --med-bg: rgba(224, 169, 104, 0.18);
+      --med-fg: #ecc68e;
+      --low-bg: rgba(116, 180, 150, 0.18);
+      --low-fg: #93d0b3;
+      --ok-bg: rgba(116, 180, 150, 0.17);
+      --ok-fg: #93d0b3;
+      --warn-bg: rgba(224, 169, 104, 0.18);
+      --warn-fg: #ecc68e;
+      --shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.60), 0 2px 10px rgba(0, 0, 0, 0.34);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.36);
+      --tree-line: #544434;
+      --dot-grid: rgba(224, 169, 104, 0.13);
+      --mark-bg: #71471d;
+      --mark-fg: #fef3c7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --heading-font: "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", Georgia, serif;
+      --chart-1: #e0a968;
+      --chart-2: #e06d53;
+      --chart-3: #74b496;
+      --chart-4: #b497d6;
+      --chart-5: #6bb3c9;
+      --chart-6: #d9826c;
+      --b-0: #e0a968;
+      --b-1: #e06d53;
+      --b-2: #74b496;
+      --b-3: #b497d6;
+    }
+
     * { box-sizing: border-box; }
 
     body {
@@ -438,8 +538,23 @@
       transition: opacity 0.2s ease;
     }
 
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      background: rgba(255, 174, 66, var(--warmth-alpha));
+      mix-blend-mode: multiply;
+      transition: background-color 0.2s ease;
+    }
+
     html[data-mode="light"] body::before { mix-blend-mode: multiply; }
     html[data-mode="dark"] body::before { mix-blend-mode: screen; }
+    html[data-mode="dark"] body::after {
+      mix-blend-mode: normal;
+      background: rgba(255, 168, 60, calc(var(--warmth-alpha) * 0.45));
+    }
 
     /* Sticky Frosted Top Navigation Shell */
     .top-nav {
@@ -494,7 +609,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 195px;
+      max-width: 178px;
     }
 
     .nav-tabs {
@@ -1622,6 +1737,81 @@
       background-size: 18px 18px;
     }
 
+    html[data-texture="vellum"] body::before {
+      background-image:
+        var(--vellum-grain-svg),
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(148, 163, 184, 0.14), transparent 55%);
+      background-size: 200px 200px, 100% 100%, 100% 100%;
+    }
+    html[data-texture="vellum"] .overview-ribbon,
+    html[data-texture="vellum"] .toolbar,
+    html[data-texture="vellum"] .panel-card,
+    html[data-texture="vellum"] .fc-face,
+    html[data-texture="vellum"] .fc-progress-wrap,
+    html[data-texture="vellum"] .pred-card,
+    html[data-texture="vellum"] .conflict-card,
+    html[data-texture="vellum"] .sprint-card {
+      background-color: color-mix(in srgb, var(--surface) 88%, #ffffff);
+      background-image: var(--vellum-grain-svg);
+      background-size: 200px 200px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(148, 163, 184, 0.22), var(--shadow);
+    }
+    html[data-mode="dark"][data-texture="vellum"] .overview-ribbon,
+    html[data-mode="dark"][data-texture="vellum"] .toolbar,
+    html[data-mode="dark"][data-texture="vellum"] .panel-card,
+    html[data-mode="dark"][data-texture="vellum"] .fc-face,
+    html[data-mode="dark"][data-texture="vellum"] .fc-progress-wrap,
+    html[data-mode="dark"][data-texture="vellum"] .pred-card,
+    html[data-mode="dark"][data-texture="vellum"] .conflict-card,
+    html[data-mode="dark"][data-texture="vellum"] .sprint-card {
+      background-color: color-mix(in srgb, var(--surface) 92%, #ffffff 8%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--shadow);
+    }
+    html[data-texture="vellum"] .gmap-viewport {
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px), var(--vellum-grain-svg);
+      background-size: 22px 22px, 200px 200px;
+    }
+
+    html[data-texture="woodblock"] body::before {
+      background-image:
+        linear-gradient(90deg, transparent 42px, rgba(158, 42, 43, 0.16) 42px 43px, transparent 43px 46px, rgba(158, 42, 43, 0.24) 46px 47.5px, transparent 47.5px),
+        linear-gradient(90deg, transparent calc(100% - 48px), rgba(158, 42, 43, 0.24) calc(100% - 48px) calc(100% - 46.5px), transparent calc(100% - 46.5px) calc(100% - 43.5px), rgba(158, 42, 43, 0.16) calc(100% - 43.5px) calc(100% - 42px), transparent calc(100% - 42px)),
+        var(--paper-grain-svg);
+      background-size: 100% 100%, 100% 100%, 220px 220px;
+    }
+    html[data-mode="dark"][data-texture="woodblock"] body::before {
+      background-image:
+        linear-gradient(90deg, transparent 42px, rgba(216, 177, 106, 0.14) 42px 43px, transparent 43px 46px, rgba(216, 177, 106, 0.22) 46px 47.5px, transparent 47.5px),
+        linear-gradient(90deg, transparent calc(100% - 48px), rgba(216, 177, 106, 0.22) calc(100% - 48px) calc(100% - 46.5px), transparent calc(100% - 46.5px) calc(100% - 43.5px), rgba(216, 177, 106, 0.14) calc(100% - 43.5px) calc(100% - 42px), transparent calc(100% - 42px));
+    }
+    html[data-texture="woodblock"] .overview-ribbon,
+    html[data-texture="woodblock"] .panel-card,
+    html[data-texture="woodblock"] .fc-face,
+    html[data-texture="woodblock"] .pred-card,
+    html[data-texture="woodblock"] .conflict-card,
+    html[data-texture="woodblock"] .sprint-card {
+      background-image: var(--paper-grain-svg);
+      background-size: 220px 220px;
+      box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--accent) 44%, var(--border)), var(--shadow);
+    }
+    html[data-mode="dark"][data-texture="woodblock"] .overview-ribbon,
+    html[data-mode="dark"][data-texture="woodblock"] .panel-card,
+    html[data-mode="dark"][data-texture="woodblock"] .fc-face,
+    html[data-mode="dark"][data-texture="woodblock"] .pred-card,
+    html[data-mode="dark"][data-texture="woodblock"] .conflict-card,
+    html[data-mode="dark"][data-texture="woodblock"] .sprint-card {
+      background-image: none;
+      box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--primary) 42%, var(--border)), var(--shadow);
+    }
+    html[data-texture="woodblock"] .gmap-viewport {
+      background-image:
+        repeating-linear-gradient(90deg, transparent 0 95px, rgba(158, 42, 43, 0.06) 95px 96px),
+        var(--paper-grain-svg);
+      background-size: 96px 100%, 220px 220px;
+      box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--accent) 40%, var(--border)), var(--shadow);
+    }
+
     /* ================= APPEARANCE STUDIO DRAWER ================= */
     .btn-studio {
       background: var(--primary-soft);
@@ -1775,6 +1965,8 @@
     .tex-preview-grid { background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 7px 7px; }
     .tex-preview-linen { background-image: var(--linen-weave-svg); }
     .tex-preview-glass { background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.65); }
+    .tex-preview-vellum { background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(226,232,240,0.55)); background-image: var(--vellum-grain-svg); box-shadow: inset 0 0 0 1px rgba(148,163,184,0.35), inset 0 1px 0 rgba(255,255,255,0.9); }
+    .tex-preview-woodblock { background-color: #fbf5e6; background-image: repeating-linear-gradient(90deg, transparent 0 9px, rgba(158,42,43,0.28) 9px 10px); box-shadow: inset 0 0 0 2px #fbf5e6, inset 0 0 0 3px rgba(158,42,43,0.58); }
     .tex-name { font-size: 11.5px; font-weight: 700; line-height: 1.25; }
     .tex-hint { font-size: 10px; color: var(--muted); line-height: 1.2; }
 
@@ -2132,9 +2324,292 @@
     }
     .studio-footer .btn { flex: 1; justify-content: center; }
 
+    /* Ribbon Split, Countdown Pill, Readiness Ring & Contrast Guard */
+    .ribbon-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .countdown-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .countdown-pill.urgent {
+      background: var(--high-bg);
+      color: var(--high-fg);
+      border-color: color-mix(in srgb, var(--high-fg) 45%, transparent);
+    }
+    .ribbon-right-split {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ribbon-qtype-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .readiness-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .readiness-svg circle#readinessCircle {
+      transition: stroke-dashoffset 0.35s ease;
+    }
+    .readiness-meta { line-height: 1.25; }
+    .readiness-pct {
+      font-family: var(--heading-font);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .readiness-label { font-size: 11px; font-weight: 700; color: var(--text); }
+    .readiness-sub { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .contrast-badge {
+      appearance: none;
+      border: 1px solid color-mix(in srgb, var(--ok-fg) 30%, transparent);
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: default;
+    }
+    .contrast-badge.warn {
+      border-color: color-mix(in srgb, var(--high-fg) 42%, transparent);
+      background: var(--high-bg);
+      color: var(--high-fg);
+      cursor: pointer;
+    }
+    .contrast-badge.warn:hover { filter: brightness(0.95); }
+
+    /* Mindmap Drag-to-Pan, Mastery Check & Draft Templates */
+    .mastered-flag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border: 1px solid color-mix(in srgb, var(--ok-fg) 30%, transparent);
+      flex-shrink: 0;
+    }
+    .gmap-viewport { cursor: grab; }
+    .gmap-viewport.dragging { cursor: grabbing; user-select: none; }
+    .draft-tpl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .draft-tpl-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
+    /* Flashcard Focus Mode */
+    .fc-focus-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    body.fc-focus-mode .top-nav,
+    body.fc-focus-mode .overview-ribbon,
+    body.fc-focus-mode #panel-flashcards > .toolbar,
+    body.fc-focus-mode #panel-flashcards > .fc-progress-wrap {
+      display: none !important;
+    }
+    body.fc-focus-mode .container { padding-top: 28px; }
+    body.fc-focus-mode .fc-focus-bar { display: flex; }
+
+    /* Global Quick Search & Core Statute Index Modal */
+    .quick-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 68px;
+    }
+    .quick-modal.open { display: flex; animation: panelFadeIn 0.16s ease; }
+    .quick-modal-card {
+      width: 660px;
+      max-width: calc(100vw - 24px);
+      max-height: 76vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 64px -16px rgba(15, 23, 42, 0.36), var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .quick-modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 15px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .quick-modal-searchwrap {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-soft);
+    }
+    .quick-results-list,
+    .statute-index-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .quick-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .quick-item:hover,
+    .quick-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .quick-item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-item-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .quick-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .statute-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .statute-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .statute-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 11px;
+      padding: 9px 12px;
+    }
+    .statute-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .statute-cite {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .statute-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    /* Mobile & Tablet Responsive Polish */
+    @media (max-width: 768px) {
+      .container { padding: 12px 12px 28px; overflow-x: clip; }
+      .top-nav-inner { padding: 8px 12px; gap: 8px; }
+      .studio-drawer {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        top: 58px;
+        bottom: 10px;
+      }
+      .export-menu { max-width: calc(100vw - 24px); }
+      .ribbon-right-split { flex-direction: column; align-items: stretch; gap: 10px; }
+      .fc-face { padding: 18px 16px; min-height: 250px; }
+      .fc-front-text { font-size: 18px; }
+      .gmap-zoom-hud { top: 8px; right: 8px; padding: 2px 4px; }
+      .quick-modal { padding-top: 24px; }
+      .quick-modal-card { max-height: 82vh; }
+    }
+    @media (max-width: 640px) {
+      #themeSwitcher { display: none; }
+      .brand-title { max-width: 140px; font-size: 14.5px; }
+      .nav-tabs { scrollbar-width: none; -ms-overflow-style: none; }
+      .nav-tabs::-webkit-scrollbar { display: none; }
+      .fc-focus-bar { border-radius: 14px; flex-direction: column; align-items: stretch; text-align: center; }
+    }
+
     @media print {
-      .top-nav, .toolbar, .fc-controls, .gmap-zoom-hud, .studio-drawer, #studioToggleBtn, .export-wrap, .mock-timer-bar, .draft-wrap, .node-note-box, .xref-row, #toastBanner { display: none !important; }
-      body::before { display: none !important; }
+      .top-nav, .toolbar, .fc-controls, .gmap-zoom-hud, .studio-drawer, #studioToggleBtn, .export-wrap, .mock-timer-bar, .draft-wrap, .node-note-box, .xref-row, #toastBanner, .fc-focus-bar, .quick-modal, #quickSearchBtn { display: none !important; }
+      body::before, body::after { display: none !important; }
       .tab-panel { display: block !important; margin-bottom: 24px; }
       .answer-panel { display: block !important; }
       body { background: #ffffff; color: #000000; }
@@ -2183,23 +2658,22 @@
       </nav>
 
       <div class="nav-right">
-        <div id="themeSwitcher" class="theme-dock" role="group" aria-label="视觉风格切换">
+        <div id="themeSwitcher" class="theme-dock" role="group" aria-label="快捷主题切换">
           <button type="button" class="swatch-btn active" data-theme-choice="classic" title="法典鎏金" aria-label="法典鎏金" style="background:linear-gradient(135deg,#162c4d 50%,#c49a45 50%);"></button>
           <button type="button" class="swatch-btn" data-theme-choice="minimal" title="清岚极简" aria-label="清岚极简" style="background:linear-gradient(135deg,#3b5bfd 50%,#e2e8f0 50%);"></button>
-          <button type="button" class="swatch-btn" data-theme-choice="forest" title="书院墨韵" aria-label="书院墨韵" style="background:linear-gradient(135deg,#155e49 50%,#d2e0d6 50%);"></button>
-          <button type="button" class="swatch-btn" data-theme-choice="rose" title="蔷薇手账" aria-label="蔷薇手账" style="background:linear-gradient(135deg,#b84a62 50%,#f7ebee 50%);"></button>
-          <button type="button" class="swatch-btn" data-theme-choice="dark" title="暗夜星辰" aria-label="暗夜星辰" style="background:linear-gradient(135deg,#090e1a 50%,#60a5fa 50%);"></button>
+          <button type="button" class="swatch-btn" data-theme-choice="celadon" title="天青汝窑" aria-label="天青汝窑" style="background:linear-gradient(135deg,#265c56 50%,#b85d43 50%);"></button>
           <button type="button" class="swatch-btn" data-theme-choice="ink" title="徽墨宣纸" aria-label="徽墨宣纸" style="background:linear-gradient(135deg,#1d2428 50%,#9e2a2b 50%);"></button>
           <button type="button" class="swatch-btn" data-theme-choice="morandi" title="莫兰迪雾蓝" aria-label="莫兰迪雾蓝" style="background:linear-gradient(135deg,#475f77 50%,#b5655d 50%);"></button>
           <button type="button" class="swatch-btn" data-theme-choice="obsidian" title="黑金典藏" aria-label="黑金典藏" style="background:linear-gradient(135deg,#0c0b0e 50%,#d8b16a 50%);"></button>
           <span id="activeThemeLabel" class="theme-name-label">法典鎏金</span>
         </div>
-        <button id="studioToggleBtn" type="button" class="btn btn-studio" aria-expanded="false" aria-controls="appearanceDrawer" title="自由定制配色方案与纸张质感">
+        <button id="quickSearchBtn" type="button" class="btn" title="全局检索考点与核心法条 (Ctrl+K)">🔍 速查</button>
+        <button id="studioToggleBtn" type="button" class="btn btn-studio" aria-expanded="false" aria-controls="appearanceDrawer" title="自由定制配色方案、护眼暖光与纸张质感">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
             <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
           </svg>
-          外观工坊
+          工坊
         </button>
         <div class="export-wrap">
           <button id="exportBtn" type="button" class="btn" aria-expanded="false" aria-controls="exportMenu" title="导出 Anki、高清脑图、笔记备份与考前条">导出 ▾</button>
@@ -2226,14 +2700,32 @@
     <section class="overview-ribbon">
       <div class="ribbon-left">
         <div id="metaBadges" class="ribbon-meta-line"></div>
-        <div id="mottoPill" class="motto-pill" style="display:none;"></div>
+        <div class="ribbon-tags-row">
+          <div id="mottoPill" class="motto-pill" style="display:none;"></div>
+          <button id="examCountdownPill" type="button" class="countdown-pill" style="display:none;" title="点击修改期末考试日期"></button>
+        </div>
         <div id="prioSummary" class="kpi-inline"></div>
         <div id="disclaimerBar" class="ribbon-disclaimer" style="display:none;"></div>
       </div>
       <div class="ribbon-right">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);">预测题型分值占比</div>
-        <div id="qtypeBar" class="qtype-bar"></div>
-        <div id="qtypeLegend" class="qtype-legend"></div>
+        <div class="ribbon-right-split">
+          <div class="ribbon-qtype-col">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);">预测题型分值占比</div>
+            <div id="qtypeBar" class="qtype-bar"></div>
+            <div id="qtypeLegend" class="qtype-legend"></div>
+          </div>
+          <div id="readinessRingWrap" class="readiness-wrap" title="综合闪卡掌握(50%) + 冲刺任务(30%) + 模考自评(20%)">
+            <svg class="readiness-svg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="var(--surface-alt)" stroke-width="4.5" />
+              <circle id="readinessCircle" cx="24" cy="24" r="20" fill="none" stroke="var(--primary)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66" transform="rotate(-90 24 24)" />
+            </svg>
+            <div class="readiness-meta">
+              <div id="readinessPct" class="readiness-pct">0%</div>
+              <div class="readiness-label">备考就绪</div>
+              <div id="readinessSub" class="readiness-sub">闪卡 0/0 · 冲刺 0/0</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2263,6 +2755,7 @@
             <button id="zoomOutBtn" type="button" class="hud-btn" title="缩小">−</button>
             <span id="zoomReadout" style="font-size:11.5px;font-weight:700;color:var(--muted);padding:0 4px;">100%</span>
             <button id="zoomInBtn" type="button" class="hud-btn" title="放大">+</button>
+            <button id="zoomFitBtn" type="button" class="hud-btn" title="适应画布宽度">适应</button>
             <button id="zoomResetBtn" type="button" class="hud-btn" title="重置比例">重置</button>
           </div>
           <div id="gmapViewport" class="gmap-viewport">
@@ -2309,6 +2802,7 @@
           </label>
         </div>
         <div class="toolbar-group">
+          <button id="fcFocusBtn" type="button" class="btn" title="隐藏导航专注背诵 (Esc 退出)">专注模式</button>
           <button id="fcShuffleBtn" type="button" class="btn">乱序抽考</button>
           <button id="fcResetBtn" type="button" class="btn">重置学习进度</button>
         </div>
@@ -2327,6 +2821,10 @@
       </div>
 
       <div id="flashcardStage" class="flashcard-stage"></div>
+      <div id="fcFocusExitBar" class="fc-focus-bar" aria-live="polite">
+        <span id="fcFocusStatus">专注背诵模式 · Space 翻面 · ←/→ 切题 · 1/2/3 自评</span>
+        <button id="fcFocusExitBtn" type="button" class="btn">退出专注 (Esc)</button>
+      </div>
     </section>
 
     <!-- Tab 3: Predictions -->
@@ -2354,6 +2852,8 @@
             <button id="mockTimerToggle" type="button" class="btn" style="padding:3px 9px;font-size:12px;">开始</button>
             <button id="mockTimerReset" type="button" class="btn" style="padding:3px 9px;font-size:12px;">重置</button>
           </div>
+          <button id="exportMockReportBtn" type="button" class="btn" title="导出草稿与未勾选踩分点复盘单">导出模考报告</button>
+          <button id="resetMockBtn" type="button" class="btn">重置自评</button>
           <button id="toggleAllAnswersBtn" type="button" class="btn">展开全部踩分点</button>
         </div>
       </div>
@@ -2381,14 +2881,14 @@
   <aside id="appearanceDrawer" class="studio-drawer" aria-label="外观工坊：自选配色与质感">
     <div class="studio-head">
       <div>
-        <h2 class="studio-title">外观工坊 v2</h2>
-        <div class="studio-sub">8 主题 · 8 材质 · 自由配色 · 座右铭 · 方案收藏</div>
+        <h2 class="studio-title">外观工坊 v2.1</h2>
+        <div class="studio-sub">10 主题 · 10 材质 · 护眼暖光 · 对比度守护 · 方案收藏</div>
       </div>
       <button id="studioCloseBtn" type="button" class="studio-close" title="收起面板" aria-label="收起外观工坊">×</button>
     </div>
 
     <div class="studio-sec">
-      <div class="studio-sec-label"><span>主题基底预设（8套）</span><span id="studioBaseTag" style="color:var(--primary);">法典鎏金</span></div>
+      <div class="studio-sec-label"><span>主题基底预设（10套）</span><span id="studioBaseTag" style="color:var(--primary);">法典鎏金</span></div>
       <div class="preset-pills">
         <button type="button" class="preset-chip active" data-studio-theme="classic"><span class="preset-dots"><i style="background:#f9f6f0"></i><i style="background:#162c4d"></i><i style="background:#c49a45"></i></span>法典鎏金</button>
         <button type="button" class="preset-chip" data-studio-theme="minimal"><span class="preset-dots"><i style="background:#f5f7fb"></i><i style="background:#3b5bfd"></i><i style="background:#e11d48"></i></span>清岚极简</button>
@@ -2398,11 +2898,13 @@
         <button type="button" class="preset-chip" data-studio-theme="ink"><span class="preset-dots"><i style="background:#f6f2e9"></i><i style="background:#1d2428"></i><i style="background:#9e2a2b"></i></span>徽墨宣纸</button>
         <button type="button" class="preset-chip" data-studio-theme="morandi"><span class="preset-dots"><i style="background:#edf1f4"></i><i style="background:#475f77"></i><i style="background:#b5655d"></i></span>莫兰迪雾蓝</button>
         <button type="button" class="preset-chip" data-studio-theme="obsidian"><span class="preset-dots"><i style="background:#0c0b0e"></i><i style="background:#d8b16a"></i><i style="background:#e06c65"></i></span>黑金典藏</button>
+        <button type="button" class="preset-chip" data-studio-theme="celadon"><span class="preset-dots"><i style="background:#eef4f2"></i><i style="background:#265c56"></i><i style="background:#b85d43"></i></span>天青汝窑</button>
+        <button type="button" class="preset-chip" data-studio-theme="espresso"><span class="preset-dots"><i style="background:#15110e"></i><i style="background:#e0a968"></i><i style="background:#e06d53"></i></span>深焙书房</button>
       </div>
     </div>
 
     <div class="studio-sec">
-      <div class="studio-sec-label"><span>纸张与材质质感（8种）</span><span id="studioTexLabel" style="color:var(--primary);">宣纸书页</span></div>
+      <div class="studio-sec-label"><span>纸张与材质质感（10种）</span><span id="studioTexLabel" style="color:var(--primary);">宣纸书页</span></div>
       <div id="textureGrid" class="texture-grid">
         <button type="button" class="texture-card" data-texture-choice="smooth">
           <span class="tex-preview tex-preview-smooth"></span>
@@ -2436,16 +2938,32 @@
           <span class="tex-preview tex-preview-glass"></span>
           <span class="tex-meta"><span class="tex-name">琉璃磨砂</span><span class="tex-hint">通透霓光</span></span>
         </button>
+        <button type="button" class="texture-card" data-texture-choice="vellum">
+          <span class="tex-preview tex-preview-vellum"></span>
+          <span class="tex-meta"><span class="tex-name">硫酸描图</span><span class="tex-hint">透光雾膜</span></span>
+        </button>
+        <button type="button" class="texture-card" data-texture-choice="woodblock">
+          <span class="tex-preview tex-preview-woodblock"></span>
+          <span class="tex-meta"><span class="tex-name">古籍雕版</span><span class="tex-hint">乌丝界栏</span></span>
+        </button>
       </div>
       <div class="range-row">
         <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">质感浓淡</span>
         <input id="texIntensityRange" type="range" min="0" max="100" value="72" aria-label="质感浓淡" />
         <span id="texIntensityVal" style="font-size:11.5px;font-weight:700;color:var(--primary);min-width:34px;text-align:right;">72%</span>
       </div>
+      <div class="range-row">
+        <span style="font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">护眼暖光</span>
+        <input id="warmthRange" type="range" min="0" max="35" value="0" aria-label="护眼暖光强度" />
+        <span id="warmthVal" style="font-size:11.5px;font-weight:700;color:var(--primary);min-width:34px;text-align:right;">0%</span>
+      </div>
     </div>
 
     <div class="studio-sec">
-      <div class="studio-sec-label"><span>全自由调色板</span><span>点击色块取色</span></div>
+      <div class="studio-sec-label">
+        <span>全自由调色板</span>
+        <button id="paletteContrastBadge" type="button" class="contrast-badge" data-low-contrast="0" title="检测正文与卡片表面 WCAG 对比度；低于 4.5:1 时点击可自动提亮/加深正文">WCAG 14.0:1 ✓</button>
+      </div>
       <div class="color-list">
         <label class="color-item">
           <input type="color" data-color-key="bg" value="#f9f6f0" aria-label="页面底色" />
@@ -2513,13 +3031,17 @@
     </div>
 
     <div class="studio-sec">
-      <div class="studio-sec-label"><span>个人考前座右铭</span><span>显示于顶部铭牌</span></div>
+      <div class="studio-sec-label"><span>考试倒计时与考前座右铭</span><span>显示于顶部铭牌</span></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input id="examDateInput" type="date" class="studio-input" aria-label="期末考试日期" />
+        <button id="clearExamDateBtn" type="button" class="btn" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;">清除</button>
+      </div>
       <input id="customMottoInput" type="text" maxlength="80" class="studio-input" placeholder="输入考前座右铭（如：先写结论再涵摄 · 冲刺95+）" />
     </div>
 
     <div class="studio-sec">
       <div class="studio-sec-label">
-        <span>我的皮肤方案（最多3组）</span>
+        <span>我的皮肤方案（最多5组）</span>
         <button id="savePresetBtn" type="button" class="btn" style="padding:2px 8px;font-size:11px;">+ 收藏当前外观</button>
       </div>
       <div id="savedPresetsRow" class="saved-presets-list">
@@ -2529,7 +3051,7 @@
 
     <div id="importBox" class="studio-import-box">
       <div style="font-size:11px;font-weight:700;color:var(--muted);">粘贴导出的外观 JSON 或 CLI 参数：</div>
-      <textarea id="importAppearanceInput" class="studio-input" rows="2" placeholder='{"theme":"ink","texture":"ruled"} 或 --theme ink --texture ruled'></textarea>
+      <textarea id="importAppearanceInput" class="studio-input" rows="2" placeholder='{"theme":"celadon","texture":"woodblock"} 或 --theme celadon --texture woodblock'></textarea>
       <div style="display:flex;gap:6px;">
         <button id="applyImportBtn" type="button" class="btn btn-primary" style="flex:1;justify-content:center;font-size:11.5px;">立即应用</button>
       </div>
@@ -2541,6 +3063,26 @@
       <button id="resetAppearanceBtn" type="button" class="btn">恢复默认</button>
     </div>
   </aside>
+
+  <div id="quickSearchModal" class="quick-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="全站速查与核心法条索引">
+    <div class="quick-modal-card">
+      <div class="quick-modal-head">
+        <div class="segmented" role="tablist" aria-label="速查模式切换">
+          <button type="button" class="seg-btn active" data-qs-mode="search">全站考点检索</button>
+          <button type="button" class="seg-btn" data-qs-mode="statutes">核心法条白名单</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="badge" style="font-size:10.5px;">↑↓ 选择 · Enter 跳转 · Esc 关闭</span>
+          <button id="quickSearchCloseBtn" type="button" class="studio-close" aria-label="关闭速查弹窗">×</button>
+        </div>
+      </div>
+      <div class="quick-modal-searchwrap">
+        <input id="quickSearchInput" type="search" class="studio-input" placeholder="输入关键词、法条号（如：172、四要件、表见代理）或口诀..." />
+      </div>
+      <div id="quickSearchResults" class="quick-results-list"></div>
+      <div id="statuteIndexPanel" class="statute-index-panel" style="display:none;"></div>
+    </div>
+  </div>
 
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
@@ -2556,6 +3098,7 @@
     "default_radius": "balanced",
     "default_font_size": "md",
     "default_density": "balanced",
+    "exam_date": "2027-01-15",
     "study_motto": "刑法总论 · 严格按四要件冲刺95+",
     "sources_summary": [
       "老师PPT(4讲+备注+批注)",
@@ -3116,8 +3659,8 @@
         return;
       }
 
-      const VALID_THEMES = ["classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian"];
-      const VALID_TEXTURES = ["smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass"];
+      const VALID_THEMES = ["classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian", "celadon", "espresso"];
+      const VALID_TEXTURES = ["smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass", "vellum", "woodblock"];
       const VALID_FONTS = ["serif", "sans", "rounded"];
       const VALID_RADII = ["sharp", "balanced", "soft"];
       const VALID_FONT_SIZES = ["sm", "md", "lg"];
@@ -3138,7 +3681,9 @@
         dark: "暗夜星辰",
         ink: "徽墨宣纸",
         morandi: "莫兰迪雾蓝",
-        obsidian: "黑金典藏"
+        obsidian: "黑金典藏",
+        celadon: "天青汝窑",
+        espresso: "深焙书房"
       };
       const TEXTURE_NAMES = {
         smooth: "丝滑釉面",
@@ -3148,7 +3693,9 @@
         dotgrid: "点阵康奈尔",
         grid: "方格手账",
         linen: "亚麻布纹",
-        glass: "琉璃磨砂"
+        glass: "琉璃磨砂",
+        vellum: "硫酸描图",
+        woodblock: "古籍雕版"
       };
       const THEME_DEFAULTS = {
         classic: { bg: "#f9f6f0", surface: "#fffefb", primary: "#162c4d", accent: "#b8323e", text: "#182230", b0: "#162c4d", b1: "#b8323e", b2: "#1c6b5a", b3: "#a67322", font: "serif" },
@@ -3158,7 +3705,9 @@
         dark: { bg: "#090e1a", surface: "#121b2e", primary: "#60a5fa", accent: "#fb7185", text: "#f1f5f9", b0: "#60a5fa", b1: "#fb7185", b2: "#34d399", b3: "#f5c26b", font: "sans" },
         ink: { bg: "#f6f2e9", surface: "#fdfbf6", primary: "#1d2428", accent: "#9e2a2b", text: "#1d2428", b0: "#1d2428", b1: "#9e2a2b", b2: "#2c5e4f", b3: "#a47126", font: "serif" },
         morandi: { bg: "#edf1f4", surface: "#fafbfc", primary: "#475f77", accent: "#b5655d", text: "#273440", b0: "#475f77", b1: "#b5655d", b2: "#4b7769", b3: "#8b6f93", font: "sans" },
-        obsidian: { bg: "#0c0b0e", surface: "#151319", primary: "#d8b16a", accent: "#e06c65", text: "#f5efe6", b0: "#d8b16a", b1: "#e06c65", b2: "#6bb89e", b3: "#9d8cf2", font: "serif" }
+        obsidian: { bg: "#0c0b0e", surface: "#151319", primary: "#d8b16a", accent: "#e06c65", text: "#f5efe6", b0: "#d8b16a", b1: "#e06c65", b2: "#6bb89e", b3: "#9d8cf2", font: "serif" },
+        celadon: { bg: "#eef4f2", surface: "#fbfefd", primary: "#265c56", accent: "#b85d43", text: "#172725", b0: "#265c56", b1: "#b85d43", b2: "#3b6e8c", b3: "#a67c33", font: "serif" },
+        espresso: { bg: "#15110e", surface: "#201a15", primary: "#e0a968", accent: "#e06d53", text: "#f4ebe1", b0: "#e0a968", b1: "#e06d53", b2: "#74b496", b3: "#b497d6", font: "serif" }
       };
       const QUICK_PALETTES = {
         parchment: { bg: "#f4ead5", surface: "#fcf6e8", primary: "#6b2d1f", accent: "#b45309", text: "#2c1d16", b0: "#6b2d1f", b1: "#b45309", b2: "#2f6b55", b3: "#7c4a2d" },
@@ -3202,6 +3751,7 @@
       const STORAGE_PREFIX = "law_review_" + encodeURIComponent((REVIEW_DATA.meta && REVIEW_DATA.meta.course_name) || "default") + "_";
       const APPEARANCE_KEY = "law_review_appearance_v3";
       const PRESETS_KEY = "law_review_presets_v1";
+      let appInitialized = false;
 
       function safeGetStorage(key, fallback) {
         try {
@@ -3269,6 +3819,15 @@
         return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
       }
 
+      function isValidDateStr(val) {
+        if (typeof val !== "string") return false;
+        const m = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return false;
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dt = new Date(y, mo - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+      }
+
       function hexToRgb(hex) {
         const h = hex.trim().slice(1);
         return {
@@ -3306,6 +3865,12 @@
         return 0.2126 * norm[0] + 0.7152 * norm[1] + 0.0722 * norm[2];
       }
 
+      function contrastRatio(hex1, hex2) {
+        const l1 = relativeLuminance(hex1);
+        const l2 = relativeLuminance(hex2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
       function bestContrastText(hex) {
         return relativeLuminance(hex) > 0.36 ? "#0f172a" : "#ffffff";
       }
@@ -3328,6 +3893,10 @@
       const defaultRadius = VALID_RADII.includes(rawMeta.default_radius) ? rawMeta.default_radius : "balanced";
       const defaultFontSize = VALID_FONT_SIZES.includes(rawMeta.default_font_size) ? rawMeta.default_font_size : "md";
       const defaultDensity = VALID_DENSITIES.includes(rawMeta.default_density) ? rawMeta.default_density : "balanced";
+      const defaultWarmth = (typeof rawMeta.default_warmth === "number" && !isNaN(rawMeta.default_warmth))
+        ? Math.max(0, Math.min(35, Math.round(rawMeta.default_warmth)))
+        : 0;
+      const defaultExamDate = isValidDateStr(rawMeta.exam_date) ? rawMeta.exam_date.trim() : "";
       const defaultMotto = typeof rawMeta.study_motto === "string" ? rawMeta.study_motto.trim().slice(0, 80) : "";
       const defaultCustomColors = sanitizeColorMap(rawMeta.custom_colors);
 
@@ -3336,10 +3905,12 @@
           theme: defaultTheme,
           texture: defaultTexture,
           intensity: 72,
+          warmth: defaultWarmth,
           font: defaultFont,
           radius: defaultRadius,
           fontsize: defaultFontSize,
           density: defaultDensity,
+          examDate: defaultExamDate,
           motto: defaultMotto,
           colors: Object.assign({}, defaultCustomColors)
         };
@@ -3353,21 +3924,119 @@
         if (typeof savedAppearance.intensity === "number" && savedAppearance.intensity >= 0 && savedAppearance.intensity <= 100) {
           appearance.intensity = Math.round(savedAppearance.intensity);
         }
+        if (typeof savedAppearance.warmth === "number" && savedAppearance.warmth >= 0 && savedAppearance.warmth <= 35) {
+          appearance.warmth = Math.round(savedAppearance.warmth);
+        }
         if (VALID_FONTS.includes(savedAppearance.font)) appearance.font = savedAppearance.font;
         if (VALID_RADII.includes(savedAppearance.radius)) appearance.radius = savedAppearance.radius;
         if (VALID_FONT_SIZES.includes(savedAppearance.fontsize)) appearance.fontsize = savedAppearance.fontsize;
         if (VALID_DENSITIES.includes(savedAppearance.density)) appearance.density = savedAppearance.density;
+        if (typeof savedAppearance.examDate === "string" && (!savedAppearance.examDate || isValidDateStr(savedAppearance.examDate))) {
+          appearance.examDate = savedAppearance.examDate.trim();
+        }
         if (typeof savedAppearance.motto === "string") appearance.motto = savedAppearance.motto.trim().slice(0, 80);
         if (savedAppearance.colors && typeof savedAppearance.colors === "object") {
           appearance.colors = sanitizeColorMap(savedAppearance.colors);
         }
       }
 
+      // Safe read-only URL query preview (?theme=&texture=&font=&warmth=) without overwriting localStorage until user edits
+      (function applyUrlPreview() {
+        try {
+          const sp = new URLSearchParams(window.location.search || "");
+          if (sp.has("theme") && VALID_THEMES.includes(sp.get("theme"))) {
+            appearance.theme = sp.get("theme");
+            appearance.colors = {};
+            appearance.font = (THEME_DEFAULTS[appearance.theme] && THEME_DEFAULTS[appearance.theme].font) || appearance.font;
+          }
+          if (sp.has("texture") && VALID_TEXTURES.includes(sp.get("texture"))) {
+            appearance.texture = sp.get("texture");
+          }
+          if (sp.has("font") && VALID_FONTS.includes(sp.get("font"))) {
+            appearance.font = sp.get("font");
+          }
+          if (sp.has("warmth")) {
+            const w = Number(sp.get("warmth"));
+            if (!isNaN(w) && w >= 0 && w <= 35) appearance.warmth = Math.round(w);
+          }
+        } catch (_e) {}
+      })();
+
       let savedPresets = safeGetStorage(PRESETS_KEY, []);
       if (!Array.isArray(savedPresets)) savedPresets = [];
 
       function saveAppearance() {
         safeSetStorage(APPEARANCE_KEY, appearance);
+      }
+
+      function renderExamCountdown() {
+        const pill = document.getElementById("examCountdownPill");
+        if (!pill) return;
+        const val = (appearance.examDate || "").trim();
+        if (!isValidDateStr(val)) {
+          pill.style.display = "none";
+          pill.textContent = "";
+          return;
+        }
+        const parts = val.split("-").map(Number);
+        const targetMidnight = new Date(parts[0], parts[1] - 1, parts[2]);
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86400000);
+        pill.style.display = "inline-flex";
+        pill.classList.toggle("urgent", diffDays >= 0 && diffDays <= 7);
+        if (diffDays > 0) {
+          pill.textContent = "⏳ 距考试 D-" + diffDays + " 天（" + val + "）";
+        } else if (diffDays === 0) {
+          pill.textContent = "🔥 今日开考 · 从容作答（" + val + "）";
+        } else {
+          pill.textContent = "📅 考试日已过 " + Math.abs(diffDays) + " 天（" + val + "）";
+        }
+      }
+
+      function updateReadinessRing() {
+        if (!appInitialized) return;
+        const circle = document.getElementById("readinessCircle");
+        const pctEl = document.getElementById("readinessPct");
+        const subEl = document.getElementById("readinessSub");
+        if (!circle || !pctEl) return;
+
+        const totalFc = (REVIEW_DATA.flashcards || []).length;
+        const doneFc = (REVIEW_DATA.flashcards || []).filter(function (c) { return fcStatus[c.id] === "mastered"; }).length;
+
+        let totalSp = 0;
+        let doneSp = 0;
+        (REVIEW_DATA.sprint_plan || []).forEach(function (d, di) {
+          (d.tasks || []).forEach(function (_t, ti) {
+            totalSp += 1;
+            if (sprintDone[di + "_" + ti]) doneSp += 1;
+          });
+        });
+
+        let totalMock = 0;
+        let doneMock = 0;
+        (REVIEW_DATA.predictions || []).forEach(function (p) {
+          (p.scoring_points || []).forEach(function (_sp, idx) {
+            totalMock += 1;
+            if (predChecks[p.id + "::" + idx]) doneMock += 1;
+          });
+        });
+
+        let weightSum = 0;
+        let scoreSum = 0;
+        if (totalFc > 0) { weightSum += 0.5; scoreSum += 0.5 * (doneFc / totalFc); }
+        if (totalSp > 0) { weightSum += 0.3; scoreSum += 0.3 * (doneSp / totalSp); }
+        if (totalMock > 0) { weightSum += 0.2; scoreSum += 0.2 * (doneMock / totalMock); }
+        const pct = weightSum > 0 ? Math.round((scoreSum / weightSum) * 100) : 0;
+
+        const r = 20;
+        const circ = 2 * Math.PI * r;
+        circle.style.strokeDasharray = circ.toFixed(2);
+        circle.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+        pctEl.textContent = pct + "%";
+        if (subEl) {
+          subEl.textContent = "闪卡 " + doneFc + "/" + totalFc + " · 冲刺 " + doneSp + "/" + totalSp;
+        }
       }
 
       function renderSavedPresets() {
@@ -3414,6 +4083,16 @@
         if (rangeEl) rangeEl.value = String(appearance.intensity);
         if (rangeValEl) rangeValEl.textContent = appearance.intensity + "%";
 
+        const warmthEl = document.getElementById("warmthRange");
+        const warmthValEl = document.getElementById("warmthVal");
+        if (warmthEl) warmthEl.value = String(appearance.warmth || 0);
+        if (warmthValEl) warmthValEl.textContent = (appearance.warmth || 0) + "%";
+
+        const examInp = document.getElementById("examDateInput");
+        if (examInp && document.activeElement !== examInp) {
+          examInp.value = appearance.examDate || "";
+        }
+
         const mottoInp = document.getElementById("customMottoInput");
         if (mottoInp && document.activeElement !== mottoInp) {
           mottoInp.value = appearance.motto || "";
@@ -3426,6 +4105,17 @@
           if (inp) inp.value = hexVal;
           if (hexEl) hexEl.textContent = hexVal.toUpperCase();
         });
+
+        const contrastBadge = document.getElementById("paletteContrastBadge");
+        if (contrastBadge && isValidHex(eff.text) && isValidHex(eff.surface)) {
+          const cr = contrastRatio(eff.text, eff.surface);
+          const lowContrast = cr < 4.5;
+          contrastBadge.classList.toggle("warn", lowContrast);
+          contrastBadge.setAttribute("data-low-contrast", lowContrast ? "1" : "0");
+          contrastBadge.textContent = lowContrast
+            ? "⚠ 对比度 " + cr.toFixed(1) + ":1 · 点此修正"
+            : "WCAG " + cr.toFixed(1) + ":1 ✓";
+        }
 
         const baseName = THEME_NAMES[appearance.theme] || appearance.theme;
         const texName = TEXTURE_NAMES[appearance.texture] || appearance.texture;
@@ -3458,6 +4148,9 @@
         rootStyle.setProperty("--tex-grid-alpha", (0.02 + normInt * 0.10).toFixed(3));
         rootStyle.setProperty("--tex-grid-major-alpha", (0.05 + normInt * 0.18).toFixed(3));
 
+        const warmthNorm = Math.max(0, Math.min(35, Number(appearance.warmth) || 0)) / 100;
+        rootStyle.setProperty("--warmth-alpha", warmthNorm.toFixed(3));
+
         const fStack = FONT_STACKS[appearance.font] || FONT_STACKS.serif;
         rootStyle.setProperty("--heading-font", fStack.heading);
         rootStyle.setProperty("--body-font", fStack.body);
@@ -3482,6 +4175,8 @@
             mottoEl.textContent = "";
           }
         }
+
+        renderExamCountdown();
 
         if (!hasCustom) {
           CUSTOM_CSS_VARS.forEach(function (prop) {
@@ -3551,10 +4246,17 @@
         if (typeof obj.intensity === "number" && obj.intensity >= 0 && obj.intensity <= 100) {
           appearance.intensity = Math.round(obj.intensity); touched = true;
         }
+        if (typeof obj.warmth === "number" && obj.warmth >= 0 && obj.warmth <= 35) {
+          appearance.warmth = Math.round(obj.warmth); touched = true;
+        }
         if (VALID_FONTS.includes(obj.font)) { appearance.font = obj.font; touched = true; }
         if (VALID_RADII.includes(obj.radius)) { appearance.radius = obj.radius; touched = true; }
         if (VALID_FONT_SIZES.includes(obj.fontsize)) { appearance.fontsize = obj.fontsize; touched = true; }
         if (VALID_DENSITIES.includes(obj.density)) { appearance.density = obj.density; touched = true; }
+        const ed = obj.exam_date != null ? obj.exam_date : obj.examDate;
+        if (typeof ed === "string" && (!ed || isValidDateStr(ed))) {
+          appearance.examDate = ed.trim(); touched = true;
+        }
         if (typeof obj.motto === "string") { appearance.motto = obj.motto.trim().slice(0, 80); touched = true; }
         const cmap = obj.custom_colors || obj.colors;
         if (cmap && typeof cmap === "object") {
@@ -3592,8 +4294,22 @@
       document.getElementById("studioCloseBtn").addEventListener("click", function () {
         setStudioOpen(false);
       });
+      document.getElementById("examCountdownPill").addEventListener("click", function () {
+        setStudioOpen(true);
+        const inp = document.getElementById("examDateInput");
+        if (inp) inp.focus();
+      });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
+          const qsModal = document.getElementById("quickSearchModal");
+          if (qsModal && qsModal.classList.contains("open") && typeof closeQuickSearch === "function") {
+            closeQuickSearch();
+            return;
+          }
+          if (document.body.classList.contains("fc-focus-mode") && typeof setFlashcardFocus === "function") {
+            setFlashcardFocus(false);
+            return;
+          }
           if (studioDrawerEl.classList.contains("open")) setStudioOpen(false);
           const expMenu = document.getElementById("exportMenu");
           if (expMenu && expMenu.classList.contains("open")) {
@@ -3623,6 +4339,23 @@
         appearance.intensity = Math.max(0, Math.min(100, Number(e.target.value) || 0));
         applyAppearance();
         saveAppearance();
+      });
+
+      document.getElementById("warmthRange").addEventListener("input", function (e) {
+        appearance.warmth = Math.max(0, Math.min(35, Math.round(Number(e.target.value) || 0)));
+        applyAppearance();
+        saveAppearance();
+      });
+
+      document.getElementById("paletteContrastBadge").addEventListener("click", function (e) {
+        const btn = e.currentTarget;
+        if (btn.getAttribute("data-low-contrast") !== "1") return;
+        const base = THEME_DEFAULTS[appearance.theme] || THEME_DEFAULTS.classic;
+        const eff = Object.assign({}, base, appearance.colors);
+        appearance.colors.text = bestContrastText(eff.surface);
+        applyAppearance();
+        saveAppearance();
+        showToast("已按 WCAG 标准自动修正正文对比度");
       });
 
       studioDrawerEl.querySelectorAll("[data-color-key]").forEach(function (inp) {
@@ -3686,6 +4419,19 @@
         });
       });
 
+      document.getElementById("examDateInput").addEventListener("change", function (e) {
+        const val = String(e.target.value || "").trim();
+        appearance.examDate = isValidDateStr(val) ? val : "";
+        applyAppearance();
+        saveAppearance();
+      });
+      document.getElementById("clearExamDateBtn").addEventListener("click", function () {
+        appearance.examDate = "";
+        applyAppearance();
+        saveAppearance();
+        showToast("已清除考试倒计时");
+      });
+
       document.getElementById("customMottoInput").addEventListener("input", function (e) {
         appearance.motto = String(e.target.value || "").trim().slice(0, 80);
         applyAppearance();
@@ -3698,7 +4444,7 @@
         const xLabel = TEXTURE_NAMES[appearance.texture] || appearance.texture;
         const name = tLabel + "·" + xLabel;
         const snapshot = JSON.parse(JSON.stringify(appearance));
-        savedPresets = [{ name: name, config: snapshot }].concat(savedPresets.filter(function (p) { return p.name !== name; })).slice(0, 3);
+        savedPresets = [{ name: name, config: snapshot }].concat(savedPresets.filter(function (p) { return p.name !== name; })).slice(0, 5);
         safeSetStorage(PRESETS_KEY, savedPresets);
         renderSavedPresets();
         showToast("已收藏皮肤方案：" + name);
@@ -3729,7 +4475,16 @@
 
       document.getElementById("copyAppearanceBtn").addEventListener("click", function (e) {
         const btn = e.currentTarget;
-        const parts = ["--theme " + appearance.theme, "--texture " + appearance.texture, "--font " + appearance.font, "--radius " + appearance.radius, "--font-size " + appearance.fontsize, "--density " + appearance.density];
+        const parts = [
+          "--theme " + appearance.theme,
+          "--texture " + appearance.texture,
+          "--font " + appearance.font,
+          "--radius " + appearance.radius,
+          "--font-size " + appearance.fontsize,
+          "--density " + appearance.density
+        ];
+        if (appearance.warmth) parts.push("--warmth " + appearance.warmth);
+        if (appearance.examDate) parts.push("--exam-date " + appearance.examDate);
         if (appearance.motto) parts.push('--motto "' + appearance.motto.replace(/"/g, "") + '"');
         if (Object.keys(appearance.colors).length > 0) {
           parts.push("--palette '" + JSON.stringify(appearance.colors) + "'");
@@ -3738,10 +4493,12 @@
           theme: appearance.theme,
           texture: appearance.texture,
           intensity: appearance.intensity,
+          warmth: appearance.warmth,
           font: appearance.font,
           radius: appearance.radius,
           fontsize: appearance.fontsize,
           density: appearance.density,
+          exam_date: appearance.examDate,
           motto: appearance.motto,
           custom_colors: appearance.colors
         });
@@ -3784,6 +4541,8 @@
           const mRad = raw.match(/--radius\s+([a-z]+)/); if (mRad) cliObj.radius = mRad[1];
           const mFs = raw.match(/--font-size\s+([a-z]+)/); if (mFs) cliObj.fontsize = mFs[1];
           const mDen = raw.match(/--density\s+([a-z]+)/); if (mDen) cliObj.density = mDen[1];
+          const mWarm = raw.match(/--warmth\s+(\d+)/); if (mWarm) cliObj.warmth = Number(mWarm[1]);
+          const mEd = raw.match(/--exam-date\s+(\d{4}-\d{2}-\d{2})/); if (mEd) cliObj.exam_date = mEd[1];
           imported = applyAppearancePatch(cliObj);
         }
         if (imported) {
@@ -3888,8 +4647,8 @@
         document.querySelectorAll(".tab-panel").forEach(function (panel) {
           panel.classList.toggle("active", panel.id === "panel-" + target);
         });
-        if (target === "mindmap" && mindmapView === "graph") {
-          window.requestAnimationFrame(drawGmapLinks);
+        if (target === "mindmap") {
+          renderMindmap(true);
         }
       }
 
@@ -4039,6 +4798,12 @@
         );
       }
 
+      function isNodeMastered(node) {
+        if (!appInitialized || !node || !node.id || node.id === (REVIEW_DATA.mindmap && REVIEW_DATA.mindmap.id)) return false;
+        const fcs = findCrossLinks(node).flashcards;
+        return fcs.length > 0 && fcs.every(function (x) { return fcStatus[x.card.id] === "mastered"; });
+      }
+
       function renderGmapBranch(node, depth) {
         if (!nodeOrDescendantMatches(node)) return "";
         const children = Array.isArray(node.children) ? node.children : [];
@@ -4050,6 +4815,7 @@
         const depthCls = depth === 0 ? "depth-0" : depth === 1 ? "depth-1" : "depth-2";
         const borderStyle = depth > 0 ? ' style="border-left-color:' + escapeHtml(branchColor) + ';"' : "";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
+        const isMastered = isNodeMastered(node);
 
         let htmlStr = '<div class="gmap-branch" data-depth="' + depth + '" data-branch-color="' + escapeHtml(branchColor) + '">';
         htmlStr += '<div class="gmap-node ' + depthCls + (isSelected ? " selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '"' + borderStyle + ">";
@@ -4060,6 +4826,9 @@
         }
         if (hasNote) {
           htmlStr += '<span class="note-flag" title="已记录个人笔记">注</span>';
+        }
+        if (isMastered) {
+          htmlStr += '<span class="mastered-flag" title="关联闪卡已全部掌握">✓</span>';
         }
         if (hasChildren) {
           htmlStr += '<button type="button" class="gmap-toggle" data-toggle-id="' + escapeHtml(node.id) + '" title="展开/收起">' +
@@ -4137,13 +4906,63 @@
         applyZoom();
       });
       document.getElementById("zoomOutBtn").addEventListener("click", function () {
-        gmapZoom = Math.max(0.75, Math.round((gmapZoom - 0.1) * 10) / 10);
+        gmapZoom = Math.max(0.65, Math.round((gmapZoom - 0.1) * 10) / 10);
         applyZoom();
       });
       document.getElementById("zoomResetBtn").addEventListener("click", function () {
         gmapZoom = 1.0;
         applyZoom();
       });
+      const zoomFitBtnEl = document.getElementById("zoomFitBtn");
+      if (zoomFitBtnEl) {
+        zoomFitBtnEl.addEventListener("click", function () {
+          const vp = document.getElementById("gmapViewport");
+          const canvas = document.getElementById("gmapCanvas");
+          if (!vp || !canvas) return;
+          const avail = Math.max(320, vp.clientWidth - 48);
+          const naturalW = Math.max(1, canvas.scrollWidth);
+          gmapZoom = Math.min(1.0, Math.max(0.65, Math.floor((avail / naturalW) * 20) / 20));
+          applyZoom();
+          vp.scrollLeft = 0;
+        });
+      }
+
+      let suppressGmapClickUntil = 0;
+      (function bindGmapDragPan() {
+        const vp = document.getElementById("gmapViewport");
+        if (!vp) return;
+        let active = false;
+        let dragged = false;
+        let startX = 0;
+        let startScroll = 0;
+        vp.addEventListener("mousedown", function (e) {
+          if (e.button !== 0) return;
+          if (e.target.closest("button, a, input, textarea, select")) return;
+          active = true;
+          dragged = false;
+          startX = e.clientX;
+          startScroll = vp.scrollLeft;
+        });
+        window.addEventListener("mousemove", function (e) {
+          if (!active) return;
+          const dx = e.clientX - startX;
+          if (!dragged && Math.abs(dx) > 5) {
+            dragged = true;
+            vp.classList.add("dragging");
+          }
+          if (dragged) {
+            vp.scrollLeft = startScroll - dx;
+          }
+        });
+        function finishDrag() {
+          if (!active) return;
+          active = false;
+          vp.classList.remove("dragging");
+          if (dragged) suppressGmapClickUntil = Date.now() + 90;
+        }
+        window.addEventListener("mouseup", finishDrag);
+        vp.addEventListener("mouseleave", finishDrag);
+      })();
 
       function renderTreeNode(node) {
         if (!nodeOrDescendantMatches(node)) return "";
@@ -4154,6 +4973,7 @@
         const isSelected = selectedNodeId === node.id;
         const bColor = nodeBranchColor[node.id] || "var(--primary)";
         const hasNote = Boolean((nodeNotes[node.id] || "").trim());
+        const isMastered = isNodeMastered(node);
 
         let htmlStr = '<li class="tree-item">';
         htmlStr += '<div class="tree-row ' + (isSelected ? "selected" : "") + '" data-node-id="' + escapeHtml(node.id) + '">';
@@ -4165,6 +4985,7 @@
         htmlStr += '<span class="node-tags">';
         if (node.instructor_note) htmlStr += '<span class="mini-flag" title="含老师特别强调或立场提示">师</span>';
         if (hasNote) htmlStr += '<span class="note-flag" title="已记录个人笔记">注</span>';
+        if (isMastered) htmlStr += '<span class="mastered-flag" title="关联闪卡已全部掌握">✓</span>';
         htmlStr += prioBadge(node.priority);
         htmlStr += "</span></div>";
         if (hasChildren && isExpanded) {
@@ -4197,6 +5018,7 @@
       }
 
       function handleMindmapClick(e) {
+        if (Date.now() < suppressGmapClickUntil) return;
         const toggle = e.target.closest("[data-toggle-id]");
         if (toggle) {
           e.stopPropagation();
@@ -4456,6 +5278,11 @@
             "</div>" +
           "</div>";
 
+        const statusBtnBar = document.getElementById("fcFocusStatus");
+        if (statusBtnBar) {
+          statusBtnBar.textContent = "专注背诵 · 第 " + (fcIndex + 1) + " / " + filtered.length + " 张 · Space 翻面 · ←/→ 切题 · 1/2/3 自评";
+        }
+
         function toggleFlip() {
           fcFlipped = !fcFlipped;
           syncFlipVisual();
@@ -4478,12 +5305,69 @@
           rBtn.addEventListener("click", function () {
             fcStatus[card.id] = rBtn.getAttribute("data-rate");
             safeSetStorage(FC_STATUS_KEY, fcStatus);
-            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            const nextFiltered = getFilteredFlashcards();
+            const stillIdx = nextFiltered.findIndex(function (x) { return x.id === card.id; });
+            if (stillIdx === -1) {
+              fcIndex = nextFiltered.length ? (fcIndex % nextFiltered.length) : 0;
+            } else if (nextFiltered.length) {
+              fcIndex = (stillIdx + 1) % nextFiltered.length;
+            } else {
+              fcIndex = 0;
+            }
             fcFlipped = false;
             renderFlashcards();
+            updateReadinessRing();
           });
         });
       }
+
+      function setFlashcardFocus(enable) {
+        const on = Boolean(enable);
+        document.body.classList.toggle("fc-focus-mode", on);
+        const focusBtn = document.getElementById("fcFocusBtn");
+        if (focusBtn) {
+          focusBtn.classList.toggle("active", on);
+          focusBtn.textContent = on ? "退出专注" : "专注模式";
+        }
+        if (on && currentTab !== "flashcards") switchToTab("flashcards");
+      }
+
+      const fcFocusBtnEl = document.getElementById("fcFocusBtn");
+      if (fcFocusBtnEl) {
+        fcFocusBtnEl.addEventListener("click", function () {
+          setFlashcardFocus(!document.body.classList.contains("fc-focus-mode"));
+        });
+      }
+      const fcFocusExitBtnEl = document.getElementById("fcFocusExitBtn");
+      if (fcFocusExitBtnEl) {
+        fcFocusExitBtnEl.addEventListener("click", function () {
+          setFlashcardFocus(false);
+        });
+      }
+
+      (function bindFlashcardSwipe() {
+        const stageEl = document.getElementById("flashcardStage");
+        if (!stageEl) return;
+        let sx = 0;
+        let sy = 0;
+        stageEl.addEventListener("touchstart", function (e) {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          sx = e.changedTouches[0].clientX;
+          sy = e.changedTouches[0].clientY;
+        }, { passive: true });
+        stageEl.addEventListener("touchend", function (e) {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            const filtered = getFilteredFlashcards();
+            if (!filtered.length) return;
+            fcIndex = dx > 0 ? ((fcIndex - 1 + filtered.length) % filtered.length) : ((fcIndex + 1) % filtered.length);
+            fcFlipped = false;
+            renderFlashcards();
+          }
+        }, { passive: true });
+      })();
 
       ["fcChapterFilter", "fcQtypeFilter", "fcPrioFilter", "fcWeakOnly", "fcWeakWeight"].forEach(function (id) {
         const el = document.getElementById(id);
@@ -4512,10 +5396,13 @@
         fcIndex = 0;
         fcFlipped = false;
         renderFlashcards();
+        updateReadinessRing();
         showToast("已重置闪卡学习进度");
       });
       document.addEventListener("keydown", function (e) {
         if (currentTab !== "flashcards") return;
+        const qsModal = document.getElementById("quickSearchModal");
+        if (qsModal && qsModal.classList.contains("open")) return;
         const tag = (e.target && e.target.tagName) || "";
         if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
         const filtered = getFilteredFlashcards();
@@ -4538,9 +5425,18 @@
           if (curr) {
             fcStatus[curr.id] = map[e.key];
             safeSetStorage(FC_STATUS_KEY, fcStatus);
-            fcIndex = (fcIndex + 1) % Math.max(1, getFilteredFlashcards().length);
+            const nextFiltered = getFilteredFlashcards();
+            const stillIdx = nextFiltered.findIndex(function (x) { return x.id === curr.id; });
+            if (stillIdx === -1) {
+              fcIndex = nextFiltered.length ? (fcIndex % nextFiltered.length) : 0;
+            } else if (nextFiltered.length) {
+              fcIndex = (stillIdx + 1) % nextFiltered.length;
+            } else {
+              fcIndex = 0;
+            }
             fcFlipped = false;
             renderFlashcards();
+            updateReadinessRing();
           }
         }
       });
@@ -4701,7 +5597,16 @@
               '<div class="pred-rationale"><strong>命题依据：</strong>' + escapeHtml(p.rationale) + "</div>" +
               '<div class="pred-question">' + escapeHtml(p.question) + "</div>" +
               (isDraftOpen
-                ? '<div class="draft-wrap"><div style="font-size:12px;font-weight:700;color:var(--muted);">考前全真默写区（本地实时保存）</div><textarea class="draft-textarea" data-draft-pred-id="' + escapeHtml(p.id) + '" placeholder="先自行列出结论、法条依据与涵摄要点，再对照下方踩分点自评...">' + escapeHtml(draftText) + "</textarea></div>"
+                ? '<div class="draft-wrap">' +
+                    '<div class="draft-tpl-row">' +
+                      '<span style="font-size:12px;font-weight:700;color:var(--muted);">考前全真默写区（本地实时保存）</span>' +
+                      '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                        '<button type="button" class="btn draft-tpl-btn" data-draft-tpl="syllogism" data-draft-target="' + escapeHtml(p.id) + '">＋ 三段论/请求权模板</button>' +
+                        '<button type="button" class="btn draft-tpl-btn" data-draft-tpl="four_elements" data-draft-target="' + escapeHtml(p.id) + '">＋ 四要件模板</button>' +
+                      "</div>" +
+                    "</div>" +
+                    '<textarea class="draft-textarea" data-draft-pred-id="' + escapeHtml(p.id) + '" placeholder="先自行列出结论、法条依据与涵摄要点，再对照下方踩分点自评...">' + escapeHtml(draftText) + "</textarea>" +
+                  "</div>"
                 : "") +
               '<div class="answer-panel ' + (isOpen ? "open" : "") + '">' +
                 '<div style="font-size:13px;font-weight:700;color:var(--accent);">阅卷踩分点拆解（勾选已完成要点以自动计分）</div>' +
@@ -4727,7 +5632,32 @@
         }).join("");
       }
 
+      const DRAFT_TEMPLATES = {
+        syllogism: "【结论】\n【大前提（法律规范 / 构成要件）】\n【小前提（事实要件逐一涵摄）】\n【法律效果与例外】",
+        four_elements: "【犯罪客体（所侵害法益）】\n【犯罪客观方面（危害行为 / 结果 / 因果）】\n【犯罪主体（责任能力与身份）】\n【犯罪主观方面（故意或过失 / 认识错误）】\n【总括结论】"
+      };
+
       document.getElementById("predictionsList").addEventListener("click", function (e) {
+        const tplBtn = e.target.closest("[data-draft-tpl]");
+        if (tplBtn) {
+          const tplKey = tplBtn.getAttribute("data-draft-tpl");
+          const pid = tplBtn.getAttribute("data-draft-target");
+          const tplStr = DRAFT_TEMPLATES[tplKey];
+          if (pid && tplStr) {
+            const existing = (predDrafts[pid] || "").trim();
+            predDrafts[pid] = existing ? (existing + "\n\n" + tplStr) : tplStr;
+            safeSetStorage(PRED_DRAFTS_KEY, predDrafts);
+            openDraftIds.add(pid);
+            renderPredictions();
+            window.requestAnimationFrame(function () {
+              const escaped = (window.CSS && typeof CSS.escape === "function") ? CSS.escape(pid) : pid.replace(/"/g, "");
+              const ta = document.querySelector('[data-draft-pred-id="' + escaped + '"]');
+              if (ta) ta.focus();
+            });
+            showToast("已插入法学答题结构模板");
+          }
+          return;
+        }
         const draftBtn = e.target.closest("[data-draft-toggle]");
         if (draftBtn) {
           const pid = draftBtn.getAttribute("data-draft-toggle");
@@ -4757,6 +5687,7 @@
         const row = chk.closest(".score-chk-row");
         if (row) row.classList.toggle("checked", chk.checked);
         updateMockScoreSummary();
+        updateReadinessRing();
       });
       document.getElementById("toggleAllAnswersBtn").addEventListener("click", function (e) {
         if (openPredIds.size >= REVIEW_DATA.predictions.length) {
@@ -4768,6 +5699,57 @@
         }
         renderPredictions();
       });
+      const exportMockBtn = document.getElementById("exportMockReportBtn");
+      if (exportMockBtn) {
+        exportMockBtn.addEventListener("click", function () {
+          let earned = 0;
+          let possible = 0;
+          const sections = [];
+          (REVIEW_DATA.predictions || []).forEach(function (p, pIdx) {
+            const missed = [];
+            (p.scoring_points || []).forEach(function (sp, idx) {
+              const pts = extractPointValue(sp);
+              possible += pts;
+              if (predChecks[p.id + "::" + idx]) {
+                earned += pts;
+              } else {
+                missed.push("  - [ ] " + sp);
+              }
+            });
+            const draft = (predDrafts[p.id] || "").trim();
+            if (draft || missed.length) {
+              sections.push("## " + (pIdx + 1) + ". [" + p.question_type + "] " + p.title + (p.score_hint ? "（" + p.score_hint + "）" : ""));
+              if (draft) {
+                sections.push("**我的考场作答草稿**：\n\n" + draft + "\n");
+              }
+              if (missed.length) {
+                sections.push("**待加强 / 未勾选踩分点**：\n" + missed.join("\n") + "\n");
+              } else {
+                sections.push("**自评状态**：全部踩分点已掌握 ✓\n");
+              }
+              sections.push("**参考作答示范**：\n\n" + (p.model_answer || "") + "\n");
+            }
+          });
+          const header = [
+            "# " + (meta.course_name || "法学") + " — 模考阅卷与待巩固踩分点复盘单",
+            "",
+            "> 导出时间：" + new Date().toLocaleString("zh-CN") + " ｜ 自评得分：**" + Number(earned.toFixed(1)) + " / " + Number(possible.toFixed(1)) + " 分**",
+            ""
+          ];
+          downloadTextFile(sanitizeFileBase(meta.course_name) + "_mock_exam_report.md", header.concat(sections).join("\n"), "text/markdown;charset=utf-8");
+          showToast("已导出模考错题与踩分点复盘单");
+        });
+      }
+      const resetMockBtn = document.getElementById("resetMockBtn");
+      if (resetMockBtn) {
+        resetMockBtn.addEventListener("click", function () {
+          predChecks = {};
+          safeSetStorage(PRED_CHECKS_KEY, predChecks);
+          renderPredictions();
+          updateReadinessRing();
+          showToast("已重置模考踩分点自评");
+        });
+      }
       ["predQtypeFilter", "predPrioFilter"].forEach(function (id) {
         document.getElementById(id).addEventListener("change", renderPredictions);
       });
@@ -4846,6 +5828,7 @@
         sprintDone[key] = e.target.checked;
         safeSetStorage(SPRINT_KEY, sprintDone);
         renderSprint();
+        updateReadinessRing();
       });
 
       // ================= ZERO-CDN EXPORT HUB =================
@@ -5077,7 +6060,7 @@
 
       function exportBackupJson() {
         const bundle = {
-          version: 2,
+          version: 3,
           course_name: meta.course_name || "",
           exported_at: new Date().toISOString(),
           appearance: appearance,
@@ -5101,12 +6084,12 @@
           reader.onload = function () {
             try {
               const parsed = JSON.parse(String(reader.result || ""));
-              if (!parsed || typeof parsed !== "object" || parsed.version !== 2) {
+              if (!parsed || typeof parsed !== "object" || (parsed.version !== 2 && parsed.version !== 3)) {
                 showToast("备份文件版本或格式无效");
                 return;
               }
               if (parsed.appearance) { applyAppearancePatch(parsed.appearance); saveAppearance(); }
-              if (Array.isArray(parsed.saved_presets)) { savedPresets = parsed.saved_presets.slice(0, 3); safeSetStorage(PRESETS_KEY, savedPresets); }
+              if (Array.isArray(parsed.saved_presets)) { savedPresets = parsed.saved_presets.slice(0, 5); safeSetStorage(PRESETS_KEY, savedPresets); }
               if (parsed.fc_status && typeof parsed.fc_status === "object") { fcStatus = parsed.fc_status; safeSetStorage(FC_STATUS_KEY, fcStatus); }
               if (parsed.sprint_done && typeof parsed.sprint_done === "object") { sprintDone = parsed.sprint_done; safeSetStorage(SPRINT_KEY, sprintDone); }
               if (parsed.node_notes && typeof parsed.node_notes === "object") { nodeNotes = parsed.node_notes; safeSetStorage(NODE_NOTES_KEY, nodeNotes); }
@@ -5117,6 +6100,7 @@
               renderFlashcards();
               renderPredictions();
               renderSprint();
+              updateReadinessRing();
               showToast("已成功恢复全部学习进度与个性设置");
             } catch (_err) {
               showToast("读取备份 JSON 失败，请检查文件内容");
@@ -5152,13 +6136,332 @@
         });
       }
 
+      // ================= GLOBAL QUICK SEARCH & CORE STATUTE INDEX MODAL =================
+      const qsModalEl = document.getElementById("quickSearchModal");
+      const qsInputEl = document.getElementById("quickSearchInput");
+      const qsSearchPaneEl = document.getElementById("quickSearchResults");
+      const qsStatutePaneEl = document.getElementById("statuteIndexPanel");
+      let qsMode = "search";
+      let qsStatuteFilter = "all";
+      let qsActiveIdx = 0;
+
+      function jumpToTarget(kind, id) {
+        if (typeof closeQuickSearch === "function") closeQuickSearch();
+        if (kind === "mindmap") {
+          selectedNodeId = id;
+          let cur = nodeParentMap[id];
+          while (cur) {
+            expandedIds.add(cur.id);
+            cur = nodeParentMap[cur.id];
+          }
+          renderMindmap();
+          switchToTab("mindmap");
+          window.requestAnimationFrame(function () {
+            const escaped = (window.CSS && typeof CSS.escape === "function") ? CSS.escape(id) : String(id).replace(/"/g, "");
+            const el = document.querySelector('[data-node-id="' + escaped + '"]');
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        } else if (kind === "flashcard") {
+          document.getElementById("fcChapterFilter").value = "all";
+          document.getElementById("fcQtypeFilter").value = "all";
+          document.getElementById("fcPrioFilter").value = "all";
+          document.getElementById("fcWeakOnly").checked = false;
+          const list = getFilteredFlashcards();
+          const idx = list.findIndex(function (c) { return c.id === id; });
+          fcIndex = idx >= 0 ? idx : 0;
+          fcFlipped = false;
+          renderFlashcards();
+          switchToTab("flashcards");
+        } else if (kind === "prediction") {
+          document.getElementById("predQtypeFilter").value = "all";
+          document.getElementById("predPrioFilter").value = "all";
+          openPredIds.add(id);
+          renderPredictions();
+          switchToTab("predictions");
+          window.requestAnimationFrame(function () {
+            const escaped = (window.CSS && typeof CSS.escape === "function") ? CSS.escape(id) : String(id).replace(/"/g, "");
+            const card = document.querySelector('[data-pred-card-id="' + escaped + '"]');
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        } else if (kind === "conflict") {
+          switchToTab("conflicts");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function buildSearchCorpus() {
+        const items = [];
+        allNodes.forEach(function (n) {
+          items.push({
+            kind: "mindmap",
+            id: n.id,
+            badge: "导图",
+            title: n.title || "",
+            sub: n.summary || n.mnemonic || n.instructor_note || "",
+            prio: n.priority || "medium",
+            haystack: [n.title, n.summary, n.instructor_note, n.mnemonic, (n.statutes || []).join(" "), nodeNotes[n.id] || ""].join(" ")
+          });
+        });
+        (REVIEW_DATA.flashcards || []).forEach(function (c) {
+          items.push({
+            kind: "flashcard",
+            id: c.id,
+            badge: "闪卡",
+            title: c.front || "",
+            sub: (c.chapter || "") + " · " + (c.question_type || ""),
+            prio: c.priority || "medium",
+            haystack: [c.front, c.chapter, c.question_type, (c.back_points || []).join(" "), (c.statutes || []).join(" "), c.pitfall || ""].join(" ")
+          });
+        });
+        (REVIEW_DATA.predictions || []).forEach(function (p) {
+          items.push({
+            kind: "prediction",
+            id: p.id,
+            badge: "押题",
+            title: p.title || "",
+            sub: (p.question_type || "") + (p.score_hint ? " · " + p.score_hint : ""),
+            prio: p.priority || "medium",
+            haystack: [p.title, p.question_type, p.rationale, p.question, (p.statutes || []).join(" ")].join(" ")
+          });
+        });
+        (REVIEW_DATA.conflicts || []).forEach(function (cf, idx) {
+          items.push({
+            kind: "conflict",
+            id: "cf_" + idx,
+            badge: "立场VS",
+            title: cf.topic || "",
+            sub: cf.instructor_view || "",
+            prio: "high",
+            haystack: [cf.topic, cf.instructor_view, cf.textbook_view, cf.exam_advice].join(" ")
+          });
+        });
+        return items;
+      }
+
+      function buildStatuteIndex() {
+        const map = {};
+        function addEntry(raw, targetKind, targetId, targetLabel) {
+          const s = String(raw || "").trim();
+          if (!s) return;
+          const isCheck = s.indexOf("[待核对条文号]") !== -1;
+          const isVerified = s.indexOf("[资料明确]") !== -1;
+          const cleanCite = s.replace(/\s*\[(资料明确|待核对条文号)\]\s*/g, "").trim() || s;
+          if (!map[cleanCite]) {
+            map[cleanCite] = {
+              citation: cleanCite,
+              count: 0,
+              verified: false,
+              checkNeeded: false,
+              targets: [],
+              seenKeys: {}
+            };
+          }
+          const rec = map[cleanCite];
+          rec.count += 1;
+          if (isVerified) rec.verified = true;
+          if (isCheck) rec.checkNeeded = true;
+          const tKey = targetKind + "::" + targetId;
+          if (!rec.seenKeys[tKey] && rec.targets.length < 4) {
+            rec.seenKeys[tKey] = true;
+            rec.targets.push({ kind: targetKind, id: targetId, label: targetLabel });
+          }
+        }
+
+        allNodes.forEach(function (n) {
+          (n.statutes || []).forEach(function (s) { addEntry(s, "mindmap", n.id, n.title || ""); });
+        });
+        (REVIEW_DATA.flashcards || []).forEach(function (c) {
+          (c.statutes || []).forEach(function (s) { addEntry(s, "flashcard", c.id, c.front || ""); });
+        });
+        (REVIEW_DATA.predictions || []).forEach(function (p) {
+          (p.statutes || []).forEach(function (s) { addEntry(s, "prediction", p.id, p.title || ""); });
+        });
+
+        return Object.keys(map).map(function (k) {
+          const item = map[k];
+          item.status = item.verified ? "verified" : (item.checkNeeded ? "check" : "verified");
+          return item;
+        }).sort(function (a, b) {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.citation.localeCompare(b.citation, "zh-CN");
+        });
+      }
+
+      function renderQuickSearchBody() {
+        const q = (qsInputEl && qsInputEl.value ? qsInputEl.value : "").trim();
+        document.querySelectorAll("[data-qs-mode]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-qs-mode") === qsMode);
+        });
+        if (qsSearchPaneEl) qsSearchPaneEl.style.display = qsMode === "search" ? "flex" : "none";
+        if (qsStatutePaneEl) qsStatutePaneEl.style.display = qsMode === "statutes" ? "flex" : "none";
+
+        if (qsMode === "search" && qsSearchPaneEl) {
+          const corpus = buildSearchCorpus();
+          const lq = q.toLowerCase();
+          const matched = corpus.filter(function (it) {
+            return !lq || it.haystack.toLowerCase().includes(lq);
+          }).slice(0, 24);
+          if (qsActiveIdx >= matched.length) qsActiveIdx = 0;
+          if (!matched.length) {
+            qsSearchPaneEl.innerHTML = '<div class="empty-state">未找到匹配「' + escapeHtml(q) + '」的考点、闪卡或押题。</div>';
+            return;
+          }
+          qsSearchPaneEl.innerHTML = matched.map(function (it, idx) {
+            return (
+              '<button type="button" class="quick-item' + (idx === qsActiveIdx ? " active" : "") + '" data-qs-kind="' + escapeHtml(it.kind) + '" data-qs-id="' + escapeHtml(it.id) + '">' +
+                '<div class="quick-item-top">' +
+                  '<span class="badge" style="font-size:11px;color:var(--primary);font-weight:700;">' + escapeHtml(it.badge) + "</span>" +
+                  '<span class="quick-item-title">' + highlightText(it.title, q) + "</span>" +
+                  prioBadge(it.prio) +
+                "</div>" +
+                (it.sub ? '<div class="quick-item-sub">' + highlightText(it.sub.slice(0, 96), q) + "</div>" : "") +
+              "</button>"
+            );
+          }).join("");
+        } else if (qsMode === "statutes" && qsStatutePaneEl) {
+          const lq = q.toLowerCase();
+          const allStats = buildStatuteIndex();
+          const filtered = allStats.filter(function (st) {
+            if (qsStatuteFilter !== "all" && st.status !== qsStatuteFilter) return false;
+            if (lq && !st.citation.toLowerCase().includes(lq)) return false;
+            return true;
+          });
+          const filterBarHtml =
+            '<div class="statute-filter-row">' +
+              '<button type="button" class="btn' + (qsStatuteFilter === "all" ? " active" : "") + '" data-st-filter="all">全部 (' + allStats.length + ")</button>" +
+              '<button type="button" class="btn' + (qsStatuteFilter === "verified" ? " active" : "") + '" data-st-filter="verified">资料明确</button>' +
+              '<button type="button" class="btn' + (qsStatuteFilter === "check" ? " active" : "") + '" data-st-filter="check">待核对条文号</button>' +
+            "</div>";
+
+          const listHtml = !filtered.length
+            ? '<div class="empty-state">暂无匹配该条件的法条记录。</div>'
+            : filtered.map(function (st) {
+                const statusTag = st.status === "check"
+                  ? '<span class="tag-check">待核对条文号</span>'
+                  : '<span class="tag-verified">资料明确</span>';
+                const targetChips = st.targets.map(function (t) {
+                  const icon = t.kind === "prediction" ? "🎯" : (t.kind === "flashcard" ? "⚡" : "🌿");
+                  return '<button type="button" class="xref-chip" data-qs-kind="' + escapeHtml(t.kind) + '" data-qs-id="' + escapeHtml(t.id) + '">' + icon + " " + escapeHtml(t.label.slice(0, 18)) + "</button>";
+                }).join("");
+                return (
+                  '<div class="statute-item">' +
+                    '<div class="statute-head">' +
+                      '<span class="statute-cite">' + highlightText(st.citation, q) + statusTag + "</span>" +
+                      '<span class="badge">出现 ' + st.count + " 次</span>" +
+                    "</div>" +
+                    (targetChips ? '<div class="statute-jumps">' + targetChips + "</div>" : "") +
+                  "</div>"
+                );
+              }).join("");
+          qsStatutePaneEl.innerHTML = filterBarHtml + '<div class="statute-list">' + listHtml + "</div>";
+        }
+      }
+
+      function openQuickSearch(mode) {
+        if (!qsModalEl) return;
+        qsMode = mode === "statutes" ? "statutes" : "search";
+        qsActiveIdx = 0;
+        qsModalEl.classList.add("open");
+        qsModalEl.setAttribute("aria-hidden", "false");
+        renderQuickSearchBody();
+        window.requestAnimationFrame(function () {
+          if (qsInputEl) {
+            qsInputEl.focus();
+            qsInputEl.select();
+          }
+        });
+      }
+
+      function closeQuickSearch() {
+        if (!qsModalEl) return;
+        qsModalEl.classList.remove("open");
+        qsModalEl.setAttribute("aria-hidden", "true");
+      }
+
+      const quickSearchBtnEl = document.getElementById("quickSearchBtn");
+      if (quickSearchBtnEl) {
+        quickSearchBtnEl.addEventListener("click", function () {
+          openQuickSearch("search");
+        });
+      }
+      const qsCloseBtnEl = document.getElementById("quickSearchCloseBtn");
+      if (qsCloseBtnEl) {
+        qsCloseBtnEl.addEventListener("click", closeQuickSearch);
+      }
+      if (qsModalEl) {
+        qsModalEl.addEventListener("click", function (e) {
+          if (e.target === qsModalEl) {
+            closeQuickSearch();
+            return;
+          }
+          const modeBtn = e.target.closest("[data-qs-mode]");
+          if (modeBtn) {
+            qsMode = modeBtn.getAttribute("data-qs-mode") || "search";
+            qsActiveIdx = 0;
+            renderQuickSearchBody();
+            return;
+          }
+          const stFilterBtn = e.target.closest("[data-st-filter]");
+          if (stFilterBtn) {
+            qsStatuteFilter = stFilterBtn.getAttribute("data-st-filter") || "all";
+            renderQuickSearchBody();
+            return;
+          }
+          const jumpBtn = e.target.closest("[data-qs-kind]");
+          if (jumpBtn) {
+            jumpToTarget(jumpBtn.getAttribute("data-qs-kind"), jumpBtn.getAttribute("data-qs-id"));
+          }
+        });
+      }
+      if (qsInputEl) {
+        qsInputEl.addEventListener("input", function () {
+          qsActiveIdx = 0;
+          renderQuickSearchBody();
+        });
+        qsInputEl.addEventListener("keydown", function (e) {
+          if (qsMode !== "search" || !qsSearchPaneEl) return;
+          const items = qsSearchPaneEl.querySelectorAll(".quick-item");
+          if (!items.length) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            qsActiveIdx = (qsActiveIdx + 1) % items.length;
+            renderQuickSearchBody();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            qsActiveIdx = (qsActiveIdx - 1 + items.length) % items.length;
+            renderQuickSearchBody();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            const activeItem = items[qsActiveIdx] || items[0];
+            if (activeItem) {
+              jumpToTarget(activeItem.getAttribute("data-qs-kind"), activeItem.getAttribute("data-qs-id"));
+            }
+          }
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        const tag = (e.target && e.target.tagName) || "";
+        const isTyping = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (qsModalEl && qsModalEl.classList.contains("open")) closeQuickSearch(); else openQuickSearch("search");
+          return;
+        }
+        if (!isTyping && e.key === "/" && !(qsModalEl && qsModalEl.classList.contains("open"))) {
+          e.preventDefault();
+          openQuickSearch("search");
+        }
+      });
+
       // Initialize all views
+      appInitialized = true;
       applyAppearance();
       renderTimerDisplay();
       renderMindmap();
       renderFlashcards();
       renderPredictions();
       renderSprint();
+      updateReadinessRing();
     })();
   </script>
 </body>

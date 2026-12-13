@@ -279,10 +279,10 @@ class LawExamReviewTests(unittest.TestCase):
         self.assertNotRegex(rendered, r"<(?:script|link)\b[^>]+https?://")
         self.assertIn("\\u003c/script\\u003e", rendered)
 
-        # Verify all 8 themes, 8 textures, Studio v2, Export Hub, Mock Exam, mindmap SVG, and 3D flipper exist in rendered template
-        for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian"):
+        # Verify all 10 themes, 10 textures, Studio v2.1, Quick Search, Statute Index, Readiness, Focus Mode, Mock Report, and Export Hub markers exist
+        for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian", "celadon", "espresso"):
             self.assertIn(f'data-theme="{theme}"', rendered)
-        for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass"):
+        for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass", "vellum", "woodblock"):
             self.assertIn(f'data-texture="{tex}"', rendered)
         for marker in (
             'id="gmapSvg"',
@@ -290,6 +290,16 @@ class LawExamReviewTests(unittest.TestCase):
             'id="appearanceDrawer"',
             'data-color-key="bg"',
             'id="texIntensityRange"',
+            'id="warmthRange"',
+            'id="paletteContrastBadge"',
+            'id="examDateInput"',
+            'id="readinessRingWrap"',
+            'id="quickSearchModal"',
+            'id="statuteIndexPanel"',
+            'id="fcFocusBtn"',
+            'id="exportMockReportBtn"',
+            'id="resetMockBtn"',
+            'id="zoomFitBtn"',
             'id="customMottoInput"',
             'id="savePresetBtn"',
             'id="applyImportBtn"',
@@ -307,25 +317,47 @@ class LawExamReviewTests(unittest.TestCase):
         bad_errs = render_dashboard.validate_review_data(bad_theme_payload)
         self.assertTrue(any("meta.default_theme" in e for e in bad_errs))
 
-        # Verify invalid meta.default_texture, invalid font/density/motto, and invalid custom_colors hex fail validation
+        # Verify invalid meta.default_texture, invalid font/density/motto, invalid warmth/exam_date, and invalid custom_colors hex fail validation
         bad_tex_payload = json.loads(json.dumps(xss_payload))
         bad_tex_payload["meta"]["default_texture"] = "marble"
         bad_tex_payload["meta"]["default_font_size"] = "xxl"
         bad_tex_payload["meta"]["default_density"] = "ultra"
         bad_tex_payload["meta"]["study_motto"] = "长" * 85
+        bad_tex_payload["meta"]["default_warmth"] = 50
+        bad_tex_payload["meta"]["exam_date"] = "2027-02-30"
         bad_tex_payload["meta"]["custom_colors"] = {"bg": "not-a-hex", "badkey": "#123456"}
         tex_errs = render_dashboard.validate_review_data(bad_tex_payload)
         self.assertTrue(any("meta.default_texture" in e for e in tex_errs))
         self.assertTrue(any("meta.default_font_size" in e for e in tex_errs))
         self.assertTrue(any("meta.default_density" in e for e in tex_errs))
         self.assertTrue(any("meta.study_motto" in e for e in tex_errs))
+        self.assertTrue(any("meta.default_warmth" in e for e in tex_errs))
+        self.assertTrue(any("meta.exam_date" in e for e in tex_errs))
         self.assertTrue(any("meta.custom_colors" in e for e in tex_errs))
 
-        # Verify --theme, --texture, --palette, --font-size, --density, and --motto CLI options work across all supported values
+        # Verify boolean and negative default_warmth and malformed exam_date fail validation
+        bad_warmth_payload = json.loads(json.dumps(xss_payload))
+        bad_warmth_payload["meta"]["default_warmth"] = True
+        bad_warmth_payload["meta"]["exam_date"] = "not-a-date"
+        w_errs = render_dashboard.validate_review_data(bad_warmth_payload)
+        self.assertTrue(any("meta.default_warmth" in e for e in w_errs))
+        self.assertTrue(any("meta.exam_date" in e for e in w_errs))
+
+        bad_neg_warmth = json.loads(json.dumps(xss_payload))
+        bad_neg_warmth["meta"]["default_warmth"] = -1
+        self.assertTrue(any("meta.default_warmth" in e for e in render_dashboard.validate_review_data(bad_neg_warmth)))
+
+        # Verify valid warmth & exam_date pass validation
+        good_v21_payload = json.loads(json.dumps(xss_payload))
+        good_v21_payload["meta"]["default_warmth"] = 18
+        good_v21_payload["meta"]["exam_date"] = "2027-01-12"
+        self.assertEqual(render_dashboard.validate_review_data(good_v21_payload), [])
+
+        # Verify --theme, --texture, --palette, --font-size, --density, --warmth, --exam-date, and --motto CLI options work across all supported values
         with tempfile.TemporaryDirectory() as tmp:
             json_path = Path(tmp) / "data.json"
             json_path.write_text(json.dumps(xss_payload, ensure_ascii=False), encoding="utf-8")
-            for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian"):
+            for theme in ("classic", "minimal", "forest", "rose", "dark", "ink", "morandi", "obsidian", "celadon", "espresso"):
                 out_html = Path(tmp) / f"out_{theme}.html"
                 proc = subprocess.run(
                     [
@@ -345,7 +377,7 @@ class LawExamReviewTests(unittest.TestCase):
                 html_txt = out_html.read_text(encoding="utf-8")
                 self.assertIn(f'"default_theme": "{theme}"', html_txt)
 
-            for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass"):
+            for tex in ("smooth", "paper", "kraft", "ruled", "dotgrid", "grid", "linen", "glass", "vellum", "woodblock"):
                 out_html = Path(tmp) / f"out_tex_{tex}.html"
                 proc = subprocess.run(
                     [
@@ -360,6 +392,10 @@ class LawExamReviewTests(unittest.TestCase):
                         "lg",
                         "--density",
                         "spacious",
+                        "--warmth",
+                        "18",
+                        "--exam-date",
+                        "2027-01-20",
                         "--motto",
                         "法学高分冲刺",
                         "--out",
@@ -374,6 +410,8 @@ class LawExamReviewTests(unittest.TestCase):
                 self.assertIn(f'"default_texture": "{tex}"', html_txt)
                 self.assertIn('"default_font_size": "lg"', html_txt)
                 self.assertIn('"default_density": "spacious"', html_txt)
+                self.assertIn('"default_warmth": 18', html_txt)
+                self.assertIn('"exam_date": "2027-01-20"', html_txt)
                 self.assertIn('"study_motto": "法学高分冲刺"', html_txt)
                 self.assertIn('"custom_colors"', html_txt)
                 self.assertIn('"#f4ead5"', html_txt)

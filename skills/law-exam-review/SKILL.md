@@ -8,7 +8,7 @@ description: >-
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
 description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
 description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
-version: 2.0.0
+version: 2.1.0
 author: ZHOUqiyue666
 user-invocable: true
 examples_zh:
@@ -107,7 +107,7 @@ examples_en:
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density` 与 `--motto` 预设默认风格；用户也可随时在看板右上角点击 **「外观工坊」** 自选 8 套主题配色、8 种纸张纹理、字号疏密、座右铭及方案收藏，并在 **「导出中心」** 导出 Anki CSV / 导图 PNG & SVG / 复习备份）：
+2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；用户也可随时在看板右上角点击 **「外观工坊」** 自选 10 套主题配色、10 种纸张纹理、护眼暖光滤镜、WCAG 对比度守护、字号疏密、考试倒计时、座右铭及方案收藏，点击 **「🔍 速查」(Ctrl+K)** 检索全站考点与核心法条，在 **「导出中心」** 导出 Anki CSV / 导图 PNG & SVG / 模考错题复盘单 / 复习备份）：
    ```bash
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only
    python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --theme classic --texture paper --out <out_dir>/03_review_dashboard.html

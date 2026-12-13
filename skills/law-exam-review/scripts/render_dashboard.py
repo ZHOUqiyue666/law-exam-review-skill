@@ -7,6 +7,7 @@ Standard library only (Python 3.9+).
 from __future__ import annotations
 
 import argparse
+import datetime
 import html
 import json
 import re
@@ -24,6 +25,8 @@ VALID_THEMES = (
     "ink",
     "morandi",
     "obsidian",
+    "celadon",
+    "espresso",
 )
 VALID_TEXTURES = (
     "smooth",
@@ -34,6 +37,8 @@ VALID_TEXTURES = (
     "grid",
     "linen",
     "glass",
+    "vellum",
+    "woodblock",
 )
 VALID_FONTS = ("serif", "sans", "rounded")
 VALID_RADII = ("sharp", "balanced", "soft")
@@ -152,6 +157,19 @@ def validate_review_data(data: Any) -> List[str]:
                 errors.append("meta.study_motto 必须是字符串")
             elif len(meta["study_motto"].strip()) > 80:
                 errors.append("meta.study_motto 长度不能超过 80 字")
+        if "default_warmth" in meta and meta["default_warmth"] is not None:
+            w = meta["default_warmth"]
+            if isinstance(w, bool) or not isinstance(w, int) or w < 0 or w > 35:
+                errors.append("meta.default_warmth 必须是 0–35 的整数")
+        if "exam_date" in meta and meta["exam_date"] is not None:
+            ed = meta["exam_date"]
+            if not isinstance(ed, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", ed.strip()):
+                errors.append("meta.exam_date 必须是 YYYY-MM-DD 格式日期字符串")
+            else:
+                try:
+                    datetime.date.fromisoformat(ed.strip())
+                except ValueError:
+                    errors.append(f"meta.exam_date 不是有效公历日期: {ed!r}")
         if "custom_colors" in meta and meta["custom_colors"] is not None:
             cc = meta["custom_colors"]
             if not isinstance(cc, dict):
@@ -363,13 +381,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--theme",
         choices=VALID_THEMES,
         default=None,
-        help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰 / ink 徽墨宣纸 / morandi 莫兰迪雾蓝 / obsidian 黑金典藏）",
+        help="默认视觉主题（classic 法典鎏金 / minimal 清岚极简 / forest 书院墨韵 / rose 蔷薇手账 / dark 暗夜星辰 / ink 徽墨宣纸 / morandi 莫兰迪雾蓝 / obsidian 黑金典藏 / celadon 天青汝窑 / espresso 深焙书房）",
     )
     parser.add_argument(
         "--texture",
         choices=VALID_TEXTURES,
         default=None,
-        help="默认页面与卡片质感（smooth 丝滑釉面 / paper 宣纸书页 / kraft 羊皮卷宗 / ruled 横线法学本 / dotgrid 点阵康奈尔 / grid 方格手账 / linen 亚麻布纹 / glass 琉璃磨砂）",
+        help="默认页面与卡片质感（smooth 丝滑釉面 / paper 宣纸书页 / kraft 羊皮卷宗 / ruled 横线法学本 / dotgrid 点阵康奈尔 / grid 方格手账 / linen 亚麻布纹 / glass 琉璃磨砂 / vellum 硫酸描图 / woodblock 古籍雕版）",
     )
     parser.add_argument(
         "--palette",
@@ -400,6 +418,18 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         choices=VALID_DENSITIES,
         default=None,
         help="默认排版疏密（compact 高密度 / balanced 均衡 / spacious 舒展）",
+    )
+    parser.add_argument(
+        "--warmth",
+        type=int,
+        default=None,
+        help="默认护眼暖光滤镜强度百分比（0–35 整数）",
+    )
+    parser.add_argument(
+        "--exam-date",
+        dest="exam_date",
+        default=None,
+        help="默认期末考试倒计时日期（YYYY-MM-DD 格式）",
     )
     parser.add_argument(
         "--motto",
@@ -442,6 +472,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 meta["default_font_size"] = args.font_size
             if args.density:
                 meta["default_density"] = args.density
+            if args.warmth is not None:
+                meta["default_warmth"] = args.warmth
+            if args.exam_date is not None:
+                trimmed_date = args.exam_date.strip()
+                if trimmed_date:
+                    meta["exam_date"] = trimmed_date
             if args.motto is not None:
                 trimmed_motto = args.motto.strip()
                 if trimmed_motto:
