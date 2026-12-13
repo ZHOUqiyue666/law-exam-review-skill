@@ -48,6 +48,226 @@ VALID_CUSTOM_COLOR_KEYS = ("bg", "surface", "primary", "accent", "text", "b0", "
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "dashboard-template.html"
 
+DEFAULT_LEGAL_DISCLAIMER = (
+    "本复习看板仅供个人法学课程期末备考参考，不构成正式法律意见或执业咨询；"
+    "标有[资料明确]的法条已从上传资料核验，标有[待核对条文号]的拓展考点请考前以国家法律法规数据库现行有效文本核实。"
+    "严禁用于闭卷考试作弊或未经授权二次分发课件真题。"
+)
+
+REPEALED_STATUTES: Dict[str, str] = {
+    "合同法": "已于 2021-01-01 被《民法典》替代废止",
+    "物权法": "已于 2021-01-01 被《民法典》替代废止",
+    "侵权责任法": "已于 2021-01-01 被《民法典》替代废止",
+    "婚姻法": "已于 2021-01-01 被《民法典》替代废止",
+    "继承法": "已于 2021-01-01 被《民法典》替代废止",
+    "担保法": "已于 2021-01-01 被《民法典》替代废止",
+    "收养法": "已于 2021-01-01 被《民法典》替代废止",
+    "民法总则": "已于 2021-01-01 被《民法典》替代废止",
+    "民法通则": "已于 2021-01-01 被《民法典》替代废止",
+    "治安管理处罚条例": "已被《治安管理处罚法》替代废止",
+}
+
+HISTORICAL_CONTEXT_RE = re.compile(r"(?:原\s*《|旧\s*《|已废止|废止前|原法|旧法|修订前|对比|演变)")
+_LAW_TITLE_RE = re.compile(r"《([^》\n]{2,30})》")
+_NUM_TOK = r"[一二三四五六七八九十百千零〇两0-9]+"
+_ART_SPEC = rf"第({_NUM_TOK}(?:\s*(?:[-–—~～至]|、|/|，|,|和|及)\s*第?{_NUM_TOK})*)\s*条"
+_FULL_CITE_SPEC_RE = re.compile(rf"《([^》\n]{{2,30}})》\s*{_ART_SPEC}")
+_BARE_CITE_SPEC_RE = re.compile(rf"(?<!》){_ART_SPEC}")
+_CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+
+
+def _cn_num_to_int(token: str) -> Optional[int]:
+    cleaned = token.strip()
+    if not cleaned:
+        return None
+    if cleaned.isdigit():
+        return int(cleaned)
+    total = 0
+    current = 0
+    seen = False
+    for ch in cleaned:
+        if ch in _CN_DIGITS:
+            current = _CN_DIGITS[ch]
+            seen = True
+        elif ch in _CN_UNITS:
+            seen = True
+            if current == 0:
+                current = 1
+            total += current * _CN_UNITS[ch]
+            current = 0
+        else:
+            return None
+    return (total + current) if seen else None
+
+
+def _expand_art_spec(law: str, spec: str) -> Set[str]:
+    out: Set[str] = set()
+    clean_law = re.sub(r"\s+", "", law)
+    for raw_part in re.split(r"[、/，,和及]+", spec):
+        part = raw_part.strip()
+        if part.startswith("第"):
+            part = part[1:].strip()
+        if not part:
+            continue
+        rm = re.match(rf"^({_NUM_TOK})\s*[-–—~～至]\s*第?({_NUM_TOK})$", part)
+        if rm:
+            n1 = _cn_num_to_int(rm.group(1))
+            n2 = _cn_num_to_int(rm.group(2))
+            if n1 is not None and n2 is not None and n2 >= n1 and (n2 - n1) <= 15:
+                for num in range(n1, n2 + 1):
+                    out.add(f"《{clean_law}》第{num}条")
+            elif n1 is not None:
+                out.add(f"《{clean_law}》第{n1}条")
+                if n2 is not None:
+                    out.add(f"《{clean_law}》第{n2}条")
+        else:
+            n1 = _cn_num_to_int(part)
+            if n1 is not None:
+                out.add(f"《{clean_law}》第{n1}条")
+    return out
+
+
+def _extract_norm_citations(text: str) -> Set[str]:
+    """Normalize explicit `《法典》第X条`, enumerations `第X、Y条`, and consecutive ranges `第X-Y条`."""
+    out: Set[str] = set()
+    for m in _FULL_CITE_SPEC_RE.finditer(text):
+        out.update(_expand_art_spec(m.group(1), m.group(2)))
+    return out
+
+
+def _collect_all_statutes(data: Dict[str, Any]) -> List[str]:
+    collected: List[str] = []
+
+    def walk_node(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        for s in node.get("statutes") or []:
+            if _is_non_empty_str(s):
+                collected.append(s.strip())
+        for ch in node.get("children") or []:
+            walk_node(ch)
+
+    walk_node(data.get("mindmap"))
+    for fc in data.get("flashcards") or []:
+        if isinstance(fc, dict):
+            for s in fc.get("statutes") or []:
+                if _is_non_empty_str(s):
+                    collected.append(s.strip())
+    for pred in data.get("predictions") or []:
+        if isinstance(pred, dict):
+            for s in pred.get("statutes") or []:
+                if _is_non_empty_str(s):
+                    collected.append(s.strip())
+    return collected
+
+
+def _build_corpus_citation_index(corpus: Dict[str, Any]) -> tuple[Set[str], Set[str]]:
+    cites: Set[str] = set()
+    laws: Set[str] = set()
+    signals = corpus.get("signals") or {}
+    for item in signals.get("top_statutes") or []:
+        if isinstance(item, dict) and isinstance(item.get("citation"), str):
+            cites.update(_extract_norm_citations(item["citation"]))
+            laws.update(_LAW_TITLE_RE.findall(item["citation"]))
+    for rec in corpus.get("files") or []:
+        if not isinstance(rec, dict):
+            continue
+        for key in ("statutes_found", "inferred_statutes_found"):
+            for s in rec.get(key) or []:
+                if isinstance(s, str):
+                    cites.update(_extract_norm_citations(s))
+                    laws.update(_LAW_TITLE_RE.findall(s))
+        txt = rec.get("text")
+        if isinstance(txt, str) and txt:
+            cites.update(_extract_norm_citations(txt))
+            laws.update(_LAW_TITLE_RE.findall(txt))
+            heading_law: Optional[str] = None
+            for block in re.split(r"\n\s*\n", txt):
+                bs = block.strip()
+                if not bs:
+                    continue
+                found_laws = _LAW_TITLE_RE.findall(bs)
+                if found_laws:
+                    active_law: Optional[str] = found_laws[-1]
+                    if re.match(r"^(?:#{1,6}\s+|\[Slide\s+\d+\])", bs):
+                        heading_law = found_laws[0]
+                else:
+                    active_law = heading_law
+                if active_law:
+                    for bm in _BARE_CITE_SPEC_RE.finditer(bs):
+                        cites.update(_expand_art_spec(active_law, bm.group(1)))
+    return cites, laws
+
+
+def audit_legal_compliance(
+    data: Dict[str, Any], corpus: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Audit statute provenance tags, abolished-law usage, and optional corpus cross-verification."""
+    all_statutes = _collect_all_statutes(data)
+    untagged: List[str] = []
+    repealed: List[str] = []
+    unverified_in_corpus: List[str] = []
+
+    seen_untagged: Set[str] = set()
+    seen_repealed: Set[str] = set()
+    seen_unverified: Set[str] = set()
+
+    corpus_cites: Set[str] = set()
+    corpus_laws: Set[str] = set()
+    if corpus is not None and isinstance(corpus, dict):
+        corpus_cites, corpus_laws = _build_corpus_citation_index(corpus)
+
+    verified_count = 0
+    check_needed_count = 0
+
+    for entry in all_statutes:
+        has_verified = "[资料明确]" in entry
+        has_check = "[待核对条文号]" in entry
+        if has_verified:
+            verified_count += 1
+        if has_check:
+            check_needed_count += 1
+        if not has_verified and not has_check:
+            if entry not in seen_untagged:
+                seen_untagged.add(entry)
+                untagged.append(entry)
+
+        if not HISTORICAL_CONTEXT_RE.search(entry):
+            for law in _LAW_TITLE_RE.findall(entry):
+                clean_law = re.sub(r"\s+", "", law)
+                if clean_law in REPEALED_STATUTES:
+                    msg = f"{entry} ({REPEALED_STATUTES[clean_law]})"
+                    if msg not in seen_repealed:
+                        seen_repealed.add(msg)
+                        repealed.append(msg)
+                    break
+
+        if corpus is not None and has_verified:
+            entry_cites = _extract_norm_citations(entry)
+            if entry_cites:
+                if not entry_cites.issubset(corpus_cites):
+                    if entry not in seen_unverified:
+                        seen_unverified.add(entry)
+                        unverified_in_corpus.append(entry)
+            else:
+                entry_laws = {re.sub(r"\s+", "", l) for l in _LAW_TITLE_RE.findall(entry)}
+                if entry_laws and not entry_laws.issubset(corpus_laws):
+                    if entry not in seen_unverified:
+                        seen_unverified.add(entry)
+                        unverified_in_corpus.append(entry)
+
+    status = "pass" if not (untagged or repealed or unverified_in_corpus) else "warning"
+    return {
+        "status": status,
+        "total_statutes_checked": len(all_statutes),
+        "verified_count": verified_count,
+        "check_needed_count": check_needed_count,
+        "untagged_statutes": untagged,
+        "repealed_statutes": repealed,
+        "unverified_in_corpus": unverified_in_corpus,
+    }
+
 
 def _is_non_empty_str(val: Any) -> bool:
     return isinstance(val, str) and bool(val.strip())
@@ -336,9 +556,15 @@ def render_dashboard_html(data: Dict[str, Any], template_path: Path) -> str:
     if "/*__REVIEW_DATA_JSON__*/null" not in template:
         raise ValueError(f"模板缺少数据占位符 /*__REVIEW_DATA_JSON__*/null: {template_path}")
 
-    course_name = data["meta"]["course_name"]
+    payload = dict(data)
+    meta = dict(data.get("meta") or {})
+    if not _is_non_empty_str(meta.get("disclaimer")):
+        meta["disclaimer"] = DEFAULT_LEGAL_DISCLAIMER
+    payload["meta"] = meta
+
+    course_name = meta["course_name"]
     page_title = html.escape(f"《{course_name}》期末复习交互看板", quote=True)
-    safe_json = safe_json_for_script(data)
+    safe_json = safe_json_for_script(payload)
 
     rendered = template.replace("__PAGE_TITLE__", page_title)
     rendered = rendered.replace("/*__REVIEW_DATA_JSON__*/null", safe_json, 1)
@@ -454,6 +680,17 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="个人考前座右铭（最多80字，显示在总览铭牌中）",
     )
     parser.add_argument(
+        "--corpus",
+        default=None,
+        help="extracted_corpus.json 路径（启用后自动交叉核验 [资料明确] 法条是否出自原资料）",
+    )
+    parser.add_argument(
+        "--strict-legal",
+        dest="strict_legal",
+        action="store_true",
+        help="法律合规严格模式：若检测到未标来源标签、未核实废止旧法或语料不匹配的法条则返回非零退出码",
+    )
+    parser.add_argument(
         "--validate-only",
         action="store_true",
         help="仅校验 review_data.json 格式，不写出 HTML 文件",
@@ -473,6 +710,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     except json.JSONDecodeError as exc:
         print(f"错误：JSON 解析失败: {exc}", file=sys.stderr)
         return 1
+
+    corpus_obj: Optional[Dict[str, Any]] = None
+    if args.corpus:
+        corpus_path = Path(args.corpus).expanduser().resolve()
+        if not corpus_path.is_file():
+            print(f"错误：找不到提取语料文件: {corpus_path}", file=sys.stderr)
+            return 1
+        try:
+            corpus_obj = json.loads(corpus_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"错误：extracted_corpus.json 解析失败: {exc}", file=sys.stderr)
+            return 1
 
     if isinstance(data, dict):
         meta = data.get("meta")
@@ -517,6 +766,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
+    legal_audit = audit_legal_compliance(data, corpus=corpus_obj)
+    if legal_audit["status"] != "pass":
+        print("⚠️ 法律合规审查发现需核实项：", file=sys.stderr)
+        for item in legal_audit["untagged_statutes"]:
+            print(f"  - [缺少来源标签] {item}", file=sys.stderr)
+        for item in legal_audit["repealed_statutes"]:
+            print(f"  - [疑似已废止旧法未标历史对比] {item}", file=sys.stderr)
+        for item in legal_audit["unverified_in_corpus"]:
+            print(f"  - [语料交叉核验未命中] {item}", file=sys.stderr)
+        if args.strict_legal:
+            print("❌ --strict-legal 严格模式已拦截：请先修正上述法条标注或核对原文后重试。", file=sys.stderr)
+            return 1
+
     if args.validate_only:
         mm_depth, mm_count = _mindmap_stats(data["mindmap"])
         print(
@@ -529,6 +791,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "mindmap_nodes": mm_count,
                     "flashcards": len(data["flashcards"]),
                     "predictions": len(data["predictions"]),
+                    "legal_audit": legal_audit,
                 },
                 ensure_ascii=False,
             )

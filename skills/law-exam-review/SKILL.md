@@ -8,7 +8,7 @@ description: >-
   高频考点分级、法条/学说对比、考试题型预测与押题、踩分点参考答案、Mermaid 思维导图或交互式复习闪卡看板时激活本技能。
 description_zh: 专为中国高校法学期末备考打造：自动汇总PPT、教材与真题，生成分级考点手册、三维押题踩分点、Mermaid导图与离线交互闪卡看板。
 description_en: End-to-end Chinese law school final exam review skill generating tiered handbooks, weighted exam predictions with scoring points, Mermaid mind maps, and offline interactive flashcard dashboards.
-version: 2.2.0
+version: 2.3.0
 author: ZHOUqiyue666
 user-invocable: true
 examples_zh:
@@ -40,7 +40,20 @@ examples_en:
 2. **法条零幻觉防线（Anti-Hallucination Rule）**：
    - 上传资料（PPT、教材、笔记、真题）中明确出现的法条号，引用时标注 `[资料明确]`。
    - 若基于法学常识补充关联法条但当前上传资料原文未出现该条文号，**禁止编造具体数字条文号**；必须标注 `[待核对条文号]` 或仅引用制度名称（如“《民法典》关于情势变更的规定”）。
+   - 渲染时支持通过 `--corpus <extracted_corpus.json> --strict-legal` 自动进行**法条来源交叉核验 + 已废止旧法拦截**。
 3. **跨载体无损读取**：扫描版 PDF 与真题/板书图片不得跳过，必须经视觉模型转录后再并入考点统计与预测。
+
+---
+
+## 法律合规、版权与安全护栏（v2.3.0 新增硬防线）
+
+- **非法律意见声明**：本技能产出内容**仅供个人法学课程期末备考学习**，不构成正式法律意见、司法裁判依据或律师执业咨询；正式法律实务请以全国人大「国家法律法规数据库」现行有效文本为准。
+- **版权与学习边界**：用户上传的老师课件、教材与校内真题受著作权与教学纪律保护，生成产物**仅限个人自用复习**，不得公开转售或擅自对外传播商业盈利。
+- **学术诚信与严禁考场作弊**：明确**拒绝实时辅助闭卷考场答题、远程替考或任何违背考场纪律的请求**；所有预测押题均基于公开学术重点分布，仅用于考前知识盲区排查。
+- **全链路文档安全与隐私保护**：
+  - `extract_materials.py` 内置 **ZIP 炸弹限额**（单 XML ≤ 10MB / 总解压 ≤ 100MB / ≤ 4000 条目）与 **`DOCTYPE`/`ENTITY` XXE 拒绝机制**；
+  - 自动扫描身份证号、手机号、邮箱与学号/考号，传 `--redact-pii` 可在提取阶段直接脱敏；
+  - `render_dashboard.py` 输出看板默认写入强制学术免责声明，并注入严格 **`Content-Security-Policy`（禁止外连、仅允许内联交互与本地 PNG/SVG 导出）**，全部笔记与刷题记录均仅存本地 `localStorage`。
 
 ---
 
@@ -62,9 +75,9 @@ examples_en:
 3. 若用户未明确试卷题型分值，先向后看真题提取结果自动推断（中国高校法学常见组合：名词解释、简答题、论述题、案例分析题，部分含单选/多选/辨析）。
 
 ### 第 2 步：多源资料提取与视觉补全
-1. 运行零依赖提取脚本汇总文本与信号：
+1. 运行零依赖提取脚本汇总文本、安全与隐私扫描（若含师生敏感信息建议加 `--redact-pii`）：
    ```bash
-   python3 <skill_dir>/scripts/extract_materials.py <inputs> --out <work_dir>
+   python3 <skill_dir>/scripts/extract_materials.py <inputs> --out <work_dir> [--redact-pii]
    ```
    （可使用 `--slides`、`--textbooks`、`--exams`、`--notes` 显式覆盖角色归类，详见脚本 `--help`。）
 2. 阅读生成的 `<work_dir>/corpus_summary.md` 与 `<work_dir>/extracted_corpus.json`，重点检查：
@@ -107,10 +120,10 @@ examples_en:
    - 高质量 `flashcards` 记忆闪卡（覆盖名词解释、要件简答、易混对比、案例核心结论）；
    - `predictions` 押题自测题（与 `02_exam_prediction.md` 保持一致）；
    - `conflicts` 立场冲突卡片与 `sprint_plan` 冲刺清单。
-2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；导图内置「只看章节 / 考点骨架 / 展开细点」逐层控制与节点 `subpoints` 小点开关；用户也可随时在看板右上角点击 **「外观工坊」** 自选 10 套主题配色、10 种纸张纹理、护眼暖光滤镜、WCAG 对比度守护、字号疏密、考试倒计时、座右铭及方案收藏，点击 **「🔍 速查」(Ctrl+K)** 检索全站考点与核心法条，在 **「导出中心」** 导出 Anki CSV / 含小点的 2× 导图 PNG & SVG / 模考错题复盘单 / 复习备份）：
+2. 校验并渲染离线交互看板（支持通过 `--theme`、`--texture`、`--palette`、`--font`、`--radius`、`--font-size`、`--density`、`--warmth`、`--exam-date` 与 `--motto` 预设默认风格；导图内置「只看章节 / 考点骨架 / 展开细点」逐层控制与节点 `subpoints` 小点开关；渲染阶段自动执行法条来源、废止旧法与 `--corpus` 交叉校验并注入严格 CSP 与学术免责声明）：
    ```bash
-   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only
-   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --theme classic --texture paper --out <out_dir>/03_review_dashboard.html
+   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --validate-only --corpus <work_dir>/extracted_corpus.json --strict-legal
+   python3 <skill_dir>/scripts/render_dashboard.py <work_dir>/review_data.json --corpus <work_dir>/extracted_corpus.json --strict-legal --theme classic --texture paper --out <out_dir>/03_review_dashboard.html
    ```
 
 ---
@@ -121,5 +134,6 @@ examples_en:
 - [ ] 所有视觉队列中的扫描件/图片均已读取并融入笔记与押题；
 - [ ] `01_review_handbook.md` 中的 Mermaid 代码块节点全部使用双引号包裹特殊字符，无 HTML 标签；
 - [ ] 凡存在「老师 PPT vs 教材」分歧的知识点，均已在手册、押题答案和看板中保持**老师立场优先**；
-- [ ] 所有法条引用均有 `[资料明确]` 或 `[待核对条文号]` 标识，无无依据编造条文号；
-- [ ] `render_dashboard.py --validate-only` 返回通过，`03_review_dashboard.html` 成功生成且无外部 CDN 依赖。
+- [ ] 所有法条引用均有 `[资料明确]` 或 `[待核对条文号]` 标识，已废止旧法仅在历史对照上下文出现，无无依据编造条文号；
+- [ ] 若原资料含敏感个人隐私且需向外分享，已运行 `--redact-pii` 脱敏；
+- [ ] `render_dashboard.py --validate-only --corpus ... --strict-legal` 返回 `status: "pass"`，`03_review_dashboard.html` 成功生成且具备严格 `Content-Security-Policy` 元标签与零外部 CDN 依赖。

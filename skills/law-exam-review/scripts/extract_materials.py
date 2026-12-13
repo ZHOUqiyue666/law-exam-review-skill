@@ -39,6 +39,20 @@ SUPPORTED_EXTS = {".pptx", ".ppt", ".docx", ".doc", ".pdf"} | TEXT_EXTS | IMAGE_
 
 ROLE_ORDER = {"past_exam": 0, "slides": 1, "textbook": 2, "notes": 3}
 
+# ZIP / XML Security Caps (ZIP Bomb & XXE/Entity Defense)
+MAX_ZIP_XML_BYTES = 10 * 1024 * 1024
+MAX_ZIP_TOTAL_BYTES = 100 * 1024 * 1024
+MAX_ZIP_ENTRIES = 4000
+FORBIDDEN_XML_RE = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
+
+# PII Detection Patterns (Chinese ID card, phone, email, labeled student/exam/staff ID)
+PII_ID_CARD_RE = re.compile(
+    r"(?<!\d)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)"
+)
+PII_PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
+PII_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+PII_STUDENT_ID_RE = re.compile(r"(学号|考号|准考证号|工号)(\s*[:：]?\s*)([A-Za-z0-9]{6,18})")
+
 ACCENT_SCHEME_COLORS = {
     "accent1",
     "accent2",
@@ -402,13 +416,102 @@ def _extract_slide_sp_tree(sp_tree: ET.Element) -> Tuple[List[str], List[str], i
     return paragraphs, emphasized, table_count
 
 
+def _check_zip_safety(zf: zipfile.ZipFile) -> None:
+    """Reject ZIP archives exceeding entry-count or uncompressed-size limits (ZIP bomb guard)."""
+    infos = zf.infolist()
+    if len(infos) > MAX_ZIP_ENTRIES:
+        raise ValueError(
+            f"ZIP 安全拦截：压缩包条目数 ({len(infos)}) 超过安全上限 {MAX_ZIP_ENTRIES}"
+        )
+    total_size = sum(max(0, info.file_size) for info in infos)
+    if total_size > MAX_ZIP_TOTAL_BYTES:
+        raise ValueError(
+            f"ZIP 安全拦截：压缩包解压总体积超过 {MAX_ZIP_TOTAL_BYTES // (1024 * 1024)}MB 安全限制"
+        )
+
+
+def _safe_read_xml(zf: zipfile.ZipFile, member: str) -> ET.Element:
+    """Safely read and parse an XML entry with per-file size cap and XXE DOCTYPE/ENTITY guard."""
+    info = zf.getinfo(member)
+    if info.file_size > MAX_ZIP_XML_BYTES:
+        raise ValueError(
+            f"XML 安全拦截：{member} 申报体积 ({info.file_size}B) 超过 {MAX_ZIP_XML_BYTES // (1024 * 1024)}MB 限制"
+        )
+    with zf.open(info, "r") as fp:
+        raw = fp.read(MAX_ZIP_XML_BYTES + 1)
+    if len(raw) > MAX_ZIP_XML_BYTES:
+        raise ValueError(
+            f"XML 安全拦截：{member} 实际解压体积超过 {MAX_ZIP_XML_BYTES // (1024 * 1024)}MB 限制"
+        )
+    if FORBIDDEN_XML_RE.search(raw):
+        raise ValueError(f"XML 安全拦截：{member} 包含禁止的 DOCTYPE/ENTITY 声明")
+    return ET.fromstring(raw)
+
+
+def scan_and_redact_pii(text: str, redact: bool = False) -> Tuple[str, Dict[str, int]]:
+    """Detect (and optionally mask) Chinese ID cards, mobile phones, emails, and student/exam IDs."""
+    counts: Dict[str, int] = {
+        "id_card": len(PII_ID_CARD_RE.findall(text)),
+        "phone": len(PII_PHONE_RE.findall(text)),
+        "email": len(PII_EMAIL_RE.findall(text)),
+        "student_id": len(PII_STUDENT_ID_RE.findall(text)),
+    }
+    if not redact:
+        return text, counts
+    cleaned = PII_ID_CARD_RE.sub("[已脱敏身份证]", text)
+    cleaned = PII_PHONE_RE.sub("[已脱敏手机号]", cleaned)
+    cleaned = PII_EMAIL_RE.sub("[已脱敏邮箱]", cleaned)
+    cleaned = PII_STUDENT_ID_RE.sub(r"\1\2[已脱敏]", cleaned)
+    return cleaned, counts
+
+
+def apply_pii_scan(records: List[Dict[str, Any]], redact: bool = False) -> Dict[str, Any]:
+    """Scan all extracted records for PII and mask sensitive tokens across fields if redact=True."""
+    total_counts: Dict[str, int] = {"id_card": 0, "phone": 0, "email": 0, "student_id": 0}
+    files_with_pii: List[str] = []
+
+    for rec in records:
+        txt = rec.get("text", "")
+        new_txt, counts = scan_and_redact_pii(txt, redact=redact)
+        hits = sum(counts.values())
+        for k, v in counts.items():
+            total_counts[k] += v
+        if hits > 0:
+            files_with_pii.append(rec.get("file_name", ""))
+        if redact and hits > 0:
+            rec["text"] = new_txt
+            rec["char_count"] = len(new_txt)
+            for list_key in ("cue_lines", "emphasis_highlights", "footnotes", "endnotes", "comments"):
+                if isinstance(rec.get(list_key), list):
+                    rec[list_key] = [
+                        scan_and_redact_pii(item, redact=True)[0] if isinstance(item, str) else item
+                        for item in rec[list_key]
+                    ]
+            if isinstance(rec.get("slides"), list):
+                for sl in rec["slides"]:
+                    if isinstance(sl, dict):
+                        for sk in ("paragraphs", "notes", "comments"):
+                            if isinstance(sl.get(sk), list):
+                                sl[sk] = [
+                                    scan_and_redact_pii(it, redact=True)[0] if isinstance(it, str) else it
+                                    for it in sl[sk]
+                                ]
+
+    return {
+        "total_hits": sum(total_counts.values()),
+        "redacted": bool(redact),
+        "counts": total_counts,
+        "files_with_pii": files_with_pii,
+    }
+
+
 def _resolve_ppt_slide_order(zf: zipfile.ZipFile, namelist_set: Set[str]) -> List[Tuple[int, str]]:
     """Resolve true slide playback order via ppt/presentation.xml p:sldIdLst; fallback to numeric slideN.xml."""
     slide_re = re.compile(r"^ppt/slides/slide(\d+)\.xml$")
     if "ppt/presentation.xml" in namelist_set and "ppt/_rels/presentation.xml.rels" in namelist_set:
         try:
-            pres_root = ET.fromstring(zf.read("ppt/presentation.xml"))
-            rels_root = ET.fromstring(zf.read("ppt/_rels/presentation.xml.rels"))
+            pres_root = _safe_read_xml(zf, "ppt/presentation.xml")
+            rels_root = _safe_read_xml(zf, "ppt/_rels/presentation.xml.rels")
             rid_to_path: Dict[str, str] = {}
             for rel in rels_root.iter():
                 if rel.tag.endswith("Relationship"):
@@ -456,7 +559,7 @@ def _resolve_slide_rel_targets(
 
     if rels_path in namelist_set:
         try:
-            rels_root = ET.fromstring(zf.read(rels_path))
+            rels_root = _safe_read_xml(zf, rels_path)
             for rel in rels_root.iter():
                 if rel.tag.endswith("Relationship"):
                     target = rel.attrib.get("Target", "")
@@ -497,11 +600,12 @@ def extract_pptx(path: Path) -> Dict[str, Any]:
     total_tables = 0
 
     with zipfile.ZipFile(path, "r") as zf:
+        _check_zip_safety(zf)
         namelist_set = set(zf.namelist())
         slide_entries = _resolve_ppt_slide_order(zf, namelist_set)
 
         for slide_num, slide_xml_path in slide_entries:
-            slide_root = ET.fromstring(zf.read(slide_xml_path))
+            slide_root = _safe_read_xml(zf, slide_xml_path)
             csld = slide_root.find(_tag(P_NS, "cSld"))
             sp_tree = csld.find(_tag(P_NS, "spTree")) if csld is not None else None
             if sp_tree is not None:
@@ -514,7 +618,7 @@ def extract_pptx(path: Path) -> Dict[str, Any]:
             comments_paras: List[str] = []
             notes_xml_path, comment_paths = _resolve_slide_rel_targets(zf, slide_xml_path, namelist_set)
             if notes_xml_path:
-                notes_root = ET.fromstring(zf.read(notes_xml_path))
+                notes_root = _safe_read_xml(zf, notes_xml_path)
                 raw_notes, notes_emph = _extract_a_paragraphs(notes_root)
                 # Filter out standalone slide number strings commonly stored in notes placeholders
                 notes_paras = [
@@ -526,7 +630,7 @@ def extract_pptx(path: Path) -> Dict[str, Any]:
 
             for cpath in comment_paths:
                 try:
-                    c_root = ET.fromstring(zf.read(cpath))
+                    c_root = _safe_read_xml(zf, cpath)
                     for cm in c_root.iter(_tag(P_NS, "cm")):
                         t_el = cm.find(_tag(P_NS, "text"))
                         c_txt = (t_el.text or "").strip() if t_el is not None else ""
@@ -685,11 +789,12 @@ def extract_docx(path: Path) -> Dict[str, Any]:
     table_count = 0
 
     with zipfile.ZipFile(path, "r") as zf:
+        _check_zip_safety(zf)
         namelist_set = set(zf.namelist())
         if "word/document.xml" not in namelist_set:
             raise ValueError("Missing word/document.xml in DOCX archive")
 
-        doc_root = ET.fromstring(zf.read("word/document.xml"))
+        doc_root = _safe_read_xml(zf, "word/document.xml")
         body = doc_root.find(_tag(W_NS, "body"))
         if body is not None:
             for child in body:
@@ -714,7 +819,7 @@ def extract_docx(path: Path) -> Dict[str, Any]:
                         lines.append(md_tbl)
 
         if "word/footnotes.xml" in namelist_set:
-            fn_root = ET.fromstring(zf.read("word/footnotes.xml"))
+            fn_root = _safe_read_xml(zf, "word/footnotes.xml")
             for fn in fn_root.findall(_tag(W_NS, "footnote")):
                 fn_type = (fn.attrib.get(_tag(W_NS, "type")) or "").strip()
                 fn_id = (fn.attrib.get(_tag(W_NS, "id")) or "").strip()
@@ -735,7 +840,7 @@ def extract_docx(path: Path) -> Dict[str, Any]:
                         cue_lines.append(note_str)
 
         if "word/endnotes.xml" in namelist_set:
-            en_root = ET.fromstring(zf.read("word/endnotes.xml"))
+            en_root = _safe_read_xml(zf, "word/endnotes.xml")
             for en in en_root.findall(_tag(W_NS, "endnote")):
                 en_type = (en.attrib.get(_tag(W_NS, "type")) or "").strip()
                 en_id = (en.attrib.get(_tag(W_NS, "id")) or "").strip()
@@ -756,7 +861,7 @@ def extract_docx(path: Path) -> Dict[str, Any]:
                         cue_lines.append(en_str)
 
         if "word/comments.xml" in namelist_set:
-            cm_root = ET.fromstring(zf.read("word/comments.xml"))
+            cm_root = _safe_read_xml(zf, "word/comments.xml")
             for cm in cm_root.findall(_tag(W_NS, "comment")):
                 cm_id = (cm.attrib.get(_tag(W_NS, "id")) or "").strip()
                 author = (cm.attrib.get(_tag(W_NS, "author")) or cm_id).strip()
@@ -1172,6 +1277,26 @@ def build_corpus_summary_md(
         for item in vision_queue:
             out.append(f"- `{item['file_path']}` ({item['role']}): {item['vision_reason']}")
 
+    pii_info = signals.get("pii_summary") or {}
+    if pii_info.get("total_hits", 0) > 0:
+        counts = pii_info.get("counts") or {}
+        status_label = (
+            "已自动脱敏 (`--redact-pii`)"
+            if pii_info.get("redacted")
+            else "未脱敏（如需分享学习包，建议加 `--redact-pii` 参数重新提取）"
+        )
+        out.append("")
+        out.append("## 2.5 隐私与敏感信息扫描提示")
+        out.append(
+            f"- 共检测到 **{pii_info['total_hits']} 处**个人隐私信息（状态：{status_label}）"
+        )
+        out.append(
+            f"- 分类命中：身份证 `{counts.get('id_card', 0)}` | 手机号 `{counts.get('phone', 0)}` | "
+            f"个人邮箱 `{counts.get('email', 0)}` | 学号/考号 `{counts.get('student_id', 0)}`"
+        )
+        if pii_info.get("files_with_pii"):
+            out.append("- 涉及文件：" + "、".join(f"`{fn}`" for fn in pii_info["files_with_pii"]))
+
     out.append("")
     out.append("## 3. 高频法条与考试信号统计")
     if signals["top_statutes"]:
@@ -1247,6 +1372,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         default=60000,
         help="corpus_summary.md 正文摘录总字符上限（默认 60000）",
     )
+    parser.add_argument(
+        "--redact-pii",
+        action="store_true",
+        help="自动对提取文本中的身份证号、手机号、个人邮箱与学号/考号执行隐私脱敏",
+    )
     return parser.parse_args(argv)
 
 
@@ -1267,7 +1397,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     records = [extract_single_file(fp, role) for fp, role in discovered]
+    pii_summary = apply_pii_scan(records, redact=bool(args.redact_pii))
     signals = analyze_signals(records)
+    signals["pii_summary"] = pii_summary
     vision_queue = [
         {
             "file_path": r["file_path"],
@@ -1306,6 +1438,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "role_counts": signals["role_counts"],
         "vision_queue_count": len(vision_queue),
         "top_statutes_count": len(signals["top_statutes"]),
+        "pii_hits": pii_summary["total_hits"],
+        "pii_redacted": pii_summary["redacted"],
         "outputs": {
             "json": str(corpus_json_path),
             "summary_md": str(summary_md_path),

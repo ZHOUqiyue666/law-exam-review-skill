@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>《刑法总论》期末复习交互看板</title>
   <style>
     :root {
@@ -1325,6 +1326,20 @@
 
     .tag-verified { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; background: var(--ok-bg); color: var(--ok-fg); font-weight: 700; margin-left: 4px; }
     .tag-check { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; background: var(--warn-bg); color: var(--warn-fg); font-weight: 700; margin-left: 4px; }
+    .tag-repealed { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; background: var(--high-bg); color: var(--high-fg); border: 1px solid color-mix(in srgb, var(--high-fg) 30%, transparent); font-weight: 700; margin-left: 4px; }
+    .legal-footer {
+      margin-top: 26px;
+      padding: 12px 16px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
     .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); }
 
     /* True 3D CSS-Grid Flip Flashcards */
@@ -2960,6 +2975,11 @@
       </div>
       <div id="sprintGrid" class="sprint-grid"></div>
     </section>
+
+    <footer class="legal-footer" aria-label="法律合规与安全声明">
+      <span>🛡️ <strong>纯离线安全运行（严格 CSP 防外连 · 数据仅存本地）</strong></span>
+      <span>⚖️ 本看板仅供个人期末备考使用，不构成法律意见；请以国家法律法规数据库现行有效文本为准；请尊重课件真题版权，严禁用于考场作弊。</span>
+    </footer>
   </div>
 
   <!-- Appearance Studio Drawer: Full Custom Palette & Tactile Surface Textures -->
@@ -5083,10 +5103,12 @@
       }
       document.getElementById("metaBadges").innerHTML = metaHtml.join("");
 
-      if (meta.disclaimer) {
-        const dBar = document.getElementById("disclaimerBar");
+      const DEFAULT_LEGAL_DISCLAIMER =
+        "本复习看板仅供个人法学课程期末备考参考，不构成正式法律意见或执业咨询；标有[资料明确]的法条已从上传资料核验，标有[待核对条文号]的拓展考点请考前以国家法律法规数据库现行有效文本核实。";
+      const dBar = document.getElementById("disclaimerBar");
+      if (dBar) {
         dBar.style.display = "flex";
-        dBar.innerHTML = "<span>⚠ " + escapeHtml(meta.disclaimer) + "</span>";
+        dBar.innerHTML = "<span>⚠ " + escapeHtml(meta.disclaimer || DEFAULT_LEGAL_DISCLAIMER) + "</span>";
       }
 
       // Index tree, parent pointers & assign branch color
@@ -6863,6 +6885,9 @@
         return items;
       }
 
+      const REPEALED_LAW_RE = /《\s*(合同法|物权法|侵权责任法|婚姻法|继承法|担保法|收养法|民法总则|民法通则|治安管理处罚条例)\s*》/;
+      const HIST_CONTEXT_RE = /(?:原\s*《|旧\s*《|已废止|废止前|原法|旧法|修订前|对比|演变)/;
+
       function buildStatuteIndex() {
         const map = {};
         function addEntry(raw, targetKind, targetId, targetLabel) {
@@ -6870,6 +6895,7 @@
           if (!s) return;
           const isCheck = s.indexOf("[待核对条文号]") !== -1;
           const isVerified = s.indexOf("[资料明确]") !== -1;
+          const isRepealed = REPEALED_LAW_RE.test(s) && !HIST_CONTEXT_RE.test(s);
           const cleanCite = s.replace(/\s*\[(资料明确|待核对条文号)\]\s*/g, "").trim() || s;
           if (!map[cleanCite]) {
             map[cleanCite] = {
@@ -6877,6 +6903,7 @@
               count: 0,
               verified: false,
               checkNeeded: false,
+              repealed: false,
               targets: [],
               seenKeys: {}
             };
@@ -6885,6 +6912,7 @@
           rec.count += 1;
           if (isVerified) rec.verified = true;
           if (isCheck) rec.checkNeeded = true;
+          if (isRepealed) rec.repealed = true;
           const tKey = targetKind + "::" + targetId;
           if (!rec.seenKeys[tKey] && rec.targets.length < 4) {
             rec.seenKeys[tKey] = true;
@@ -6964,6 +6992,9 @@
                 const statusTag = st.status === "check"
                   ? '<span class="tag-check">待核对条文号</span>'
                   : '<span class="tag-verified">资料明确</span>';
+                const repealedTag = st.repealed
+                  ? '<span class="tag-repealed" title="该法律已失效或被新法替代，作答请以现行有效文本为准">已废止旧法提醒</span>'
+                  : "";
                 const targetChips = st.targets.map(function (t) {
                   const icon = t.kind === "prediction" ? "🎯" : (t.kind === "flashcard" ? "⚡" : "🌿");
                   return '<button type="button" class="xref-chip" data-qs-kind="' + escapeHtml(t.kind) + '" data-qs-id="' + escapeHtml(t.id) + '">' + icon + " " + escapeHtml(t.label.slice(0, 18)) + "</button>";
@@ -6971,7 +7002,7 @@
                 return (
                   '<div class="statute-item">' +
                     '<div class="statute-head">' +
-                      '<span class="statute-cite">' + highlightText(st.citation, q) + statusTag + "</span>" +
+                      '<span class="statute-cite">' + highlightText(st.citation, q) + statusTag + repealedTag + "</span>" +
                       '<span class="badge">出现 ' + st.count + " 次</span>" +
                     "</div>" +
                     (targetChips ? '<div class="statute-jumps">' + targetChips + "</div>" : "") +

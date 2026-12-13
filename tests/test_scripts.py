@@ -531,28 +531,33 @@ class LawExamReviewTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
-            corpus = json.loads((Path(tmp) / "extracted_corpus.json").read_text(encoding="utf-8"))
+            corpus_path = Path(tmp) / "extracted_corpus.json"
+            corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
             self.assertEqual(corpus["signals"]["total_files"], 3)
             self.assertEqual(corpus["signals"]["exam_years_detected"], ["2023", "2024", "2025"])
 
-        proc2 = subprocess.run(
-            [
-                sys.executable,
-                str(SCRIPTS_DIR / "render_dashboard.py"),
-                str(DEMO_DIR / "output" / "review_data.json"),
-                "--validate-only",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
-        val_out = json.loads(proc2.stdout)
-        self.assertEqual(val_out["status"], "valid")
-        self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
-        self.assertGreaterEqual(val_out["mindmap_nodes"], 60)
-        self.assertGreaterEqual(val_out["flashcards"], 12)
-        self.assertGreaterEqual(val_out["predictions"], 6)
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(DEMO_DIR / "output" / "review_data.json"),
+                    "--corpus",
+                    str(corpus_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            val_out = json.loads(proc2.stdout)
+            self.assertEqual(val_out["status"], "valid")
+            self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
+            self.assertGreaterEqual(val_out["mindmap_nodes"], 60)
+            self.assertGreaterEqual(val_out["flashcards"], 12)
+            self.assertGreaterEqual(val_out["predictions"], 6)
+            self.assertEqual(val_out["legal_audit"]["status"], "pass")
 
     def test_v2_pptx_playback_order_tables_scheme_comments(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -704,36 +709,217 @@ class LawExamReviewTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(proc1.returncode, 0, msg=proc1.stderr)
-            corpus = json.loads((Path(tmp) / "extracted_corpus.json").read_text(encoding="utf-8"))
+            corpus_path = Path(tmp) / "extracted_corpus.json"
+            corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
             self.assertEqual(corpus["signals"]["total_files"], 3)
             self.assertEqual(corpus["signals"]["exam_years_detected"], ["2023", "2024", "2025"])
             top_citations = [x["citation"] for x in corpus["signals"]["top_statutes"]]
             self.assertIn("《刑法》第20条", top_citations)
 
-        proc2 = subprocess.run(
-            [
-                sys.executable,
-                str(SCRIPTS_DIR / "render_dashboard.py"),
-                str(crim_dir / "output" / "review_data.json"),
-                "--validate-only",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
-        val_out = json.loads(proc2.stdout)
-        self.assertEqual(val_out["status"], "valid")
-        self.assertEqual(val_out["course_name"], "刑法总论")
-        self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
-        self.assertGreaterEqual(val_out["mindmap_nodes"], 42)
+            proc2 = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(crim_dir / "output" / "review_data.json"),
+                    "--corpus",
+                    str(corpus_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            val_out = json.loads(proc2.stdout)
+            self.assertEqual(val_out["status"], "valid")
+            self.assertEqual(val_out["course_name"], "刑法总论")
+            self.assertGreaterEqual(val_out["mindmap_max_depth"], 4)
+            self.assertGreaterEqual(val_out["mindmap_nodes"], 42)
+            self.assertEqual(val_out["legal_audit"]["status"], "pass")
 
-        # Verify docs Showcase & Demo pages have zero external HTTP CDN tags
+        # Verify docs Showcase & Demo pages have zero external HTTP CDN tags and strict CSP header
         for doc_name in ("index.html", "demo-civil.html", "demo-criminal.html"):
             doc_path = REPO_ROOT / "docs" / doc_name
             self.assertTrue(doc_path.is_file(), f"Missing docs/{doc_name}")
             doc_html = doc_path.read_text(encoding="utf-8")
             self.assertNotRegex(doc_html, r"<(?:script|link)\b[^>]+https?://")
+            self.assertIn('http-equiv="Content-Security-Policy"', doc_html)
+
+    def test_v23_zip_bomb_and_xxe_rejection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            xxe_docx = Path(tmp) / "xxe_evil.docx"
+            with zipfile.ZipFile(xxe_docx, "w") as zf:
+                zf.writestr(
+                    "word/document.xml",
+                    '<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe "boom">]>'
+                    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                    "<w:body><w:p><w:r><w:t>&xxe;</w:t></w:r></w:p></w:body></w:document>",
+                )
+            rec = extract_materials.extract_single_file(xxe_docx, "notes")
+            self.assertIsNotNone(rec["error"])
+            self.assertIn("XML 安全拦截", rec["error"])
+
+            big_docx = Path(tmp) / "oversize_xml.docx"
+            with zipfile.ZipFile(big_docx, "w") as zf:
+                zf.writestr(
+                    "word/document.xml",
+                    '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                    "<w:body><w:p><w:r><w:t>" + ("法学" * 200) + "</w:t></w:r></w:p></w:body></w:document>",
+                )
+            orig_limit = extract_materials.MAX_ZIP_XML_BYTES
+            try:
+                extract_materials.MAX_ZIP_XML_BYTES = 120
+                rec2 = extract_materials.extract_single_file(big_docx, "notes")
+            finally:
+                extract_materials.MAX_ZIP_XML_BYTES = orig_limit
+            self.assertIsNotNone(rec2["error"])
+            self.assertIn("XML 安全拦截", rec2["error"])
+
+    def test_v23_pii_detection_and_redaction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            note_file = Path(tmp) / "class_notes.md"
+            note_file.write_text(
+                "联系老师：prof@law.edu.cn 手机13800138000 身份证110101199901011234 学号:2024010123。\n"
+                "重要考点：《民法典》第172条表见代理。\n",
+                encoding="utf-8",
+            )
+            out1 = Path(tmp) / "out_raw"
+            rc1 = extract_materials.main([str(note_file), "--out", str(out1)])
+            self.assertEqual(rc1, 0)
+            c1 = json.loads((out1 / "extracted_corpus.json").read_text(encoding="utf-8"))
+            self.assertEqual(c1["signals"]["pii_summary"]["total_hits"], 4)
+            self.assertFalse(c1["signals"]["pii_summary"]["redacted"])
+            self.assertEqual(c1["signals"]["pii_summary"]["counts"]["id_card"], 1)
+            self.assertEqual(c1["signals"]["pii_summary"]["counts"]["phone"], 1)
+            self.assertEqual(c1["signals"]["pii_summary"]["counts"]["email"], 1)
+            self.assertEqual(c1["signals"]["pii_summary"]["counts"]["student_id"], 1)
+
+            out2 = Path(tmp) / "out_redacted"
+            rc2 = extract_materials.main([str(note_file), "--redact-pii", "--out", str(out2)])
+            self.assertEqual(rc2, 0)
+            c2 = json.loads((out2 / "extracted_corpus.json").read_text(encoding="utf-8"))
+            self.assertTrue(c2["signals"]["pii_summary"]["redacted"])
+            redacted_txt = c2["files"][0]["text"]
+            for secret in ("prof@law.edu.cn", "13800138000", "110101199901011234", "2024010123"):
+                self.assertNotIn(secret, redacted_txt)
+            self.assertIn("[已脱敏身份证]", redacted_txt)
+            self.assertIn("[已脱敏手机号]", redacted_txt)
+            self.assertIn("[已脱敏邮箱]", redacted_txt)
+            self.assertIn("学号:[已脱敏]", redacted_txt)
+            self.assertIn("《民法典》第172条", redacted_txt)
+            summary_md = (out2 / "corpus_summary.md").read_text(encoding="utf-8")
+            self.assertIn("隐私与敏感信息扫描提示", summary_md)
+
+    def test_v23_legal_audit_repealed_untagged_and_corpus_cross_check(self) -> None:
+        base_payload = {
+            "meta": {"course_name": "合宪合规测试课程"},
+            "stats": {"question_types": [{"type": "简答题", "weight_pct": 100}]},
+            "mindmap": {
+                "id": "r",
+                "title": "民法表见代理",
+                "priority": "high",
+                "statutes": [
+                    "《民法典》第172条 [资料明确]",
+                    "原《合同法》第51条 [资料明确]",
+                    "《合同法》第49条 [资料明确]",
+                    "《民法典》第999条 [资料明确]",
+                    "《民法典》第171条",
+                ],
+            },
+            "flashcards": [
+                {
+                    "id": "fc1",
+                    "chapter": "第一章",
+                    "question_type": "简答题",
+                    "priority": "high",
+                    "front": "问题",
+                    "back_points": ["要点1"],
+                }
+            ],
+            "predictions": [
+                {
+                    "id": "p1",
+                    "question_type": "简答题",
+                    "title": "押题",
+                    "priority": "high",
+                    "rationale": "重点",
+                    "question": "简述表见代理",
+                    "scoring_points": ["要点"],
+                    "model_answer": "答",
+                }
+            ],
+        }
+        fake_corpus = {
+            "signals": {"top_statutes": [{"citation": "《民法典》第172条", "count": 2}]},
+            "files": [
+                {
+                    "text": "PPT：依据《民法典》第172条与原《合同法》第51条讲解。",
+                    "statutes_found": ["《民法典》第172条", "《合同法》第51条"],
+                    "inferred_statutes_found": [],
+                }
+            ],
+        }
+        audit = render_dashboard.audit_legal_compliance(base_payload, corpus=fake_corpus)
+        self.assertEqual(audit["status"], "warning")
+        self.assertIn("《民法典》第171条", audit["untagged_statutes"])
+        self.assertTrue(any("《合同法》第49条" in x for x in audit["repealed_statutes"]))
+        self.assertFalse(any("原《合同法》第51条" in x for x in audit["repealed_statutes"]))
+        self.assertIn("《民法典》第999条 [资料明确]", audit["unverified_in_corpus"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = Path(tmp) / "bad_legal.json"
+            corpus_path = Path(tmp) / "corpus.json"
+            data_path.write_text(json.dumps(base_payload, ensure_ascii=False), encoding="utf-8")
+            corpus_path.write_text(json.dumps(fake_corpus, ensure_ascii=False), encoding="utf-8")
+            proc_fail = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(data_path),
+                    "--corpus",
+                    str(corpus_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_fail.returncode, 0)
+
+            clean_payload = json.loads(json.dumps(base_payload))
+            clean_payload["mindmap"]["statutes"] = [
+                "《民法典》第172条 [资料明确]",
+                "原《合同法》第51条 [资料明确]",
+                "《民法典》第171条 [待核对条文号]",
+            ]
+            clean_path = Path(tmp) / "good_legal.json"
+            clean_path.write_text(json.dumps(clean_payload, ensure_ascii=False), encoding="utf-8")
+            proc_ok = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "render_dashboard.py"),
+                    str(clean_path),
+                    "--corpus",
+                    str(corpus_path),
+                    "--strict-legal",
+                    "--validate-only",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, msg=proc_ok.stderr)
+            self.assertEqual(json.loads(proc_ok.stdout)["legal_audit"]["status"], "pass")
+
+        rendered = render_dashboard.render_dashboard_html(
+            base_payload,
+            SKILL_DIR / "templates" / "dashboard-template.html",
+        )
+        self.assertIn(render_dashboard.DEFAULT_LEGAL_DISCLAIMER, rendered)
+        self.assertIn('http-equiv="Content-Security-Policy"', rendered)
+        self.assertIn('class="legal-footer"', rendered)
 
 
 if __name__ == "__main__":
